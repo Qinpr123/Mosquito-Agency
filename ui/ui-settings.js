@@ -13,9 +13,9 @@
   if (cfg.side !== 'left' && cfg.side !== 'right') cfg.side = 'left';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
   // 旧版默认灵敏度偏高，统一迁移到当前基准
-  if (cfg.sensV !== 6) {
-    if (cfg.sensitivity === 470 || cfg.sensitivity === 400 || cfg.sensitivity === 300 || cfg.sensitivity === 220 || cfg.sensitivity === 200 || cfg.sensitivity === 180) cfg.sensitivity = CONFIG.joystick.speed;
-    cfg.sensV = 6;
+  if (cfg.sensV !== 7) {
+    if (cfg.sensitivity === 470 || cfg.sensitivity === 400 || cfg.sensitivity === 300 || cfg.sensitivity === 220 || cfg.sensitivity === 200 || cfg.sensitivity === 180 || cfg.sensitivity === 160) cfg.sensitivity = CONFIG.joystick.speed;
+    cfg.sensV = 7;
     save();
   }
 

@@ -226,6 +226,7 @@
 
   function showHome() {
     window.__prepOpen = false;
+    if (window.__closeWaveShop) window.__closeWaveShop();
     if (window.__bgm) window.__bgm('office');
     ensureScene(selected);
     const sel = SCENES.find((s) => s.no === selected) || SCENES[0];

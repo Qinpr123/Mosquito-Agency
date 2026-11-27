@@ -435,6 +435,14 @@
     if (cb) cb();
   }
 
+  // 中途回事务所：关掉商店并清空倒计时，不触发下一波回调
+  window.__closeWaveShop = function () {
+    if (shopRAF) { cancelAnimationFrame(shopRAF); shopRAF = null; }
+    shopBtn.style.display = 'none';
+    waveShop.classList.remove('open');
+    shopDoneCb = null;
+  };
+
   function openWaveShop() {
     // 进入商店后不再倒计时：停表、隐藏倒计时按钮
     if (shopRAF) { cancelAnimationFrame(shopRAF); shopRAF = null; }
@@ -854,7 +862,7 @@
     #overlay section.prep2 .pp-tools .pp-tool.lock .tname{color:#998b77!important}
     #overlay section.prep2 .pp-tools .pp-tool.lock .tgain{color:#8c6d3f!important}
     #overlay section.prep2 .pp-tools .pp-tool:active{transform:translateY(2px)}
-    .prep2-actions{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:clamp(10px,2.5cqw,30px);width:100%;max-width:min(100%,860px);margin:0 auto}
+    .prep2-actions{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:clamp(10px,2.5cqw,30px);width:100%;max-width:min(100%,860px);margin:0 auto clamp(10px,3.2cqh,20px)}
     #overlay section.prep2 .prep2-actions .pp-back,#overlay section.prep2 .prep2-actions .pp-go{font-family:var(--font-display);font-size:clamp(11px,2cqh,15px);padding:clamp(7px,1.5cqh,12px) clamp(18px,4cqw,40px)!important;border-radius:10px;border:2px solid #5a3413!important;box-shadow:0 4px 0 #3e2112!important}
     #overlay section.prep2 .prep2-actions .pp-back{background:linear-gradient(180deg,#e7c089,#c99a5e)!important;color:#4e2b14!important}
     #overlay section.prep2 .prep2-actions .pp-go{background:linear-gradient(180deg,#ffd98a,#e8892f)!important;color:#5a2e08!important;border-color:#7a3d10!important}
