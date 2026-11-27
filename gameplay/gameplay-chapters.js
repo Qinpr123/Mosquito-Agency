@@ -367,7 +367,8 @@
     if (visualTime < (window.__pinchReady || 0)) return;   // 轻捏独立冷却，不影响拍键
     window.__pinchReady = visualTime + CONFIG.cooldownHand;
     window.__pinchFlash = visualTime + 0.4;
-    const target = enemies.filter(e => !e.dead && Math.hypot(e.x-hand.x,e.y-hand.y) <= 24)
+    const pinchR = CONFIG.handRadius - 2;   // 比手拍判定略小，强调精准
+    const target = enemies.filter(e => !e.dead && Math.hypot(e.x-hand.x,e.y-hand.y) <= pinchR)
       .sort((a,b) => Math.hypot(a.x-hand.x,a.y-hand.y)-Math.hypot(b.x-hand.x,b.y-hand.y))[0];
     if (!target) { say('轻捏落空'); return; }
     target.hp--;                          // 每捏一下只掉一滴血

@@ -72,10 +72,12 @@ for(const c of corpses){const t=c.fall||0,drop=t*t*26,a=Math.min(1,c.life*1.6),s
   if(!(key&&drawArt(key,c.x-sz/2,c.y+drop-sz/2,sz,sz))){x.fillStyle='#3c4b4a';x.beginPath();x.ellipse(c.x,c.y+drop,6,4,0,0,7);x.fill();}
   x.globalAlpha=1;}
 for(const e of enemies)mosquito(e);let r=radius(),ax=hand.x-4,ay=hand.y-4,danger=inSkinCircle(ax,ay,r);circle(ax,ay,r,danger?'#ff8c7130':'#d5f3cd12');x.setLineDash(flash?[]:[3,5]);x.strokeStyle=danger?'#ffa487':tool?'#b0eee2':'#ead8a7';x.lineWidth=flash?4:1;x.beginPath();x.arc(ax,ay,r+(flash?8:0),0,7);x.stroke();x.setLineDash([]);
-x.save();x.translate(hand.x,hand.y);x.rotate(-.35+(flash?-.65:0));
+x.save();
+const __pinching = !!(window.__pinchFlash&&visualTime<window.__pinchFlash&&window.__pinchImage&&window.__pinchImage.complete&&window.__pinchImage.naturalWidth);
+x.translate(hand.x+(__pinching?14:0),hand.y-(__pinching?14:0));x.rotate(-.35+(flash?-.65:0));
 const __ims=window.__weaponImages||[];const __hg=__imgGeo(__ims[0])||100;const __ROT=[0,0.25,-0.5,0,0.2];
-if(window.__pinchFlash&&visualTime<window.__pinchFlash&&window.__pinchImage&&window.__pinchImage.complete&&window.__pinchImage.naturalWidth){
-  const pw=65, pa=window.__pinchImage.naturalWidth/window.__pinchImage.naturalHeight, ph=pw/pa;
+if(__pinching){
+  const pw=80, pa=window.__pinchImage.naturalWidth/window.__pinchImage.naturalHeight, ph=pw/pa;
   x.drawImage(window.__pinchImage,-pw*0.62,-ph*0.5,pw,ph);
 }else{
   const wi=Math.max(0,Math.min(4,window.__weaponIndex==null?0:window.__weaponIndex));const weapon=__ims[wi];

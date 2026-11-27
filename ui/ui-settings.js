@@ -12,10 +12,10 @@
   if (!cfg.prefVersion) { cfg.side = 'left'; cfg.prefVersion = 2; }
   if (cfg.side !== 'left' && cfg.side !== 'right') cfg.side = 'left';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
-  // 旧版默认灵敏度 470 偏高，统一迁移到新的 400 基准
-  if (cfg.sensV !== 1) {
-    if (cfg.sensitivity === 470) cfg.sensitivity = CONFIG.joystick.speed;
-    cfg.sensV = 1;
+  // 旧版默认灵敏度偏高，统一迁移到当前基准
+  if (cfg.sensV !== 6) {
+    if (cfg.sensitivity === 470 || cfg.sensitivity === 400 || cfg.sensitivity === 300 || cfg.sensitivity === 220 || cfg.sensitivity === 200 || cfg.sensitivity === 180) cfg.sensitivity = CONFIG.joystick.speed;
+    cfg.sensV = 6;
     save();
   }
 
@@ -57,7 +57,7 @@
 
   const rSens = modal.querySelector('#rSens');
   const rSensVal = modal.querySelector('#rSensVal');
-  const sensWord = (v) => (v < 350 ? '精细' : v > 540 ? '快速' : '标准');
+  const sensWord = (v) => (v < 200 ? '精细' : v > 420 ? '快速' : '标准');
   const applySens = (v) => {
     const val = Math.max(CONFIG.joystick.min, Math.min(CONFIG.joystick.max, Number(v) || CONFIG.joystick.speed));
     rSens.value = String(val);

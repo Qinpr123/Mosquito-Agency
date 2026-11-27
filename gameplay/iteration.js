@@ -2,7 +2,12 @@
 const CFG={speed:CONFIG.joystick.speed,deadzone:CONFIG.joystick.deadzone,curve:CONFIG.joystick.curve,biteSeconds:CONFIG.biteSeconds,biteDamage:CONFIG.bitePerSec,escapeDelay:CONFIG.mosquito.escapeDelay,escapeSeconds:CONFIG.mosquito.escapeSeconds,escapeSpeed:CONFIG.mosquito.escapeSpeed,alertSeconds:CONFIG.mosquito.alertSeconds,senseRadius:CONFIG.mosquito.senseRadius,evadeDistance:CONFIG.mosquito.evadeDistance,houseSpeed:CONFIG.mosquito.houseSpeed,flowerSpeed:CONFIG.mosquito.flowerSpeed,evadeSpeed:CONFIG.mosquito.evadeSpeed};
 let spawned=0;
 const motion=()=>{let a=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0)+joy.x,b=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0)+joy.y,n=Math.max(1,Math.hypot(a,b));return {x:a/n,y:b/n}};
-move=function(e){const b=stick.getBoundingClientRect(),R=Math.max(16,b.width*.265),a=(e.clientX-b.left-b.width/2)/R,d=(e.clientY-b.top-b.height/2)/R,len=Math.hypot(a,d),m=Math.min(1,len);let strength=m<=CFG.deadzone?0:Math.pow((m-CFG.deadzone)/(1-CFG.deadzone),CFG.curve);joy={x:len?a/len*strength:0,y:len?d/len*strength:0};$('#knob').style.transform=`translate(${len?a/len*m*R:0}px,${len?d/len*m*R:0}px)`};
+let stickOX=null,stickOY=null;
+move=function(e){const b=stick.getBoundingClientRect(),R=Math.max(16,b.width*.265),cx=b.left+b.width/2,cy=b.top+b.height/2;if(stickOX===null){stickOX=e.clientX;stickOY=e.clientY}const ox=stickOX-cx,oy=stickOY-cy,a=(e.clientX-stickOX)/R,d=(e.clientY-stickOY)/R,len=Math.hypot(a,d),m=Math.min(1,len);let strength=m<=CFG.deadzone?0:Math.pow((m-CFG.deadzone)/(1-CFG.deadzone),CFG.curve);joy={x:len?a/len*strength:0,y:len?d/len*strength:0};$('#knob').style.transform=`translate(${ox+(len?a/len*m*R:0)}px,${oy+(len?d/len*m*R:0)}px)`};
+function stickRelease(e){if(pid!==e.pointerId)return;pid=null;stickOX=null;stickOY=null;joy={x:0,y:0};$('#knob').style.transform=''}
+stick.onpointerdown=e=>{if(pid!==null)return;pid=e.pointerId;stickOX=e.clientX;stickOY=e.clientY;try{stick.setPointerCapture(pid)}catch(err){}move(e)};
+stick.onpointermove=e=>{if(pid===e.pointerId)move(e)};
+stick.onpointerup=stickRelease;stick.onpointercancel=stickRelease;
 
 let prevHandX=null,prevHandY=null,toolMoving=false;
 let turnoverDone=false,turnoverPlaying=false,videoEl=null;
@@ -63,7 +68,7 @@ function startTurnover(done){
   videoEl.play().catch(()=>{ setTimeout(finish,1500); });
 }
 
-const baseReset=reset;reset=function(){baseReset();hitStop=0;impact=0;pid=null;spawned=0;toolMoving=false;prevHandX=null;prevHandY=null;turnoverDone=false;turnoverPlaying=false;wi=0;waveSpawned=0;intermission=false;saidWaveTag=false;if(videoEl){try{videoEl.remove()}catch(e){}videoEl=null}if(window.__skinSetMode)window.__skinSetMode('init');$('#knob').style.transform='';say('微推慢移，推满快移；红环预警后才会吸血')};
+const baseReset=reset;reset=function(){baseReset();hitStop=0;impact=0;pid=null;stickOX=null;stickOY=null;spawned=0;toolMoving=false;prevHandX=null;prevHandY=null;turnoverDone=false;turnoverPlaying=false;wi=0;waveSpawned=0;intermission=false;saidWaveTag=false;if(videoEl){try{videoEl.remove()}catch(e){}videoEl=null}if(window.__skinSetMode)window.__skinSetMode('init');$('#knob').style.transform='';say('微推慢移，推满快移；红环预警后才会吸血')};
 const baseAttack=attack;attack=function(){baseAttack();if(running&&sleep<=0)end(false);if(running){const r=radius();for(const e of enemies){if(!e.dead&&e.type===2&&Math.hypot(e.x-hand.x,e.y-hand.y)<r+8){e._flash=.55;}} }};
 
 update=function(dt){if(!running||paused||turnoverPlaying)return;visualTime+=dt;impact=Math.max(0,impact-dt*5);let v=motion();hand.x=Math.max(24,Math.min(936,hand.x+v.x*CFG.speed*dt));hand.y=Math.max(88,Math.min(470,hand.y+v.y*CFG.speed*dt));
