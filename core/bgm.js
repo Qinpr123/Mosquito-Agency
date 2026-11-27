@@ -1,0 +1,110 @@
+// ==== 灭蚊事务所 · 背景音乐（BGM） ====
+// 事务所/开场：office_theme 循环；点「接受委托」进入守夜后切到 night_loop。
+// 与主脚本的 sound 开关联动；并处理浏览器“首次手势后才能播放”的限制。
+(function () {
+  const OFFICE = '../assets/audio/bgm/office_theme.mp3';
+  const NIGHT = '../assets/audio/bgm/night_loop.mp3';
+  let BASE = 0.5;                   // 目标音量（可在设置里调，持久化）
+  try { const v = parseFloat(localStorage.getItem('mosq.bgmVol')); if (isFinite(v)) BASE = Math.max(0, Math.min(1, v)); } catch (e) {}
+
+  function mk(src) {
+    const a = new Audio(src);
+    a.loop = true;
+    a.preload = 'auto';
+    a.volume = 0;
+    try { a.load(); } catch (e) {}
+    return a;
+  }
+  const tracks = { office: mk(OFFICE), night: mk(NIGHT) };
+  const fadeTok = new WeakMap();
+  let cur = 'office';
+  let enabled = true;
+
+  function fadeTo(el, to, ms) {
+    if (!el) return;
+    const token = {};
+    fadeTok.set(el, token);
+    const from = el.volume;
+    const t0 = performance.now();
+    (function step() {
+      if (fadeTok.get(el) !== token) return;
+      const p = Math.min(1, (performance.now() - t0) / ms);
+      el.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+      if (p < 1) requestAnimationFrame(step);
+    })();
+  }
+
+  function ensurePlay(el) {
+    if (!el) return;
+    try { const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+  }
+
+  function play(which) {
+    if (which !== 'office' && which !== 'night') return;
+    cur = which;
+    const on = tracks[which];
+    const off = tracks[which === 'night' ? 'office' : 'night'];
+    if (!enabled) { try { on.pause(); } catch (e) {} return; }
+    ensurePlay(on);
+    fadeTo(on, BASE, 700);
+    fadeTo(off, 0, 380);
+    setTimeout(() => {
+      if (cur !== which) return;
+      try { if (off.volume < 0.03) off.pause(); } catch (e) {}
+    }, 420);
+  }
+
+  function syncEnabled() {
+    if (enabled) {
+      const el = tracks[cur];
+      ensurePlay(el);
+      fadeTo(el, BASE, 400);
+    } else {
+      fadeTo(tracks.office, 0, 240);
+      fadeTo(tracks.night, 0, 240);
+      setTimeout(() => { if (enabled) return; try { tracks.office.pause(); tracks.night.pause(); } catch (e) {} }, 260);
+    }
+  }
+
+  // 首次用户手势后解锁播放（iOS / Chrome 自动播放策略）
+  function unlock() {
+    if (!enabled) return;
+    const el = tracks[cur];
+    ensurePlay(el);
+    if (enabled) fadeTo(el, BASE, 600);
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) =>
+    window.addEventListener(ev, unlock, { once: true, passive: true }));
+
+  window.__bgm = play;
+  window.__bgmSetEnabled = function (v) { enabled = !!v; syncEnabled(); };
+  window.__bgmResetOffice = function () { play('office'); };
+  window.__bgmSetVolume = function (v) {
+    BASE = Math.max(0, Math.min(1, Number(v) || 0));
+    try { localStorage.setItem('mosq.bgmVol', String(BASE)); } catch (e) {}
+    if (enabled) fadeTo(tracks[cur], BASE, 120);
+  };
+  window.__bgmState = function () {
+    return {
+      cur: cur, enabled: enabled,
+      office: { paused: tracks.office.paused, vol: +tracks.office.volume.toFixed(2) },
+      night: { paused: tracks.night.paused, vol: +tracks.night.volume.toFixed(2) },
+    };
+  };
+
+  // 与“声音：开/关”按钮联动（关闭时也停 BGM）
+  const sb = document.querySelector('#sound');
+  if (sb) {
+    const base = sb.onclick;
+    sb.onclick = function (ev) {
+      if (base) base.call(sb, ev);
+      let on = true;
+      try { on = !!sound; } catch (e) {}
+      enabled = on;
+      syncEnabled();
+    };
+  }
+
+  // 先尝试直接播放；被浏览器拦截则等首次手势再播
+  play('office');
+})();
