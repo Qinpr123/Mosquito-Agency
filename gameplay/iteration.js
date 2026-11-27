@@ -71,8 +71,8 @@ function startTurnover(done){
 const baseReset=reset;reset=function(){baseReset();hitStop=0;impact=0;pid=null;stickOX=null;stickOY=null;spawned=0;toolMoving=false;prevHandX=null;prevHandY=null;turnoverDone=false;turnoverPlaying=false;wi=0;waveSpawned=0;intermission=false;saidWaveTag=false;if(videoEl){try{videoEl.remove()}catch(e){}videoEl=null}if(window.__skinSetMode)window.__skinSetMode('init');$('#knob').style.transform='';say('微推慢移，推满快移；红环预警后才会吸血')};
 const baseAttack=attack;attack=function(){baseAttack();if(running&&sleep<=0)end(false);if(running){const r=radius();for(const e of enemies){if(!e.dead&&e.type===2&&Math.hypot(e.x-hand.x,e.y-hand.y)<r+8){e._flash=.55;}} }};
 
-update=function(dt){if(!running||paused||turnoverPlaying)return;visualTime+=dt;impact=Math.max(0,impact-dt*5);let v=motion();hand.x=Math.max(24,Math.min(936,hand.x+v.x*CFG.speed*dt));hand.y=Math.max(88,Math.min(470,hand.y+v.y*CFG.speed*dt));
-if(prevHandX!==null){const hs=Math.hypot(hand.x-prevHandX,hand.y-prevHandY)/Math.max(dt,1e-4);toolMoving=hs>CFG.evadeSpeed;}prevHandX=hand.x;prevHandY=hand.y;cool=Math.max(0,cool-dt);flash=Math.max(0,flash-dt);if(hitStop>0){hitStop=Math.max(0,hitStop-dt);return}t+=dt;
+update=function(dt){if(!running||paused||turnoverPlaying)return;const pdt=dt*(window.__playerDtScale||1);visualTime+=dt;impact=Math.max(0,impact-dt*5);let v=motion();hand.x=Math.max(24,Math.min(936,hand.x+v.x*CFG.speed*pdt));hand.y=Math.max(88,Math.min(470,hand.y+v.y*CFG.speed*pdt));
+if(prevHandX!==null){const hs=Math.hypot(hand.x-prevHandX,hand.y-prevHandY)/Math.max(dt,1e-4);toolMoving=hs>CFG.evadeSpeed;}prevHandX=hand.x;prevHandY=hand.y;cool=Math.max(0,cool-pdt);flash=Math.max(0,flash-pdt);if(hitStop>0){hitStop=Math.max(0,hitStop-dt);return}t+=dt;
 if(lamp){lamp.life-=dt;if(lamp.life<=0){lamp=null;say('诱蚊灯熄灭了');}}
 const plan=planOf();
 if(plan&&CONFIG.waves.total!==PLAN_TOTAL)CONFIG.waves.total=PLAN_TOTAL;

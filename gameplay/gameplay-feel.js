@@ -125,7 +125,8 @@
     syncCoinMul();
     // 震屏按真实时间衰减，命中冻结时也在恢复
     if (trauma > 0) trauma = Math.max(0, trauma - dt * 3.2);
-    // 6.2：怒气期间时间流速 0.6×
+    // 6.2：怒气期间蚊子/世界流速 0.6×，但玩家手速与冷却保持真实时间
+    window.__playerDtScale = rageActive() ? 1 / FEEL.rageCdMul : 1;
     _update(rageActive() ? dt * FEEL.rageCdMul : dt);
   };
 
@@ -147,6 +148,7 @@
   reset = function () {
     trauma = 0; rage = 0; combo = 0;
     window.__coinMul = 1;
+    window.__playerDtScale = 1;
     _reset();
   };
 })();
