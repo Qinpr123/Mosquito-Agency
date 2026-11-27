@@ -2,20 +2,29 @@
 // 事务所/开场：office_theme 循环；点「接受委托」进入守夜后切到 night_loop。
 // 与主脚本的 sound 开关联动；并处理浏览器“首次手势后才能播放”的限制。
 (function () {
-  const OFFICE = '../assets/audio/bgm/office_theme.mp3';
-  const NIGHT = '../assets/audio/bgm/night_loop.mp3';
+  const OFFICE = 'assets/audio/bgm/office_theme.mp3';
+  const NIGHT = 'assets/audio/bgm/night_loop.mp3';
   let BASE = 0.5;                   // 目标音量（可在设置里调，持久化）
   try { const v = parseFloat(localStorage.getItem('mosq.bgmVol')); if (isFinite(v)) BASE = Math.max(0, Math.min(1, v)); } catch (e) {}
 
   function mk(src) {
-    const a = new Audio(src);
+    const a = new Audio();
     a.loop = true;
-    a.preload = 'auto';
+    a.preload = 'none';   // 首次手势前不占用带宽
     a.volume = 0;
-    try { a.load(); } catch (e) {}
+    a._src = src;
     return a;
   }
   const tracks = { office: mk(OFFICE), night: mk(NIGHT) };
+  function loadTrack(which) {
+    const a = tracks[which];
+    if (!a.src) {
+      a.src = a._src;
+      a.preload = 'auto';
+      try { a.load(); } catch (e) {}
+    }
+    return a;
+  }
   const fadeTok = new WeakMap();
   let cur = 'office';
   let enabled = true;
@@ -42,34 +51,39 @@
   function play(which) {
     if (which !== 'office' && which !== 'night') return;
     cur = which;
-    const on = tracks[which];
+    const on = loadTrack(which);
     const off = tracks[which === 'night' ? 'office' : 'night'];
-    if (!enabled) { try { on.pause(); } catch (e) {} return; }
+    if (!enabled) { try { if (on.src) on.pause(); } catch (e) {} return; }
     ensurePlay(on);
     fadeTo(on, BASE, 700);
-    fadeTo(off, 0, 380);
-    setTimeout(() => {
-      if (cur !== which) return;
-      try { if (off.volume < 0.03) off.pause(); } catch (e) {}
-    }, 420);
+    if (off.src) {
+      fadeTo(off, 0, 380);
+      setTimeout(() => {
+        if (cur !== which) return;
+        try { if (off.volume < 0.03) off.pause(); } catch (e) {}
+      }, 420);
+    }
   }
 
   function syncEnabled() {
     if (enabled) {
-      const el = tracks[cur];
+      const el = loadTrack(cur);
       ensurePlay(el);
       fadeTo(el, BASE, 400);
     } else {
       fadeTo(tracks.office, 0, 240);
       fadeTo(tracks.night, 0, 240);
-      setTimeout(() => { if (enabled) return; try { tracks.office.pause(); tracks.night.pause(); } catch (e) {} }, 260);
+      setTimeout(() => {
+        if (enabled) return;
+        try { if (tracks.office.src) tracks.office.pause(); if (tracks.night.src) tracks.night.pause(); } catch (e) {}
+      }, 260);
     }
   }
 
   // 首次用户手势后解锁播放（iOS / Chrome 自动播放策略）
   function unlock() {
     if (!enabled) return;
-    const el = tracks[cur];
+    const el = loadTrack(cur);
     ensurePlay(el);
     if (enabled) fadeTo(el, BASE, 600);
   }
@@ -105,6 +119,6 @@
     };
   }
 
-  // 先尝试直接播放；被浏览器拦截则等首次手势再播
-  play('office');
+  // 首次手势前不下载音频；手势回调触发后再载入当前曲目
+  cur = 'office';
 })();

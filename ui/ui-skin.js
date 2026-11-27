@@ -25,9 +25,9 @@
   const statRow = document.createElement('div');
   statRow.id = 'hudStats';
   statRow.innerHTML =
-    '<span class="hs kill"><img src="../assets/art/ui/combat/ic_kill.webp" alt="">击杀<b id="hsKill">0</b></span>' +
-    '<span class="hs wrong"><img src="../assets/art/ui/combat/ic_wrong.webp" alt="">误伤<b id="hsWrong">0</b></span>' +
-    '<span class="hs combo"><img src="../assets/art/ui/combat/ic_combo.webp" alt="">连击<b id="hsCombo">x0</b></span>';
+    '<span class="hs kill"><img src="assets/art/ui/combat/ic_kill.webp" alt="">击杀<b id="hsKill">0</b></span>' +
+    '<span class="hs wrong"><img src="assets/art/ui/combat/ic_wrong.webp" alt="">误伤<b id="hsWrong">0</b></span>' +
+    '<span class="hs combo"><img src="assets/art/ui/combat/ic_combo.webp" alt="">连击<b id="hsCombo">x0</b></span>';
   header.appendChild(statRow);
 
   // ---------- 3. 每帧同步 HUD ----------
@@ -124,7 +124,7 @@
     font-family:var(--font-display); font-size:13px!important; font-weight:400;
     letter-spacing:.04em; color:#ffe6ab;
     padding:8px 26px;
-    background:url(../assets/art/ui/sign/sign_board_trim.webp?v=2) center/100% 100% no-repeat;
+    background:url(assets/art/ui/sign/sign_board_trim.webp?v=2) center/100% 100% no-repeat;
     border:0; box-shadow:none;
     text-shadow:0 2px 0 rgba(29,18,6,.95);
     transform:rotate(-1.5deg);
@@ -166,7 +166,7 @@
   #sleeprow .lbl{font-size:11px;color:#dbe9f4;letter-spacing:.1em;
     text-shadow:0 1px 3px rgba(4,16,26,.9)}
   #sleeprow .s-moon{flex:0 0 auto;width:18px;height:18px;
-    background:url(../assets/art/ui/combat/ic_sleep.webp) center/contain no-repeat}
+    background:url(assets/art/ui/combat/ic_sleep.webp) center/contain no-repeat}
   #sleepval{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;
     font-size:11px;color:#fff7e0;letter-spacing:.04em;font-variant-numeric:tabular-nums;
     text-shadow:0 1px 2px rgba(20,10,0,.85),0 0 4px rgba(20,10,0,.6);pointer-events:none;white-space:nowrap}
@@ -222,19 +222,19 @@
   /* 武器：左侧竖排 */
   #tool{
     position:absolute;left:14px;top:108px;
-    background-image:url(../assets/art/ui/lattice/lattice_slot.webp),url(../assets/art/ui/weapon_icon/icon_hand.webp);
+    background-image:url(assets/art/ui/lattice/lattice_slot.webp),url(assets/art/ui/weapon_icon/icon_hand.webp);
   }
   #tool[data-tool="1"]{
-    background-image:url(../assets/art/ui/lattice/lattice_slot.webp),url(../assets/art/ui/weapon_icon/icon_racket.webp);
+    background-image:url(assets/art/ui/lattice/lattice_slot.webp),url(assets/art/ui/weapon_icon/icon_racket.webp);
   }
   #tool[data-tool="2"]{
-    background-image:url(../assets/art/ui/lattice/lattice_slot.webp),url(../assets/art/ui/weapon_icon/icon_slipper.webp);
+    background-image:url(assets/art/ui/lattice/lattice_slot.webp),url(assets/art/ui/weapon_icon/icon_slipper.webp);
   }
 
   /* 改造：左侧、武器下方 */
   #upgrade{
     position:absolute;left:14px;top:194px;
-    background-image:url(../assets/art/ui/lattice/lattice_slot.webp),url("${ICON_UP}");
+    background-image:url(assets/art/ui/lattice/lattice_slot.webp),url("${ICON_UP}");
   }
   #settingsBtn{display:none!important}
 
@@ -263,7 +263,7 @@
   /* ---- 攻击键：塑料大圆钮 ---- */
   #hit{
     position:absolute;left:24px;bottom:100px;width:88px;height:88px;border-radius:50%;padding:0;
-    background:url(../assets/art/ui/button/hit_base.webp) center/contain no-repeat;
+    background:url(assets/art/ui/button/hit_base.webp) center/contain no-repeat;
     border:0;color:#4a3010;
     font-family:var(--font-display);font-weight:400;font-size:31px;letter-spacing:.06em;
     text-shadow:0 2px 0 rgba(255,246,214,.65);
@@ -284,14 +284,14 @@
   #stick{
     right:24px;bottom:92px;width:104px;height:104px;border-radius:50%;
     border:0;
-    background:url(../assets/art/ui/joystick/stick_base.webp) center/contain no-repeat;
+    background:url(assets/art/ui/joystick/stick_base.webp) center/contain no-repeat;
     box-shadow:0 4px 0 rgba(6,10,18,.45);
     display:grid;place-items:center;
   }
   main.lefty #stick{right:auto;left:24px}
   #knob{
     width:46px;height:46px;border-radius:50%;
-    background:url(../assets/art/ui/joystick/stick_knob.webp) center/contain no-repeat;
+    background:url(assets/art/ui/joystick/stick_knob.webp) center/contain no-repeat;
     border:0;box-shadow:0 3px 0 rgba(6,10,18,.55);
   }
 
@@ -367,7 +367,7 @@
   #overlay section{
     max-width:min(94%,680px)!important;margin:0 auto;
     border:38px solid transparent!important;border-radius:0!important;
-    border-image:url(../assets/art/ui/card/card_panel_wide.webp?v=2) 120 fill / 38px stretch!important;
+    border-image:url(assets/art/ui/card/card_panel_wide.webp?v=2) 120 fill / 38px stretch!important;
     background:none!important;
     padding:10px 6px!important;
     box-shadow:none;
@@ -420,7 +420,7 @@
   }
 
   /* 战斗 HUD：左下摇杆、右下拍击、左侧留两个道具位、顶部五段波次、左上首页招牌 */
-  header > b{width:clamp(105px,16cqw,170px);height:clamp(28px,5cqh,46px);padding:0!important;font-size:0!important;color:transparent!important;background-image:url(../assets/art/ui/logo/logo.webp)!important;background-size:contain!important;background-repeat:no-repeat;background-position:left center!important;transform:rotate(0)!important}
+  header > b{width:clamp(105px,16cqw,170px);height:clamp(28px,5cqh,46px);padding:0!important;font-size:0!important;color:transparent!important;background-image:url(assets/art/ui/logo/logo.webp)!important;background-size:contain!important;background-repeat:no-repeat;background-position:left center!important;transform:rotate(0)!important}
   .wavebar{display:flex;gap:clamp(4px,.8cqw,6px)}
   .wavebar i{width:clamp(10px,2cqw,14px);height:clamp(8px,1.4cqh,11px);border-radius:6px;background:rgba(255,255,255,.12);border:2px solid var(--edge)}
   .wavebar i.fill{background:var(--gold);box-shadow:0 0 8px rgba(242,214,147,.7)}

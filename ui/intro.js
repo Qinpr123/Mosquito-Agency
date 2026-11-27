@@ -21,7 +21,7 @@
     '<div class="ibox">' +
       '<p class="iline"></p>' +
       '<div class="ilogo">' +
-        '<img class="ilogoimg" src="../assets/art/ui/logo/logo.webp" alt="灭蚊事务所">' +
+        '<img class="ilogoimg" src="assets/art/ui/logo/logo.webp" alt="灭蚊事务所">' +
         '<i class="isub">NIGHT SHIFT · 守夜</i>' +
       '</div>' +
     '</div>' +
@@ -65,9 +65,14 @@
 
   el.querySelector('#skipIntro').onclick = finish;
 
-  requestAnimationFrame(() => {
-    bar.style.width = '100%';
-    next();
+  // 等首屏资源就绪后再开演，避免遮罩揭开时剧情已经播掉一半
+  const ready = window.__bootReady || Promise.resolve();
+  const fallback = new Promise((r) => setTimeout(r, 9000));
+  Promise.race([ready, fallback]).then(() => {
+    requestAnimationFrame(() => {
+      bar.style.width = '100%';
+      next();
+    });
   });
 
   const style = document.createElement('style');
@@ -76,7 +81,7 @@
     overflow:hidden;transition:opacity .4s ease-out;background:#05080f}
   #intro.gone{opacity:0;pointer-events:none}
   #intro .ibg{position:absolute;inset:0;
-    background:url(../assets/art/scenes/01-bedroom/background_light.webp) center/cover no-repeat;
+    background:url(assets/art/scenes/01-bedroom/background_light.webp) center/cover no-repeat;
     filter:brightness(.5) saturate(.85);transform:scale(1.04);
     animation:introZoom 10s ease-out forwards}
   @keyframes introZoom{from{transform:scale(1.04)}to{transform:scale(1.12)}}

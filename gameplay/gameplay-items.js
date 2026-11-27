@@ -12,44 +12,44 @@
       name: '诱蚊灯', kind: 'place',
       cost: CONFIG.items.lamp.cost,
       desc: '强光把附近蚊子聚成一团',
-      icon: '../assets/art/props/lamp/lamp.webp',
+      icon: 'assets/art/props/lamp/lamp.webp',
     },
     milk: {
       name: '热牛奶', kind: 'instant',
       cost: CONFIG.items.milk.cost,
       desc: '客户安神，睡眠 +' + CONFIG.items.milk.sleepGain,
-      icon: '../assets/art/props/item/item_milk.webp',
+      icon: 'assets/art/props/item/item_milk.webp',
     },
     // —— 策划 6.2 道具表补齐 ——
     spray: {
       name: '花露水', kind: 'place',
       cost: 12,
       desc: '毒雾，范围内蚊子持续掉血',
-      icon: '../assets/art/props/item/item_spray.webp',
+      icon: 'assets/art/props/item/item_spray.webp',
     },
     net: {
       name: '蚊帐结界', kind: 'place',
       cost: 14,
       desc: '放一个结界圈，圈内蚊子进不来（持续 10s）',
-      icon: '../assets/art/props/item/item_net.webp',
+      icon: 'assets/art/props/item/item_net.webp',
     },
     freeze: {
       name: '时间冻结', kind: 'instant',
       cost: 16,
       desc: '全场蚊子定住 4 秒',
-      icon: '../assets/art/props/item/item_freeze.webp',
+      icon: 'assets/art/props/item/item_freeze.webp',
     },
     coil: {
       name: '蚊香', kind: 'instant',
       cost: 10,
       desc: '驱散身边蚊子 5 秒',
-      icon: '../assets/art/props/item/item_coil.webp',
+      icon: 'assets/art/props/item/item_coil.webp',
     },
     board: {
       name: '粘虫板', kind: 'place',
       cost: 9,
       desc: '放下后附近蚊子被粘住',
-      icon: '../assets/art/props/item/item_board.webp',
+      icon: 'assets/art/props/item/item_board.webp',
     },
   };
 
@@ -94,7 +94,7 @@
   if (!toolUnlocked[TOOLS[toolIndex].id]) toolIndex = 0;
   window.__weaponImages = TOOLS.map((t) => {
     const im = new Image();
-    im.src = '../assets/art/ui/combat/' + t.file;
+    im.src = 'assets/art/ui/combat/' + t.file;
     return im;
   });
   function syncWeaponGlobal() {
@@ -106,7 +106,7 @@
   function starRow5(n) {
     let h = '';
     for (let i = 0; i < 5; i++) {
-      h += '<img class="' + (i < n ? 'on' : 'off') + '" src="../assets/art/ui/star/star_' + (i < n ? 'on' : 'off') + '.webp" alt="">';
+      h += '<img class="' + (i < n ? 'on' : 'off') + '" src="assets/art/ui/star/star_' + (i < n ? 'on' : 'off') + '.webp" alt="">';
     }
     return h;
   }
@@ -125,7 +125,7 @@
           '<button class="tu-close">关闭</button></div><div class="tu-list">' +
           TOOLS.map((t, i) => {
             const lock = !toolUnlocked[t.id];
-            return '<div class="tu-row"><img src="../assets/art/ui/combat/prep/' + t.file + '" alt="">' +
+            return '<div class="tu-row"><img src="assets/art/ui/combat/prep/' + t.file + '" alt="">' +
               '<div class="tu-n"><b>' + t.name + '</b><em>' + t.diff + ' · ' + t.reward + '</em></div>' +
               (lock
                 ? '<button class="tu-buy" data-buy="' + i + '"' + (fund >= t.cost ? '' : ' disabled') + '>解锁 ' + t.cost + '</button>'
@@ -186,8 +186,8 @@
     document.querySelector('main').classList.remove('home-mode');
     overlay.style.display = 'grid';
     const sc = window.__prepScene || null;
-    const bgImg = sc ? ((sc.finalBg) ? sc.finalBg : sc.thumb) : '../assets/art/ui/home/office_skyline.webp';
-    const mechImg = sc ? (sc.mech.img || (sc.no === 1 ? '../assets/art/ui/home/mech_skin.webp' : '')) : '';
+    const bgImg = sc ? ((sc.finalBg) ? sc.finalBg : sc.thumb) : 'assets/art/ui/home/office_skyline.webp';
+    const mechImg = sc ? (sc.mech.img || (sc.no === 1 ? 'assets/art/ui/home/mech_skin.webp' : '')) : '';
     const avatar = sc ? (sc.cust || mechImg) : '';
     const traitList = sc ? [
       '😴  睡眠浅 · 易惊醒',
@@ -198,14 +198,14 @@
     if (!reqRules.length) reqRules.push('顺利守夜 · 睡眠值 > 0', '击杀 25 只以上', '剩余睡眠值 ≥ 70', '误伤不超过 1 次', '零伤害 · 90 秒内清场');
     // 第一部分右：服务要求五条（每行行首一个星）
     const reqLines = '<div class="pp-reqs">' +
-      reqRules.map((r) => '<div class="pp-req"><img class="pp-reqstar" src="../assets/art/ui/star/star_off.webp" alt="">' +
+      reqRules.map((r) => '<div class="pp-req"><img class="pp-reqstar" src="assets/art/ui/star/star_off.webp" alt="">' +
         '<span class="pp-ruletext">' + r + '</span></div>').join('') + '</div>';
     // 第二部分：本场出场蚊种（图案 + 小字），固定含炸弹蚊
     const species = [
-      { img: '../assets/art/mosquitoes/house/house_big.webp', name: '家蚊' },
-      { img: '../assets/art/mosquitoes/flower/flower_big.webp', name: '花蚊' },
-      { img: '../assets/art/mosquitoes/armor/armor_big.webp', name: '装甲蚊' },
-      { img: '../assets/art/mosquitoes/bomb/bomb_big.webp', name: '炸弹蚊' },
+      { img: 'assets/art/mosquitoes/house/house_big.webp', name: '家蚊' },
+      { img: 'assets/art/mosquitoes/flower/flower_big.webp', name: '花蚊' },
+      { img: 'assets/art/mosquitoes/armor/armor_big.webp', name: '装甲蚊' },
+      { img: 'assets/art/mosquitoes/bomb/bomb_big.webp', name: '炸弹蚊' },
     ];
     // 第三部分：基本收益 / 声望（随所选工具在括号里写增加值，排成一排）
     const curBonus = toolBonus(sc, toolIndex);
@@ -217,7 +217,7 @@
         '<span>' + label + '</span><b>' + base + '</b><em>(' + (d >= 0 ? '+' : '') + d + ')</em></div>';
     const sec1 = '<div class="psec psec1">' +
         '<div class="pp-cardcol"><div class="psec-sub">委托人介绍</div>' +
-          '<div class="pp-cardimg"><img src="../assets/art/ui/prep/cust_card.webp" alt="客户"></div>' +
+          '<div class="pp-cardimg"><img src="assets/art/ui/prep/cust_card.webp" alt="客户"></div>' +
         '</div>' +
         '<div class="pp-rcol">' +
           '<div class="pp-reqcol"><div class="psec-sub">服务要求</div>' + reqLines + '</div>' +
@@ -231,12 +231,12 @@
     const payoff = '<div class="pp-payoff">' +
         '<div class="pp-pay-title">收 益</div>' +
         '<div class="pp-pay-row">' +
-          payItem('../assets/art/ui/home/icon_fund.webp', '资金', baseFund, dFund) +
-          payItem('../assets/art/ui/home/icon_rep.webp', '声望', baseRep, dRep) +
+          payItem('assets/art/ui/home/icon_fund.webp', '资金', baseFund, dFund) +
+          payItem('assets/art/ui/home/icon_rep.webp', '声望', baseRep, dRep) +
         '</div>' +
       '</div>';
     const leftPanel = '<div class="pp-left pp-panel pp-info">' +
-        '<div class="pp-banner"><img src="../assets/art/ui/prep/titlebar.webp" alt=""><span>委托情报</span></div>' +
+        '<div class="pp-banner"><img src="assets/art/ui/prep/titlebar.webp" alt=""><span>委托情报</span></div>' +
         '<div class="pp-pbody">' + sec1 + sec2 + '</div>' + payoff +
       '</div>';
     const toolsHtml = TOOLS.map((t, i) => {
@@ -244,7 +244,7 @@
       const bonus = toolBonus(sc, i);
       const bonusText = bonus > 0 ? '收益 +' + bonus + '%' : (bonus < 0 ? '收益 ' + bonus + '%' : '基础收益');
       return '<button class="pp-tool' + (on ? ' on' : '') + (lock ? ' lock' : '') + '" data-tool="' + i + '"' + (lock ? ' disabled' : '') + '>' +
-        '<div class="pp-imgwrap"><img src="../assets/art/ui/combat/prep/' + t.file + '" alt="">' + (lock ? '<span class="lock-icon">🔒</span>' : '') + '</div>' +
+        '<div class="pp-imgwrap"><img src="assets/art/ui/combat/prep/' + t.file + '" alt="">' + (lock ? '<span class="lock-icon">🔒</span>' : '') + '</div>' +
         '<div class="pp-tinfo"><b class="tname">' + t.name + '</b>' +
           '<span class="tgain">' + bonusText + '</span>' +
         '</div>' +
@@ -256,12 +256,12 @@
         '<div class="prep2-mask"></div>' +
         '<div class="prep2-inner">' +
           '<div class="prep2-top">' +
-            '<img class="prep2-banner" src="../assets/art/ui/logo/logo.webp" alt="灭蚊事务所">' +
+            '<img class="prep2-banner" src="assets/art/ui/logo/logo.webp" alt="灭蚊事务所">' +
             '<div class="prep2-chapter">' + (sc ? '第 ' + sc.no + ' 章 · ' + sc.name : '工具选择') + '</div>' +
             '<div class="prep2-topright">' +
-              '<span class="pres"><img src="../assets/art/ui/home/icon_fund.webp" alt=""><em>' + fundRead() + '</em></span>' +
-              '<span class="pres"><img src="../assets/art/ui/home/icon_rep.webp" alt=""><em>' + repRead() + '</em></span>' +
-              '<img class="prep2-gear" src="../assets/art/ui/home/btn_gear.webp" alt="设置">' +
+              '<span class="pres"><img src="assets/art/ui/home/icon_fund.webp" alt=""><em>' + fundRead() + '</em></span>' +
+              '<span class="pres"><img src="assets/art/ui/home/icon_rep.webp" alt=""><em>' + repRead() + '</em></span>' +
+              '<img class="prep2-gear" src="assets/art/ui/home/btn_gear.webp" alt="设置">' +
             '</div>' +
           '</div>' +
           '<div class="prep2-cols">' +
@@ -307,7 +307,7 @@
       overlay.replaceChildren(prepStart);
       overlay.style.display = 'none';   // 清掉工具选择页，避免 :has(.prep2) 一直隐藏战斗 UI
       tool = TOOLS[toolIndex].mode;
-      document.querySelector('#hit').style.setProperty('--weapon-icon', 'url(../assets/art/ui/combat/prep/' + TOOLS[toolIndex].file + ')');
+      document.querySelector('#hit').style.setProperty('--weapon-icon', 'url(assets/art/ui/combat/prep/' + TOOLS[toolIndex].file + ')');
     };
   }
 
@@ -728,32 +728,32 @@
     #slots .slotbtn.off{opacity:.42;filter:grayscale(.7)}
     #slots .slotbtn.placing{box-shadow:0 0 0 2px #ffe9a8 inset,0 0 12px #ffe9a880}
     /* 波间商店：进入按钮 + 环形倒计时 */
-    #shopBtn{position:absolute;left:50%;bottom:clamp(90px,16cqh,150px);transform:translateX(-50%);z-index:24;display:none;align-items:center;justify-content:center;gap:8px;
-      padding:10px 18px;border:2px solid var(--edge,#16283a);border-radius:999px;background:linear-gradient(180deg,#fff2cf,#f0cf92);color:#5a3208;
-      font-family:var(--font-display,inherit);font-size:clamp(13px,2.4cqh,17px);cursor:pointer;box-shadow:0 4px 0 #16283a}
+    #shopBtn{position:absolute;left:50%;bottom:clamp(90px,16cqh,150px);transform:translateX(-50%);z-index:24;display:none;align-items:center;justify-content:center;gap:10px;
+      padding:15px 32px;border:2px solid var(--edge,#16283a);border-radius:999px;background:linear-gradient(180deg,#fff2cf,#f0cf92);color:#5a3208;
+      font-family:var(--font-display,inherit);font-size:clamp(18px,3.4cqh,23px);cursor:pointer;box-shadow:0 4px 0 #16283a}
     #shopBtn .ring{position:absolute;left:-6px;top:-6px;pointer-events:none;overflow:visible}
     #shopBtn .ring .track{fill:none;stroke:rgba(255,255,255,.18);stroke-width:5}
     #shopBtn .ring .bar{fill:none;stroke:#ffd98a;stroke-width:5;stroke-linecap:round}
     #shopBtn:active{transform:translateX(-50%) translateY(2px);box-shadow:0 1px 0 #16283a}
-    #waveShop{position:absolute;inset:0;z-index:34;display:none;align-items:center;justify-content:center;background:rgba(6,10,18,.72);backdrop-filter:blur(3px)}
+    #waveShop{position:absolute;inset:0;z-index:34;display:none;align-items:flex-end;justify-content:center;padding:16px 0 clamp(56px,calc(8.5cqh + 18px),82px);background:rgba(6,10,18,.72);backdrop-filter:blur(3px)}
     #waveShop.open{display:flex}
-    #waveShop .ws-card{width:min(92%,460px);padding:16px;border-radius:18px;color:#e9f0fb;
+    #waveShop .ws-card{width:min(94%,570px);max-height:100%;overflow:auto;padding:20px 22px;border-radius:22px;color:#e9f0fb;
       background:linear-gradient(180deg,rgba(48,75,96,.98),rgba(38,60,78,.98));border:3px solid #16283a;box-shadow:0 8px 0 #16283a}
-    #waveShop .ws-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-    #waveShop .ws-head b{font-family:var(--font-display,inherit);font-size:18px;color:#ffe6ab}
-    #waveShop .ws-fund{font-size:13px;color:#ffe6ab}
-    #waveShop .ws-hint{font-size:12px;color:#ffd0a0;margin:-2px 0 10px;line-height:1.4}
-    #waveShop .ws-desc{font-size:10px;color:#a9c2d6;line-height:1.3;text-align:center;min-height:2.6em}
-    #waveShop .ws-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-    #waveShop .ws-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:12px;cursor:pointer;
+    #waveShop .ws-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    #waveShop .ws-head b{font-family:var(--font-display,inherit);font-size:23px;color:#ffe6ab}
+    #waveShop .ws-fund{font-size:16px;color:#ffe6ab}
+    #waveShop .ws-hint{font-size:14px;color:#ffd0a0;margin:-2px 0 12px;line-height:1.45}
+    #waveShop .ws-desc{font-size:12px;color:#a9c2d6;line-height:1.35;text-align:center;min-height:2.6em}
+    #waveShop .ws-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+    #waveShop .ws-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:14px;cursor:pointer;
       background:linear-gradient(180deg,#3d5f78,#304b60);border:2px solid #16283a;box-shadow:0 3px 0 #16283a;color:#cfe0ee}
-    #waveShop .ws-item img{width:38px;height:38px;object-fit:contain}
-    #waveShop .ws-item b{font-size:12px;color:#ffe6ab}
-    #waveShop .ws-item em{font-style:normal;font-size:12px;color:#ffd98a}
-    #waveShop .ws-item small{font-size:10px;color:#8fd18a}
+    #waveShop .ws-item img{width:48px;height:48px;object-fit:contain}
+    #waveShop .ws-item b{font-size:15px;color:#ffe6ab}
+    #waveShop .ws-item em{font-style:normal;font-size:15px;color:#ffd98a}
+    #waveShop .ws-item small{font-size:11px;color:#8fd18a}
     #waveShop .ws-item.off{opacity:.5;filter:grayscale(.5);cursor:default}
     #waveShop .ws-item:active:not(.off){transform:translateY(2px);box-shadow:0 1px 0 #16283a}
-    #waveShop .ws-go{width:100%;padding:11px;border-radius:11px;border:2px solid #16283a;background:linear-gradient(180deg,#ffe9a8,#e8b85a);color:#5a3208;font-family:var(--font-display,inherit);font-size:15px;box-shadow:0 4px 0 #16283a}
+    #waveShop .ws-go{width:100%;padding:13px;border-radius:12px;border:2px solid #16283a;background:linear-gradient(180deg,#ffe9a8,#e8b85a);color:#5a3208;font-family:var(--font-display,inherit);font-size:18px;box-shadow:0 4px 0 #16283a}
     #waveShop .ws-go:active{transform:translateY(3px);box-shadow:0 1px 0 #16283a}
     /* 工具选择页不显示战斗顶栏和战斗控件，并覆盖 overlay 自带的暗底/内边距/inset，消除“半透明底布”与向下偏移 */
     main:has(#overlay .prep2) header, main:has(#overlay .prep2) #sleeprow, main:has(#overlay .prep2) nav, main:has(#overlay .prep2) #hit, main:has(#overlay .prep2) #stick, main:has(#overlay .prep2) #msg, main:has(#overlay .prep2) #serviceGoals, main:has(#overlay .prep2) #pinchBtn{display:none!important}
@@ -783,9 +783,9 @@
     .pp-panel::before{content:'';position:absolute;inset:0;background-position:center;background-size:100% 100%;
       background-repeat:no-repeat;border-radius:inherit;z-index:0;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.35)}
     .pp-info{color:#3a2410}
-    .pp-info::before{background-image:url(../assets/art/ui/prep/panel.webp);opacity:1}
+    .pp-info::before{background-image:url(assets/art/ui/prep/panel.webp);opacity:1}
     .pp-toolspanel{color:#e7eef7}
-    .pp-toolspanel::before{background-image:url(../assets/art/ui/card/card_panel_wide.webp);opacity:.5}
+    .pp-toolspanel::before{background-image:url(assets/art/ui/card/card_panel_wide.webp);opacity:.5}
     .pp-ptitle{position:relative;z-index:1;font-family:var(--font-display);font-weight:700;letter-spacing:.1em;
       font-size:clamp(13px,2.4cqh,20px);text-align:center;margin:0 0 clamp(2px,.4cqh,5px)}
     .pp-info .pp-ptitle{color:#6e4020;border-bottom:2px solid rgba(160,110,60,.4);padding-bottom:clamp(2px,.4cqh,5px)}
@@ -962,7 +962,7 @@
     .prep2-inner{gap:clamp(2px,.4cqh,4px)!important;padding-bottom:clamp(2px,.6cqh,8px)!important}
     .prep2-actions{padding-top:clamp(2px,.6cqh,6px)!important}
     /* 工具选择：card_panel_wide 作底（不透明），卡片更小、图标更大、适配窄画幅 */
-    .pp-toolspanel::before{display:block!important;background:url(../assets/art/ui/card/card_panel_wide.webp) center/100% 100% no-repeat!important;opacity:1!important;border-radius:inherit}
+    .pp-toolspanel::before{display:block!important;background:url(assets/art/ui/card/card_panel_wide.webp) center/100% 100% no-repeat!important;opacity:1!important;border-radius:inherit}
     .pp-toolspanel{padding:clamp(18px,3.8cqh,40px) clamp(22px,4.2cqw,50px)!important;gap:clamp(2px,.5cqh,6px)!important}
     .pp-toolspanel .pp-ptitle{margin-bottom:clamp(2px,.5cqh,5px)!important}
     #overlay section.prep2 .pp-toolspanel .pp-tools{gap:clamp(7px,1.4cqw,14px)!important;align-content:center!important;justify-content:center!important}

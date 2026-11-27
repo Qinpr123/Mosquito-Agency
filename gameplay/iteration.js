@@ -2,7 +2,7 @@
 const CFG={speed:CONFIG.joystick.speed,deadzone:CONFIG.joystick.deadzone,curve:CONFIG.joystick.curve,biteSeconds:CONFIG.biteSeconds,biteDamage:CONFIG.bitePerSec,escapeDelay:CONFIG.mosquito.escapeDelay,escapeSeconds:CONFIG.mosquito.escapeSeconds,escapeSpeed:CONFIG.mosquito.escapeSpeed,alertSeconds:CONFIG.mosquito.alertSeconds,senseRadius:CONFIG.mosquito.senseRadius,evadeDistance:CONFIG.mosquito.evadeDistance,houseSpeed:CONFIG.mosquito.houseSpeed,flowerSpeed:CONFIG.mosquito.flowerSpeed,evadeSpeed:CONFIG.mosquito.evadeSpeed};
 let spawned=0;
 const motion=()=>{let a=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0)+joy.x,b=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0)+joy.y,n=Math.max(1,Math.hypot(a,b));return {x:a/n,y:b/n}};
-move=function(e){const b=stick.getBoundingClientRect(),a=(e.clientX-b.left-b.width/2)/(b.width*.42),d=(e.clientY-b.top-b.height/2)/(b.height*.42),len=Math.hypot(a,d),m=Math.min(1,len);let strength=m<=CFG.deadzone?0:Math.pow((m-CFG.deadzone)/(1-CFG.deadzone),CFG.curve);joy={x:len?a/len*strength:0,y:len?d/len*strength:0};$('#knob').style.transform=`translate(${len?a/len*m*28:0}px,${len?d/len*m*28:0}px)`};
+move=function(e){const b=stick.getBoundingClientRect(),R=Math.max(16,b.width*.265),a=(e.clientX-b.left-b.width/2)/R,d=(e.clientY-b.top-b.height/2)/R,len=Math.hypot(a,d),m=Math.min(1,len);let strength=m<=CFG.deadzone?0:Math.pow((m-CFG.deadzone)/(1-CFG.deadzone),CFG.curve);joy={x:len?a/len*strength:0,y:len?d/len*strength:0};$('#knob').style.transform=`translate(${len?a/len*m*R:0}px,${len?d/len*m*R:0}px)`};
 
 let prevHandX=null,prevHandY=null,toolMoving=false;
 let turnoverDone=false,turnoverPlaying=false,videoEl=null;
@@ -53,10 +53,10 @@ function startTurnover(done){
   turnoverPlaying=true;window.__turnover='play';
   const host=document.querySelector('main');
   videoEl=document.createElement('video');
-  videoEl.src='../assets/art/scenes/01-bedroom/turnover.mp4';
+  videoEl.src='assets/art/scenes/01-bedroom/turnover.mp4';
   videoEl.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:70;background:#000';
   videoEl.playsInline=true;videoEl.muted=true;videoEl.preload='auto';videoEl.setAttribute('disablepictureinpicture','');
-  const finish=()=>{ if(!turnoverPlaying)return; turnoverDone=true;turnoverPlaying=false;window.__turnover='done';try{videoEl.remove()}catch(e){}videoEl=null;const im=new Image();im.src='../assets/art/scenes/01-bedroom/background_after_turnover.webp';ART_IMAGES.background=im;if(window.__skinSetMode)window.__skinSetMode('leg');say('客户翻了个身，露出小腿，继续守夜！');if(typeof done==='function')done(); };
+  const finish=()=>{ if(!turnoverPlaying)return; turnoverDone=true;turnoverPlaying=false;window.__turnover='done';try{videoEl.remove()}catch(e){}videoEl=null;const im=new Image();im.src='assets/art/scenes/01-bedroom/background_after_turnover.webp';ART_IMAGES.background=im;if(window.__skinSetMode)window.__skinSetMode('leg');say('客户翻了个身，露出小腿，继续守夜！');if(typeof done==='function')done(); };
   videoEl.onended=finish;
   videoEl.onerror=finish;
   host.appendChild(videoEl);

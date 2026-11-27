@@ -14,7 +14,7 @@
   const FACE = { nx: 0.20, ny: 0.44, r: 38 };
   const HAND = { nx: 0.58, ny: 0.56, r: 26 };
 
-  const ART = '../assets/art';
+  const ART = 'assets/art';
   const MAXSTAR = 5;
 
   // 统一的服务目标：关卡委托与局内目标共用同一套文案/判定，结算星级也据此计算
@@ -92,12 +92,14 @@
   let current = 1;    // 正在打的场景
   let selected = 1;   // 首页选中的场景
 
-  // ---------- 素材预载 ----------
+  // ---------- 素材按需预载：首屏只加载当前选中的章节，其余在选中/进入时加载 ----------
   const imgs = {};
   const finalReady = {};   // 某场景的 background_final.webp 是否可用（存在则自动用成品整图）
-  SCENES.forEach((c) => {
+  function ensureScene(no) {
+    const c = SCENES.find((x) => x.no === no);
+    if (!c) return;
     [['bg', c.bg], ['cust', c.cust], ['awake', c.awake], ['final', c.finalBg]].forEach(([k, p]) => {
-      if (!p) return;
+      if (!p || imgs[c.no + ':' + k]) return;
       const im = new Image();
       if (k === 'final') {
         im.onload = () => {
@@ -110,7 +112,8 @@
       im.src = p;
       imgs[c.no + ':' + k] = im;
     });
-  });
+  }
+  ensureScene(selected);
 
   function applyChapter(no) {
     const c = SCENES.find((x) => x.no === no) || SCENES[0];
@@ -224,6 +227,7 @@
   function showHome() {
     window.__prepOpen = false;
     if (window.__bgm) window.__bgm('office');
+    ensureScene(selected);
     const sel = SCENES.find((s) => s.no === selected) || SCENES[0];
     overlay.style.display = 'grid';
     overlay.classList.add('home-mode');
@@ -276,6 +280,7 @@
       if (!sc || !unlocked(sc.no)) return;
       if (window.__bgm) window.__bgm('night');
       window.__prepScene = sc;
+      ensureScene(sc.no);
       exitHomeMode();
       applyChapter(sc.no);
       if (window.__showPrep) window.__showPrep(); else reset();
@@ -354,7 +359,7 @@
   const pinchBtn = document.createElement('button');
   pinchBtn.id = 'pinchBtn';
   pinchBtn.setAttribute('aria-label', '轻捏攻击');
-  pinchBtn.innerHTML = '<img src="../assets/art/ui/combat/pinch_btn.webp" alt="轻捏">';
+  pinchBtn.innerHTML = '<img src="assets/art/ui/combat/pinch_btn.webp" alt="轻捏">';
   mainEl.appendChild(pinchBtn);
   // 轻捏按键保持原样；点击时把「画面中可移动的工具」临时换成轻捏图并捏死一只
   pinchBtn.onclick = () => {
@@ -442,7 +447,7 @@
   }
 
   #overlay.home-mode .home2 .h2bg{position:absolute; inset:0;
-    background:url(../assets/art/ui/home/office_skyline.webp) center/cover no-repeat}
+    background:url(assets/art/ui/home/office_skyline.webp) center/cover no-repeat}
   #overlay.home-mode .home2 .h2bg::after{content:''; position:absolute; inset:0;
     background:linear-gradient(90deg,rgba(6,10,18,0) 40%,rgba(6,10,18,.55) 100%)}
   /* 左上角事务所招牌（复用开场 Logo） */
@@ -486,7 +491,7 @@
     /* 底图自带透明边缘；内容只占中间的纸面，而不是整张 PNG。 */
     padding:calc(var(--railH) * .18) calc(var(--railW) * .18) calc(var(--railH) * .145);
     border:0; border-radius:0;
-    background:url(../assets/art/ui/home/panel_board.webp) center/100% 100% no-repeat;
+    background:url(assets/art/ui/home/panel_board.webp) center/100% 100% no-repeat;
     filter:drop-shadow(0 10px 20px rgba(0,0,0,.45))}
   #overlay.home-mode .home2 .h2list{flex:1 1 auto; min-height:0; display:flex; flex-direction:column;
     gap:clamp(3px,1cqh,8px); overflow:hidden}

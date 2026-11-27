@@ -71,7 +71,7 @@ for(const c of corpses){const t=c.fall||0,drop=t*t*26,a=Math.min(1,c.life*1.6),s
   x.globalAlpha=a;
   if(!(key&&drawArt(key,c.x-sz/2,c.y+drop-sz/2,sz,sz))){x.fillStyle='#3c4b4a';x.beginPath();x.ellipse(c.x,c.y+drop,6,4,0,0,7);x.fill();}
   x.globalAlpha=1;}
-for(const e of enemies)mosquito(e);let r=radius(),danger=inSkinCircle(hand.x,hand.y,r);circle(hand.x,hand.y,r,danger?'#ff8c7130':'#d5f3cd12');x.setLineDash(flash?[]:[3,5]);x.strokeStyle=danger?'#ffa487':tool?'#b0eee2':'#ead8a7';x.lineWidth=flash?4:1;x.beginPath();x.arc(hand.x,hand.y,r+(flash?8:0),0,7);x.stroke();x.setLineDash([]);
+for(const e of enemies)mosquito(e);let r=radius(),ax=hand.x-4,ay=hand.y-4,danger=inSkinCircle(ax,ay,r);circle(ax,ay,r,danger?'#ff8c7130':'#d5f3cd12');x.setLineDash(flash?[]:[3,5]);x.strokeStyle=danger?'#ffa487':tool?'#b0eee2':'#ead8a7';x.lineWidth=flash?4:1;x.beginPath();x.arc(ax,ay,r+(flash?8:0),0,7);x.stroke();x.setLineDash([]);
 x.save();x.translate(hand.x,hand.y);x.rotate(-.35+(flash?-.65:0));
 const __ims=window.__weaponImages||[];const __hg=__imgGeo(__ims[0])||100;const __ROT=[0,0.25,-0.5,0,0.2];
 if(window.__pinchFlash&&visualTime<window.__pinchFlash&&window.__pinchImage&&window.__pinchImage.complete&&window.__pinchImage.naturalWidth){

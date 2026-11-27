@@ -42,23 +42,23 @@
       Number((window.__bites || 0) === 0) + Number(maxCombo >= 30);
   }
 
-  const STAR_ON = '../assets/art/ui/star/star_on.webp';
-  const STAR_OFF = '../assets/art/ui/star/star_off.webp';
+  const STAR_ON = 'assets/art/ui/star/star_on.webp';
+  const STAR_OFF = 'assets/art/ui/star/star_off.webp';
 
   // 客户状态插画：高星 / 低星 / 失败
   const STATE = {
-    win: '../assets/art/ui/result/state_win.webp',
-    low: '../assets/art/ui/result/state_low.webp',
-    lose: '../assets/art/ui/result/state_lose.webp',
+    win: 'assets/art/ui/result/state_win.webp',
+    low: 'assets/art/ui/result/state_low.webp',
+    lose: 'assets/art/ui/result/state_lose.webp',
   };
 
   // 统计图标与战斗页共用一套美术
   const ICONS = {
-    kill: '../assets/art/ui/combat/ic_kill.webp',
-    coin: '../assets/art/props/coin/coin.webp',
-    sleep: '../assets/art/ui/combat/ic_sleep.webp',
-    wrong: '../assets/art/ui/combat/ic_wrong.webp',
-    combo: '../assets/art/ui/combat/ic_combo.webp',
+    kill: 'assets/art/ui/combat/ic_kill.webp',
+    coin: 'assets/art/props/coin/coin.webp',
+    sleep: 'assets/art/ui/combat/ic_sleep.webp',
+    wrong: 'assets/art/ui/combat/ic_wrong.webp',
+    combo: 'assets/art/ui/combat/ic_combo.webp',
   };
   const VIDEO_ICON = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>" +
@@ -118,19 +118,19 @@
       '<button class="res-btn video" id="rsVideo"><span class="b1"><img class="btn-ic" src="' + VIDEO_ICON + '" alt="">观看视频</span><span class="b2">双倍资金 ×2</span></button>' +
       '<button class="res-btn again" id="rsAgain"><span class="b1">↻ 再来一单</span></button>' +
       (win ? '<button class="res-btn next" id="rsNext"><span class="b1">下一委托 →</span></button>' : '') +
-      '<button class="res-btn home" id="rsHome"><span class="b1"><img class="btn-ic" src="../assets/art/ui/result/ic_home.webp" alt="">回事务所</span></button>';
+      '<button class="res-btn home" id="rsHome"><span class="b1"><img class="btn-ic" src="assets/art/ui/result/ic_home.webp" alt="">回事务所</span></button>';
 
     const html =
       '<section class="result2"' + bgAttr + '>' +
         '<div class="res-topbar">' +
-          '<img class="res-logo" src="../assets/art/ui/logo/logo.webp" alt="灭蚊事务所">' +
+          '<img class="res-logo" src="assets/art/ui/logo/logo.webp" alt="灭蚊事务所">' +
           '<span class="res-chapter">' + chapterTxt + '</span>' +
-          '<span class="res-res"><img src="../assets/art/ui/home/icon_fund.webp" alt=""><em>' + fundNow + '</em></span>' +
-          '<span class="res-res"><img src="../assets/art/ui/home/icon_rep.webp" alt=""><em>' + repNow + '</em></span>' +
-          '<button class="res-gear" id="rsGear" aria-label="设置"><img src="../assets/art/ui/home/btn_gear.webp" alt=""></button>' +
+          '<span class="res-res"><img src="assets/art/ui/home/icon_fund.webp" alt=""><em>' + fundNow + '</em></span>' +
+          '<span class="res-res"><img src="assets/art/ui/home/icon_rep.webp" alt=""><em>' + repNow + '</em></span>' +
+          '<button class="res-gear" id="rsGear" aria-label="设置"><img src="assets/art/ui/home/btn_gear.webp" alt=""></button>' +
         '</div>' +
         '<div class="res-main">' +
-          '<div class="res-panel ' + (win ? 'win' : 'lose') + '" style="background-image:url(../assets/art/ui/result/' + (win ? 'win_c' : 'lose_c') + '.webp)">' +
+          '<div class="res-panel ' + (win ? 'win' : 'lose') + '" style="background-image:url(assets/art/ui/result/' + (win ? 'win_c' : 'lose_c') + '.webp)">' +
             '<div class="res-inner">' +
               '<div class="res-body">' +
                 '<div class="res-left">' +
@@ -145,9 +145,9 @@
               '<div class="res-reward">' +
                 '<div class="rr-title">收 益</div>' +
                 '<div class="rr-items">' +
-                  '<div class="rr-item"><img class="rr-ic" src="../assets/art/ui/home/icon_fund.webp" alt="资金">' +
+                  '<div class="rr-item"><img class="rr-ic" src="assets/art/ui/home/icon_fund.webp" alt="资金">' +
                     '<b class="rr-num">+' + fundGain + '</b></div>' +
-                  '<div class="rr-item"><img class="rr-ic" src="../assets/art/ui/home/icon_rep.webp" alt="声望">' +
+                  '<div class="rr-item"><img class="rr-ic" src="assets/art/ui/home/icon_rep.webp" alt="声望">' +
                     '<b class="rr-num rep">+' + repGain + '</b></div>' +
                 '</div>' +
               '</div>' +
@@ -217,7 +217,7 @@
     width:960px;height:540px;padding:6px 14px 12px;overflow:hidden;transform-origin:0 0;
     background:
       radial-gradient(120% 92% at 50% 46%, rgba(9,14,22,.12) 32%, rgba(9,14,22,.38) 74%, rgba(9,14,22,.58) 100%),
-      var(--res-bg, url(../assets/art/ui/home/office_skyline.webp)) center/cover no-repeat,
+      var(--res-bg, url(assets/art/ui/home/office_skyline.webp)) center/cover no-repeat,
       #10161f;
     font-family:var(--font-ui)}
 

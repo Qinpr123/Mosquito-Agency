@@ -189,9 +189,9 @@
   const _hdr = document.querySelector('header');
   if (_sr && _hdr && _sr.parentElement !== _hdr) _hdr.insertBefore(_sr, _hdr.querySelector('#hudright'));
 
-  const HIT_R = '16px';                        // 拍键距边
-  const HIT_W = '92px';                        // 拍键直径
-  const HIT_B = '18px';                        // 拍键距底
+  const HIT_R = '30px';                        // 拍键距边
+  const HIT_W = '102px';                       // 拍键直径
+  const HIT_B = '34px';                        // 拍键距底
 
   const hudStyle = document.createElement('style');
   hudStyle.textContent = `
@@ -225,7 +225,7 @@
 
   /* 轻捏：位于拍键正上方并与拍键右对齐（拍键在左时镜像为左对齐） */
   main.playing #pinchBtn{right:${HIT_R}!important;left:auto!important;bottom:calc(${HIT_B} + ${HIT_W} + 10px)!important;
-    width:72px!important;height:72px!important}
+    width:82px!important;height:82px!important}
   main:not(.lefty).playing #pinchBtn{left:${HIT_R}!important;right:auto!important}
 
   /* 道具槽：只有一个，紧贴拍键内侧（拍键右→槽在其左；拍键左→槽在其右） */

@@ -4,8 +4,8 @@
 (function () {
   const W = 960, H = 540;
   const images = {
-    init: '../assets/art/scenes/01-bedroom/skin_mask_init.webp',
-    leg: '../assets/art/scenes/01-bedroom/skin_mask_leg.webp',
+    init: 'assets/art/scenes/01-bedroom/skin_mask_init.webp',
+    leg: 'assets/art/scenes/01-bedroom/skin_mask_leg.webp',
   };
   const data = { init: null, leg: null };     // { px:Uint8ClampedArray, w, h }
   const points = { init: [], leg: [] };       // 白色区域采样点（960×540 坐标）
@@ -78,13 +78,13 @@
   window.__skinSetMode = setMode;
 
   // 轻捏工具图（点击轻捏按钮时临时切换显示）
-  try { window.__pinchImage = new Image(); window.__pinchImage.src = '../assets/art/ui/combat/pinch.webp'; } catch (e) {}
+  try { window.__pinchImage = new Image(); window.__pinchImage.src = 'assets/art/ui/combat/pinch.webp'; } catch (e) {}
 
   // 手掌击中音效：用一组预加载的 <audio> 轮流复用，命中即时发声且可靠
   const hhPool = [];
   try {
     for (let i = 0; i < 4; i++) {
-      const a = new Audio('../assets/audio/sfx/hand_hit.mp3');
+      const a = new Audio('assets/audio/sfx/hand_hit.mp3');
       a.preload = 'auto'; a.volume = 0.4;     // 音量调低
       hhPool.push(a);
     }
@@ -116,8 +116,14 @@
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     return buf;
   }
-  // 爆浆：湿润的噪声爆破 + 下坠的「啵」声
+  // 爆浆：优先播放录制音效；缓冲未就绪时退回合成声
   window.__squish = function () {
+    try {
+      if (typeof sfx === 'function' && typeof SFX !== 'undefined' && ((SFX.buf && SFX.buf.pinch_squish) || (SFX.el && SFX.el.pinch_squish))) {
+        sfx('pinch_squish', { vol: 0.85, rate: 0.96 + Math.random() * 0.08 });
+        return;
+      }
+    } catch (e) {}
     const c = sAC(); if (!c) return;
     try {
       if (c.state === 'suspended') c.resume();

@@ -189,7 +189,7 @@
     position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     width:min(700px,90%);z-index:31;display:none;
     border:40px solid transparent;border-radius:0;
-    border-image:url(../assets/art/ui/card/card_panel_wide.webp?v=2) 120 fill / 40px stretch;
+    border-image:url(assets/art/ui/card/card_panel_wide.webp?v=2) 120 fill / 40px stretch;
     background:none;box-shadow:none;padding:0;
   }
   #upgPanel.open{display:block}
@@ -215,9 +215,9 @@
     background-size:34px 34px;
     border:2px solid var(--edge,#16283a);box-shadow:0 3px 0 var(--edge,#16283a);
   }
-  .toolpick button[data-toolsel="0"]{background-image:url(../assets/art/ui/weapon_icon/icon_hand.webp)}
-  .toolpick button[data-toolsel="1"]{background-image:url(../assets/art/ui/weapon_icon/icon_racket.webp)}
-  .toolpick button[data-toolsel="2"]{background-image:url(../assets/art/ui/weapon_icon/icon_slipper.webp)}
+  .toolpick button[data-toolsel="0"]{background-image:url(assets/art/ui/weapon_icon/icon_hand.webp)}
+  .toolpick button[data-toolsel="1"]{background-image:url(assets/art/ui/weapon_icon/icon_racket.webp)}
+  .toolpick button[data-toolsel="2"]{background-image:url(assets/art/ui/weapon_icon/icon_slipper.webp)}
   .toolpick button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge,#16283a)}
   .toolpick button.on{border-color:var(--gold);box-shadow:0 3px 0 var(--edge,#16283a),0 0 12px rgba(242,214,147,.5)}
 

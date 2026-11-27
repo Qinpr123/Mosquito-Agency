@@ -48,8 +48,8 @@
 
   /* 战斗 HUD */
   .wavelabel{font-size:var(--fs-sm)!important}
-  main.playing #sleeprow .lbl{font-size:var(--fs-sm)!important}
-  main.playing #killcnt{font-size:var(--fs-sm)!important}
+  main.playing #sleeprow .lbl{font-size:15px!important}
+  main.playing #killcnt{font-size:15px!important}
   main.playing #coinhud em{font-size:var(--fs-md)!important}
   main.playing #serviceGoals>b{font-size:var(--fs-md)!important}
   main.playing #serviceGoals .goal-lines{font-size:var(--fs-cap)!important;line-height:1.55}
@@ -81,10 +81,11 @@
   #toolUpModal .tu-close,#toolUpModal .tu-buy{font-size:var(--fs-sm)!important}
   #toolUpModal .tu-n b{font-size:17px!important}
   #toolUpModal .tu-n em,#toolUpModal .tu-ok{font-size:var(--fs-cap)!important}
-  #waveShop .ws-head b{font-size:20px!important}
-  #waveShop .ws-fund,#waveShop .ws-hint,#waveShop .ws-item b,#waveShop .ws-item em{font-size:var(--fs-sm)!important}
-  #waveShop .ws-desc,#waveShop .ws-item small{font-size:var(--fs-cap)!important}
-  #waveShop .ws-go{font-size:var(--fs-md)!important}
+  #waveShop .ws-head b{font-size:23px!important}
+  #waveShop .ws-fund,#waveShop .ws-item b,#waveShop .ws-item em{font-size:15px!important}
+  #waveShop .ws-desc,#waveShop .ws-item small{font-size:12px!important}
+  #waveShop .ws-go{font-size:18px!important}
+  #waveShop .ws-hint{font-size:14px!important}
   .itemcard b{font-size:var(--fs-sm)!important}
   .itemcard em{font-size:17px!important}
   .itemcard small{font-size:var(--fs-cap)!important}
@@ -141,74 +142,75 @@
   main.playing header{
     display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto auto!important;
     grid-template-areas:"lg wv sl cn tl" "st st st st st"!important;
-    align-items:center!important;column-gap:10px!important;row-gap:4px!important;
-    height:auto!important;min-height:0!important;padding:4px 14px 5px!important;
+    align-items:center!important;column-gap:11px!important;row-gap:4px!important;
+    height:auto!important;min-height:0!important;padding:5px 14px 6px!important;
     background:none!important;border-bottom:0!important
   }
-  main.playing header > b{grid-area:lg;width:calc(40px * 2.857)!important;height:40px!important;background-size:contain!important;
+  main.playing header > b{grid-area:lg;width:calc(44px * 2.857)!important;height:44px!important;background-size:contain!important;
     cursor:pointer;transition:transform .08s ease-out,filter .12s ease-out}
   main.playing header > b:active{transform:scale(.94);filter:brightness(1.1)}
   main.playing .wavedots{grid-area:wv;display:flex!important;flex-direction:column-reverse!important;align-items:center!important;justify-content:center!important;
-    gap:2px!important;height:38px!important;padding:2px 10px!important;box-sizing:border-box!important;border-radius:12px!important;
+    gap:3px!important;height:42px!important;padding:2px 11px!important;box-sizing:border-box!important;border-radius:13px!important;
     background:rgba(7,14,26,.72)!important;border:1px solid rgba(202,169,107,.42)!important}
-  main.playing .wavebar{display:flex!important;align-items:center!important;gap:4px!important}
-  main.playing .wavebar i{width:9px!important;height:9px!important;border-radius:50%!important;
+  main.playing .wavebar{display:flex!important;align-items:center!important;gap:5px!important}
+  main.playing .wavebar i{width:10.5px!important;height:10.5px!important;border-radius:50%!important;
     border-color:rgba(202,169,107,.6)!important;background:rgba(255,255,255,.2)!important}
   main.playing .wavebar i.fill{background:linear-gradient(180deg,#ffe6ab,#e7b555)!important;border-color:rgba(255,230,171,.85)!important}
-  main.playing .wavelabel{font-size:10.5px!important;margin:0!important;color:#ffe6ab!important;line-height:1!important}
+  main.playing .wavelabel{font-size:12px!important;margin:0!important;color:#ffe6ab!important;line-height:1!important}
   main.playing #sleeprow{grid-area:sl;position:relative!important;transform:none!important;
     display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;
-    height:38px!important;box-sizing:border-box!important;padding:0 12px 0 25px!important;
+    height:42px!important;box-sizing:border-box!important;padding:0 12px 0 26px!important;
     border-radius:999px!important;background:rgba(7,14,26,.72)!important;border:1px solid rgba(202,169,107,.45)!important}
   main.playing #sleeprow .s-moon{position:absolute!important;left:-8px!important;top:50%!important;transform:translateY(-50%)!important;
-    width:32px!important;height:32px!important;border-radius:0!important;box-shadow:none!important;
-    background:url(../assets/art/ui/combat/ic_sleep.webp) center/contain no-repeat!important;
+    width:36px!important;height:36px!important;border-radius:0!important;box-shadow:none!important;
+    background:url(assets/art/ui/combat/ic_sleep.webp) center/contain no-repeat!important;
     filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
-  main.playing #sleepbar{flex:1 1 auto!important;min-width:0!important;height:20px!important;border-radius:999px!important;
+  main.playing #sleepbar{flex:1 1 auto!important;min-width:0!important;height:22px!important;border-radius:999px!important;
     background:#132536!important;border:1.5px solid rgba(202,169,107,.55)!important;
     box-shadow:inset 0 2px 4px rgba(0,0,0,.55)!important;overflow:hidden!important}
   main.playing #sleepbar i{height:100%!important;border-radius:999px 0 0 999px!important;
     background:linear-gradient(180deg,#8fe36b,#4fae37)!important}
   main.playing #sleepbar i.low{background:linear-gradient(180deg,#ff9b85,#e0553f)!important}
-  main.playing #sleepval{font-size:11px!important;letter-spacing:.04em!important}
+  main.playing #sleepval{font-size:13px!important;letter-spacing:.04em!important}
   main.playing #hudright{grid-area:cn;display:flex!important;align-items:center!important;justify-content:flex-end!important;margin:0!important}
   main.playing #sideTools{grid-area:tl;display:flex!important;align-items:center!important;gap:8px!important;margin:0!important}
-  main.playing #coinhud{position:relative!important;height:var(--hud-pill-h)!important;box-sizing:border-box!important;gap:6px!important;
-    padding:0 12px!important}
+  main.playing #coinhud{position:relative!important;height:36px!important;box-sizing:border-box!important;gap:7px!important;
+    padding:0 13px!important}
   main.playing #coinhud img{position:static!important;left:auto!important;top:auto!important;transform:none!important;
-    height:20px!important;width:20px!important;max-width:none!important;object-fit:contain!important;flex:0 0 auto!important}
-  main.playing #coinhud em{font-size:var(--hud-pill-fs)!important;min-width:1ch!important}
+    height:24px!important;width:24px!important;max-width:none!important;object-fit:contain!important;flex:0 0 auto!important}
+  main.playing #coinhud em{font-size:18px!important;min-width:1ch!important}
   main.playing #hudStats{grid-area:st;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding-left:0!important}
-  main.playing #hudStats .hs{padding:0 10px 0 25px!important}
-  main.playing #hudStats .hs img{width:28px!important;height:28px!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+  main.playing #hudStats .hs{height:30px!important;padding:0 12px 0 29px!important;gap:6px!important}
+  main.playing #hudStats .hs b{font-size:15px!important}
+  main.playing #hudStats .hs img{width:30px!important;height:30px!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
   #sideTools{gap:8px!important}
-  #sideTools button{width:var(--hud-btn)!important;height:var(--hud-btn)!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+  #sideTools button{width:34px!important;height:34px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 
-  /* 摇杆与拍键同尺寸，左右下角对称（大小滑条用 --stick-scale） */
-  main.playing #stick{width:calc(92px * var(--stick-scale,1))!important;height:calc(92px * var(--stick-scale,1))!important;bottom:18px!important}
-  main.playing.lefty #stick{left:16px!important;right:auto!important}
-  main.playing:not(.lefty) #stick{right:16px!important;left:auto!important}
-  main.playing #knob{width:calc(42px * var(--stick-scale,1))!important;height:calc(42px * var(--stick-scale,1))!important}
+  /* 摇杆：比拍键略大，靠上并向内收，拇指自然落点；大小滑条仍用 --stick-scale */
+  main.playing #stick{width:calc(116px * var(--stick-scale,1))!important;height:calc(116px * var(--stick-scale,1))!important;bottom:56px!important}
+  main.playing.lefty #stick{left:48px!important;right:auto!important;bottom:48px!important}
+  main.playing:not(.lefty) #stick{right:48px!important;left:auto!important;bottom:48px!important}
+  main.playing #knob{width:calc(54px * var(--stick-scale,1))!important;height:calc(54px * var(--stick-scale,1))!important}
 
   /* 道具槽：固定方块，图标在上、名称/特性在下，长字截断不重叠；空槽虚线占位 */
   main.playing #slots{flex-direction:row!important;align-items:flex-end!important;gap:8px!important;width:auto!important;min-width:0!important;pointer-events:auto!important}
   main.playing #slots .slotbtn{position:relative!important;flex:0 0 auto!important;box-sizing:border-box!important;
-    width:66px!important;min-width:66px!important;max-width:66px!important;
-    height:66px!important;min-height:66px!important;max-height:66px!important;
+    width:74px!important;min-width:74px!important;max-width:74px!important;
+    height:74px!important;min-height:74px!important;max-height:74px!important;
     padding:4px 5px 3px!important;display:flex!important;flex-direction:column!important;align-items:center!important;
     justify-content:flex-start!important;gap:1px!important;border-radius:13px!important;overflow:hidden!important;
     border:2px solid rgba(198,158,92,.92)!important;background:rgba(10,18,30,.8)!important;
     box-shadow:0 3px 0 rgba(6,10,18,.55)!important}
   main.playing #slots .slotbtn img{position:static!important;transform:none!important;display:block!important;
-    width:27px!important;height:27px!important;min-width:0!important;max-width:27px!important;
+    width:31px!important;height:31px!important;min-width:0!important;max-width:31px!important;
     object-fit:contain!important;margin-top:1px!important;flex:0 0 auto!important}
   main.playing #slots .slotbtn .i{position:static!important;transform:none!important;flex:0 0 auto!important;
     font-size:22px!important;line-height:27px!important}
   main.playing #slots .slotbtn span{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;
-    width:100%!important;flex:0 0 auto!important;font-size:10.5px!important;line-height:1.2!important;text-align:center!important;
+    width:100%!important;flex:0 0 auto!important;font-size:11.5px!important;line-height:1.2!important;text-align:center!important;
     color:#ffe6ab!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
   main.playing #slots .slotbtn em{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;
-    width:100%!important;flex:0 0 auto!important;font-style:normal!important;font-size:9px!important;line-height:1.15!important;
+    width:100%!important;flex:0 0 auto!important;font-style:normal!important;font-size:9.5px!important;line-height:1.15!important;
     text-align:center!important;color:#a9c2d6!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
   main.playing #slots .slotbtn.placing{border-color:#ffe9a8!important;box-shadow:0 3px 0 rgba(6,10,18,.55),0 0 14px rgba(255,233,168,.6)!important}
   main.playing #slots .slotbtn.empty{justify-content:center!important;pointer-events:none!important;
@@ -332,16 +334,56 @@
     requestAnimationFrame(syncPauseVeil);
   })();
 
-  // ---------- 首屏遮罩：等界面与字体就绪后再揭开，避免旧结构闪一下 ----------
+  // ---------- 首屏遮罩：字体与首屏关键图就绪后再揭开，避免旧结构闪一下 ----------
   const boot = document.getElementById('bootVeil');
   if (boot) {
-    const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-    Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1400))]).then(() => {
+    const A = (typeof ART !== 'undefined') ? ART : 'assets/art';
+    const BOOT_ART = [
+      A + '/ui/logo/logo.webp',
+      A + '/scenes/01-bedroom/background_light.webp',
+      A + '/scenes/01-bedroom/background_final.webp',
+      A + '/ui/home/office_skyline.webp',
+      A + '/ui/home/icon_fund.webp',
+      A + '/ui/home/icon_rep.webp',
+      A + '/ui/home/btn_gear.webp',
+      A + '/ui/home/btn_sign.webp',
+      A + '/ui/home/btn_go.webp',
+      A + '/ui/home/mech_skin.webp',
+      A + '/ui/home/fn_tool.webp',
+      A + '/ui/home/fn_shop.webp',
+      A + '/ui/home/fn_moss.webp',
+      A + '/ui/home/fn_file.webp',
+      A + '/ui/star/star_on.webp',
+      A + '/ui/star/star_off.webp',
+      A + '/props/coin/coin.webp',
+      A + '/ui/combat/ic_kill.webp',
+    ];
+    let loaded = 0;
+    const count = () => {
+      loaded++;
+      const label = boot.querySelector('span');
+      if (label) label.textContent = '正在准备今晚的委托… ' + Math.round((loaded / BOOT_ART.length) * 100) + '%';
+    };
+    const each = (src) => new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => { count(); resolve(); };
+      im.onerror = () => { count(); resolve(); };
+      im.src = src;
+    });
+    const fontsReady = (document.fonts && document.fonts.load)
+      ? document.fonts.load('900 20px GameCN', '灭蚊事务所 今晚，睡个好觉')
+      : Promise.resolve();
+    const finish = () => {
+      if (window.__bootResolve) { window.__bootResolve(); window.__bootResolve = null; }
       requestAnimationFrame(() => requestAnimationFrame(() => {
         boot.classList.add('gone');
         setTimeout(() => boot.remove(), 420);
       }));
-    });
+    };
+    Promise.race([
+      Promise.all([fontsReady, Promise.all(BOOT_ART.map(each))]),
+      new Promise((r) => setTimeout(r, 8000)),
+    ]).then(finish);
   }
 
   function fit() {

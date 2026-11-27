@@ -5,9 +5,9 @@
 //   - 静音时刻：最后一只蚊死亡 → 全部声音收干 → 绝对静音 1.2s → 客户翻身呼气
 // 本文件必须在 iteration.js 之后加载（它包裹 attack/die/end/reset/update）。
 
-const SFX_BASE = '../assets/audio/sfx/';
+const SFX_BASE = 'assets/audio/sfx/';
 const SFX_NAMES = ['hit', 'whiff', 'buzz_near', 'wrong', 'bite', 'coin',
-                   'combo', 'clear', 'exhale', 'win', 'lose', 'lamp', 'pan_hit', 'hand_hit'];
+                   'combo', 'clear', 'exhale', 'win', 'lose', 'lamp', 'pan_hit', 'hand_hit', 'pinch_squish'];
 
 // 单文件分享版会把音频以 data URI 注入到 window.SFX_DATA，这里优先用它
 function sfxSrc(name) {

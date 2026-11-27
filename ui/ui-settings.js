@@ -12,6 +12,12 @@
   if (!cfg.prefVersion) { cfg.side = 'left'; cfg.prefVersion = 2; }
   if (cfg.side !== 'left' && cfg.side !== 'right') cfg.side = 'left';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
+  // 旧版默认灵敏度 470 偏高，统一迁移到新的 400 基准
+  if (cfg.sensV !== 1) {
+    if (cfg.sensitivity === 470) cfg.sensitivity = CONFIG.joystick.speed;
+    cfg.sensV = 1;
+    save();
+  }
 
   // ---------- 侧边按钮 ----------
   const tools = document.createElement('div');
@@ -20,7 +26,7 @@
     '<button id="pauseBtn" aria-label="暂停">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.2" y="4.4" width="4.4" height="15.2" rx="1.8"/><rect x="13.4" y="4.4" width="4.4" height="15.2" rx="1.8"/></svg>' +
     '</button>' +
-    '<button id="setBtn" aria-label="设置"><img src="../assets/art/ui/home/btn_gear.webp" alt=""></button>';
+    '<button id="setBtn" aria-label="设置"><img src="assets/art/ui/home/btn_gear.webp" alt=""></button>';
   // 放进顶栏，避免和睡眠条/武器栏重叠
   (document.querySelector('header') || main).appendChild(tools);
 
@@ -190,7 +196,7 @@
   #modal .mcard{
     width:100%;max-width:540px;padding:8px 14px;
     border:34px solid transparent;border-radius:0;
-    border-image:url(../assets/art/ui/card/card_panel_wide.webp?v=2) 120 fill / 34px stretch;
+    border-image:url(assets/art/ui/card/card_panel_wide.webp?v=2) 120 fill / 34px stretch;
     background:none;box-shadow:none;
   }
   #modal .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}

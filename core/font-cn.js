@@ -3,7 +3,7 @@
   const style = document.createElement('style');
   style.textContent = `@font-face {
     font-family: 'GameCN';
-    src: url('assets/fonts/noto900.ttf') format('truetype');
+    src: url('assets/fonts/noto900.woff2') format('woff2');
     font-weight: 100 900;
     font-display: swap;
   }`;
