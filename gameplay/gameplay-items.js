@@ -23,31 +23,31 @@
     // —— 策划 6.2 道具表补齐 ——
     spray: {
       name: '花露水', kind: 'place',
-      cost: 12,
+      cost: 18,
       desc: '毒雾，范围内蚊子持续掉血',
       icon: 'assets/art/props/item/item_spray.webp',
     },
     net: {
       name: '蚊帐结界', kind: 'place',
-      cost: 14,
+      cost: 21,
       desc: '放一个结界圈，圈内蚊子进不来（持续 10s）',
       icon: 'assets/art/props/item/item_net.webp',
     },
     freeze: {
       name: '时间冻结', kind: 'instant',
-      cost: 16,
+      cost: 24,
       desc: '全场蚊子定住 4 秒',
       icon: 'assets/art/props/item/item_freeze.webp',
     },
     coil: {
       name: '蚊香', kind: 'instant',
-      cost: 10,
+      cost: 15,
       desc: '驱散身边蚊子 5 秒',
       icon: 'assets/art/props/item/item_coil.webp',
     },
     board: {
       name: '粘虫板', kind: 'place',
-      cost: 9,
+      cost: 14,
       desc: '放下后附近蚊子被粘住',
       icon: 'assets/art/props/item/item_board.webp',
     },
@@ -75,10 +75,10 @@
   // range/speed: 0~5 段；gold: 单杀收益；risk: 误伤风险；tag: 附加说明
   const TOOLS = [
     { id: 'hand', name: '手掌', file: 'hand.webp', mode: 0, cost: 0, coinMul: 1.0, diff: '易', reward: '基础手感', range: 2, speed: 3, gold: 5, risk: '低', tag: '' },
-    { id: 'newspaper', name: '报纸卷', file: 'newspaper.webp', mode: 0, cost: 40, coinMul: 1.15, diff: '易', reward: '攻速略快', range: 2, speed: 4, gold: 8, risk: '低', tag: '' },
-    { id: 'racket', name: '电蚊拍', file: 'racket.webp', mode: 1, cost: 80, coinMul: 1.25, diff: '中', reward: '范围大', range: 4, speed: 3, gold: 12, risk: '中', tag: '撞伤2' },
-    { id: 'fan', name: '蒲扇', file: 'fan.webp', mode: 0, cost: 120, coinMul: 1.3, diff: '中', reward: '范围大', range: 4, speed: 2, gold: 6, risk: '高', tag: '附带击退' },
-    { id: 'pan', name: '平底锅', file: 'pan.webp', mode: 0, cost: 160, coinMul: 1.5, diff: '难', reward: '投掷', range: 3, speed: 1, gold: 20, risk: '极高', tag: '最强' },
+    { id: 'newspaper', name: '报纸卷', file: 'newspaper.webp', mode: 0, cost: 260, coinMul: 1.15, diff: '易', reward: '攻速略快', range: 2, speed: 4, gold: 8, risk: '低', tag: '' },
+    { id: 'racket', name: '电蚊拍', file: 'racket.webp', mode: 1, cost: 500, coinMul: 1.25, diff: '中', reward: '范围大', range: 4, speed: 3, gold: 12, risk: '中', tag: '撞伤2' },
+    { id: 'fan', name: '蒲扇', file: 'fan.webp', mode: 0, cost: 800, coinMul: 1.3, diff: '中', reward: '范围大', range: 4, speed: 2, gold: 6, risk: '高', tag: '附带击退' },
+    { id: 'pan', name: '平底锅', file: 'pan.webp', mode: 0, cost: 1200, coinMul: 1.5, diff: '难', reward: '投掷', range: 3, speed: 1, gold: 20, risk: '极高', tag: '最强' },
   ];
   const TLOCK_KEY = 'mosq.tools';
   let toolUnlocked = { hand: true };
@@ -195,7 +195,7 @@
       '⚠  ' + (sc.rule || '靠近小心误伤'),
     ] : [];
     const reqRules = (window.__SERVICE_GOALS || []).map((g) => g.text);
-    if (!reqRules.length) reqRules.push('顺利守夜 · 睡眠值 > 0', '击杀 25 只以上', '剩余睡眠值 ≥ 70', '误伤不超过 1 次', '零伤害 · 90 秒内清场');
+    if (!reqRules.length) reqRules.push('顺利守夜 · 睡眠值 > 0', '击杀 25 只以上', '剩余睡眠值 ≥ 70', '误伤不超过 1 次', '零伤害 · 全程未被咬');
     // 第一部分右：服务要求五条（每行行首一个星）
     const reqLines = '<div class="pp-reqs">' +
       reqRules.map((r) => '<div class="pp-req"><img class="pp-reqstar" src="assets/art/ui/star/star_off.webp" alt="">' +
@@ -209,7 +209,7 @@
     ];
     // 第三部分：基本收益 / 声望（随所选工具在括号里写增加值，排成一排）
     const curBonus = toolBonus(sc, toolIndex);
-    const baseFund = 40, baseRep = 15;
+    const baseFund = 20, baseRep = 5;
     const dFund = Math.round(baseFund * curBonus / 100);
     const dRep = Math.round(baseRep * curBonus / 100);
     const payItem = (icon, label, base, d) =>
@@ -702,7 +702,6 @@
     slotCap = 1;          // 开局 1 个槽位
     firstShopFree = true; // 每局首次商店首单免费
     window.__slotCap = slotCap;
-    window.__coinsBanked = false;
     window.__netUntil = 0; window.__freezeUntil = 0;
     _itemResetBase();
     renderSlots();
@@ -712,12 +711,7 @@
   const _itemEndBase = end;
   end = function (win) {
     _itemEndBase(win);
-    // 局内金币不实时累计，一局结束时一次性折算成资金
-    if (!window.__coinsBanked) {
-      window.__coinsBanked = true;
-      const gain = Math.max(0, Math.round(coins));
-      if (gain > 0) fundWrite(fundRead() + gain);
-    }
+    // 局内金币由结算页统一折算成资金，避免重复入账
     const b = overlay.querySelector('button');
     if (b) {
       b.textContent = '再出诊一次';

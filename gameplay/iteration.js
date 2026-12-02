@@ -3,24 +3,24 @@ const CFG={speed:CONFIG.joystick.speed,deadzone:CONFIG.joystick.deadzone,curve:C
 let spawned=0;
 const motion=()=>{let a=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0)+joy.x,b=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0)+joy.y,n=Math.max(1,Math.hypot(a,b));return {x:a/n,y:b/n}};
 let stickOX=null,stickOY=null;
-move=function(e){const b=stick.getBoundingClientRect(),R=Math.max(16,b.width*.265),cx=b.left+b.width/2,cy=b.top+b.height/2;if(stickOX===null){stickOX=e.clientX;stickOY=e.clientY}const ox=stickOX-cx,oy=stickOY-cy,a=(e.clientX-stickOX)/R,d=(e.clientY-stickOY)/R,len=Math.hypot(a,d),m=Math.min(1,len);let strength=m<=CFG.deadzone?0:Math.pow((m-CFG.deadzone)/(1-CFG.deadzone),CFG.curve);joy={x:len?a/len*strength:0,y:len?d/len*strength:0};$('#knob').style.transform=`translate(${ox+(len?a/len*m*R:0)}px,${oy+(len?d/len*m*R:0)}px)`};
+move=function(e){const b=stick.getBoundingClientRect();const R=Math.max(16,b.width*(e.pointerType==='mouse'?0.19:0.265)),cx=b.left+b.width/2,cy=b.top+b.height/2;if(stickOX===null){stickOX=e.clientX;stickOY=e.clientY}const ox=stickOX-cx,oy=stickOY-cy,a=(e.clientX-stickOX)/R,d=(e.clientY-stickOY)/R,len=Math.hypot(a,d),m=Math.min(1,len);let strength=m<=CFG.deadzone?0:Math.pow((m-CFG.deadzone)/(1-CFG.deadzone),CFG.curve);joy={x:len?a/len*strength:0,y:len?d/len*strength:0};$('#knob').style.transform=`translate(${ox+(len?a/len*m*R:0)}px,${oy+(len?d/len*m*R:0)}px)`};
 function stickRelease(e){if(pid!==e.pointerId)return;pid=null;stickOX=null;stickOY=null;joy={x:0,y:0};$('#knob').style.transform=''}
 stick.onpointerdown=e=>{if(pid!==null)return;pid=e.pointerId;stickOX=e.clientX;stickOY=e.clientY;try{stick.setPointerCapture(pid)}catch(err){}move(e)};
 stick.onpointermove=e=>{if(pid===e.pointerId)move(e)};
 stick.onpointerup=stickRelease;stick.onpointercancel=stickRelease;
 
-let prevHandX=null,prevHandY=null,toolMoving=false;
+let prevHandX=null,prevHandY=null,toolMoving=false,handSpeed=0;
 let turnoverDone=false,turnoverPlaying=false,videoEl=null;
 // 波次状态机
 let wi=0, waveSpawned=0, intermission=false, saidWaveTag=false;
 
 // 第 1 章：5 波难度曲线。type 0 家蚊 1 花蚊 2 装甲蚊 3 炸弹蚊 4 分裂蚊
 const WAVE_PLAN=[
-  {n:7,  mix:[[0,1]], interval:2.1, biteR:6, tag:'零散的家蚊，先熟悉拍击'},
-  {n:9,  mix:[[0,0.5],[1,0.5]], interval:1.7, biteR:7, tag:'花蚊加入：更快、S型走位、反应更快'},
-  {n:8,  mix:[[2,0.7],[0,0.3]], interval:1.9, biteR:6, tag:'装甲蚊登场：血厚、笨拙、被击中会闪白'},
-  {n:11, mix:[[1,0.35],[2,0.35],[0,0.3]], interval:1.4, biteR:16, tag:'攻击范围更大，数量更多'},
-  {n:10, mix:[[3,0.45],[1,0.3],[2,0.25]], interval:1.5, biteR:9, tag:'炸弹蚊登场：击中即爆炸，别在客户旁点爆'},
+  {n:9,  mix:[[0,1]], interval:2.25, biteR:6, tag:'零散的家蚊，先熟悉拍击'},
+  {n:11, mix:[[0,0.5],[1,0.5]], interval:1.85, biteR:7, tag:'花蚊加入：更快、S型走位、反应更快'},
+  {n:10, mix:[[2,0.6],[0,0.4]], interval:2.05, biteR:6, tag:'装甲蚊登场：血厚、笨拙、被击中会闪白'},
+  {n:13, mix:[[1,0.3],[2,0.3],[0,0.25],[3,0.15]], interval:1.55, biteR:12, tag:'炸弹蚊初次出现：别在客户旁边点爆'},
+  {n:12, mix:[[3,0.3],[1,0.3],[2,0.25],[0,0.15]], interval:1.65, biteR:16, tag:'蚊群混杂，炸弹蚊更多；稳住最后一波'},
 ];
 const PLAN_TOTAL=WAVE_PLAN.reduce((a,w)=>a+w.n,0);
 function planOf(){return window.__currentChapter===1?WAVE_PLAN:null;}
@@ -72,7 +72,7 @@ const baseReset=reset;reset=function(){baseReset();hitStop=0;impact=0;pid=null;s
 const baseAttack=attack;attack=function(){baseAttack();if(running&&sleep<=0)end(false);if(running){const r=radius();for(const e of enemies){if(!e.dead&&e.type===2&&Math.hypot(e.x-hand.x,e.y-hand.y)<r+8){e._flash=.55;}} }};
 
 update=function(dt){if(!running||paused||turnoverPlaying)return;const pdt=dt*(window.__playerDtScale||1);visualTime+=dt;impact=Math.max(0,impact-dt*5);let v=motion();hand.x=Math.max(24,Math.min(936,hand.x+v.x*CFG.speed*pdt));hand.y=Math.max(88,Math.min(470,hand.y+v.y*CFG.speed*pdt));
-if(prevHandX!==null){const hs=Math.hypot(hand.x-prevHandX,hand.y-prevHandY)/Math.max(dt,1e-4);toolMoving=hs>CFG.evadeSpeed;}prevHandX=hand.x;prevHandY=hand.y;cool=Math.max(0,cool-pdt);flash=Math.max(0,flash-pdt);if(hitStop>0){hitStop=Math.max(0,hitStop-dt);return}t+=dt;
+if(prevHandX!==null){handSpeed=Math.hypot(hand.x-prevHandX,hand.y-prevHandY)/Math.max(dt,1e-4);toolMoving=handSpeed>CFG.evadeSpeed;}prevHandX=hand.x;prevHandY=hand.y;cool=Math.max(0,cool-pdt);flash=Math.max(0,flash-pdt);if(hitStop>0){hitStop=Math.max(0,hitStop-dt);return}t+=dt;
 if(lamp){lamp.life-=dt;if(lamp.life<=0){lamp=null;say('诱蚊灯熄灭了');}}
 const plan=planOf();
 if(plan&&CONFIG.waves.total!==PLAN_TOTAL)CONFIG.waves.total=PLAN_TOTAL;
@@ -96,7 +96,7 @@ if(e.state==='bite'){e.bite=true;if(!netted)sleep-=CFG.biteDamage*dt;if(e.clock>
 if(e.state==='warn'){if(!netted&&e.clock>=CFG.alertSeconds&&e.age>=1.2){e.state='bite';e.clock=0;window.__bites=(window.__bites||0)+1}continue}
 if(e.state==='evade'){fly(e.evadeX,e.evadeY,escSpeed);if(e.clock>=CFG.escapeSeconds){e.state='approach';e.clock=0;e.rest=2.2}continue}
 if(!lamp&&t<(window.__coilUntil||0)){const hd0=Math.hypot(e.x-hand.x,e.y-hand.y)||1;if(hd0<190){e.state='evade';e.clock=0;const ux=(e.x-hand.x)/hd0,uy=(e.y-hand.y)/hd0;e.evadeX=Math.max(24,Math.min(936,e.x+ux*160));e.evadeY=Math.max(88,Math.min(480,e.y+uy*160));continue;}}
-let hd=Math.hypot(e.x-hand.x,e.y-hand.y);if(!lamp&&toolMoving&&hd<senseR&&e.rest<=0){e.sense=(e.sense||0)+dt;if(e.sense>=escDelay){e.state='evade';e.clock=0;e.sense=0;let ux=(e.x-hand.x)/(hd||1),uy=(e.y-hand.y)/(hd||1);e.evadeX=Math.max(24,Math.min(936,e.x+ux*evd));e.evadeY=Math.max(88,Math.min(480,e.y+uy*evd));continue}}else e.sense=0;
+let hd=Math.hypot(e.x-hand.x,e.y-hand.y);if(!lamp&&toolMoving&&hd<senseR&&e.rest<=0){const rush=Math.min(3,Math.max(1,handSpeed/Math.max(1,CFG.evadeSpeed)));e.sense=(e.sense||0)+dt*rush;if(e.sense>=escDelay){e.state='evade';e.clock=0;e.sense=0;let ux=(e.x-hand.x)/(hd||1),uy=(e.y-hand.y)/(hd||1);e.evadeX=Math.max(24,Math.min(936,e.x+ux*evd));e.evadeY=Math.max(88,Math.min(480,e.y+uy*evd));continue}}else e.sense=0;
 if(!lamp&&!netted&&e.rest<=0&&inSkin(e.x,e.y)){e.state='warn';e.clock=0;continue}
 if(d>18)fly(target.x+(e.rest>0?-70:0),target.y+(e.rest>0?-80:0),spd);
 if(e.type===1){e.x=Math.max(20,Math.min(940,e.x+Math.sin(e.age*10+e.phase)*62*dt));e.y=Math.max(55,Math.min(470,e.y+Math.cos(e.age*9+e.phase)*16*dt));}}

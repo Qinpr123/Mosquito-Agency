@@ -80,9 +80,9 @@
     window.__lastStars = n;
     const slp = Math.ceil(Math.max(0, Math.min(100, sleep)));
 
-    const baseFund = win ? 30 : 0;
-    const starFund = n * 15;
-    const coinConvert = Math.round(coins * 0.1);
+    const baseFund = win ? 20 : 0;
+    const starFund = n * 10;
+    const coinConvert = Math.round(coins * 0.3);
     const fundGain = baseFund + starFund + coinConvert;
     const repGain = win ? ([0, 2, 5, 8, 12, 18][Math.min(5, n)] || 0) : 0;
     window.__fundGain = fundGain;

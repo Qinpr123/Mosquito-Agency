@@ -8,7 +8,7 @@
   const FEEL = {
     hitStop: 0.075,      // 70–90ms 取中值
     shakeMax: 4,         // 屏幕位移上限（px）
-    rageCombo: 10,       // 进入杀红了眼的连击数
+    rageCombo: 5,        // 进入杀红了眼的连击数
     rageSeconds: 5,
     rageCdMul: 0.6,      // 时间流速
     rageRangeMul: 1.5,

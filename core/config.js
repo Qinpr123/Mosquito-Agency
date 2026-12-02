@@ -79,8 +79,8 @@ const CONFIG = {
     placeSpeed: 0.25,       // 放置类道具预览时的游戏速度倍率
   },
   items: {
-    lamp: { cost: 8,  life: 5 },    // 诱蚊灯：放置 5 秒，强光聚怪（太长会太简单）
-    milk: { cost: 10, sleepGain: 15 }, // 热牛奶：即时，客户安神（睡眠 +15）
+    lamp: { cost: 12,  life: 5 },    // 诱蚊灯：放置 5 秒，强光聚怪（太长会太简单）
+    milk: { cost: 15, sleepGain: 15 }, // 热牛奶：即时，客户安神（睡眠 +15）
   },
 
   // —— 工具改造（策划 6.3：三刻度 + 一质变）——
@@ -88,15 +88,15 @@ const CONFIG = {
     tracks: {
       range: {
         name: '范围', desc: '命中圈变大',
-        steps: [{ cost: 6, add: 5 }, { cost: 12, add: 5 }, { cost: 20, add: 6 }],
+        steps: [{ cost: 9, add: 5 }, { cost: 18, add: 5 }, { cost: 30, add: 6 }],
       },
       speed: {
         name: '攻速', desc: '冷却缩短',
-        steps: [{ cost: 8, mult: 0.85 }, { cost: 16, mult: 0.85 }],
+        steps: [{ cost: 12, mult: 0.85 }, { cost: 24, mult: 0.85 }],
       },
       damage: {
         name: '伤害', desc: '多打一段',
-        steps: [{ cost: 10, add: 1 }, { cost: 22, add: 1 }],
+        steps: [{ cost: 15, add: 1 }, { cost: 33, add: 1 }],
       },
     },
     // 每件工具一个二选一质变，一局内只能选一个方向
