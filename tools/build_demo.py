@@ -40,8 +40,10 @@ def build():
     cache = {p: uri(p) for p in set(images.findall(html))}
     html = images.sub(lambda m: cache[m[1]], html)
     # 样式里的展示字单独打包，附带字体许可。
-    for font in ("smiley.ttf", "kuaile.ttf", "round.ttf"):
+    for font in sorted(set(re.findall(r"\.\./assets/fonts/([\w-]+\.(?:ttf|woff2))", html))):
         html = html.replace("../assets/fonts/" + font, uri("assets/fonts/" + font))
+        if font in ("jinzhuan-game.ttf", "miaowu-game.ttf"):
+            continue
         notice = read("assets/fonts/" + Path(font).stem + "-LICENSE.txt")
         html = html.replace("</head>", "<!-- " + notice.replace("--", "—") + " -->\n</head>", 1)
     song = "The_Arcade_Swat.mp3"

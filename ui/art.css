@@ -1,3 +1,4 @@
+@font-face{font-family:OfficeNews;src:url(../assets/fonts/zcool-xiaowei.woff2);font-display:swap}
 /* 天台按游戏舞台 960×540 等比缩放。木板复用设置页的九宫切片。 */
 @font-face{font-family:NightPlay;src:url(../assets/fonts/kuaile.ttf);font-display:swap}
 @font-face{font-family:NightBold;src:url(../assets/fonts/smiley.ttf);font-display:swap}
@@ -274,8 +275,8 @@
 .night-card:after{right:-44px;transform:rotate(5deg)}
 
 /* 本机试排，跨设备回退到内嵌圆体。 */
-@font-face{font-family:OfficeDisplay;src:local("腾祥金砖黑简"),local("Tensentype JinZhuanHeiJ");font-display:swap}
-@font-face{font-family:OfficeCat;src:local("方正喵呜体"),local("FZMWJW--GB1-0"),local("FZMiaoWuS-GB");font-display:swap}
+@font-face{font-family:OfficeDisplay;src:url(../assets/fonts/jinzhuan-game.ttf),local("腾祥金砖黑简"),local("Tensentype JinZhuanHeiJ");font-display:swap}
+@font-face{font-family:OfficeCat;src:url(../assets/fonts/miaowu-game.ttf),local("方正喵呜体"),local("FZMWJW--GB1-0"),local("FZMiaoWuS-GB");font-display:swap}
 .demoHome{--display:OfficeDisplay,NightRound,GameCN,sans-serif}
 .demoHome :is(.night-title,.night-art strong,.roof-nav span,.dh-client b,.dh-oc b,.route-stop b,.job-hero strong,.dh-disp-head strong,.ws-head strong,.estate-head strong,.night-strip span){font-family:var(--display)}
 .night-title b{font-family:var(--bold)}
@@ -285,9 +286,9 @@
 .office-cat span{bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) rotate(-3deg);padding:7px 12px;background:#fff5d9;border:2px solid #63412b;border-radius:48% 53% 47% 51% / 54% 50% 52% 45%;font:18px/1.2 OfficeCat,NightRound,sans-serif;color:#462818;filter:drop-shadow(1px 3px 2px #23171366)}
 .office-cat span:before,.office-cat span:after{content:'';position:absolute;left:42%;top:96%;width:18px;height:13px;background:#63412b;clip-path:polygon(0 0,100% 0,25% 100%)}
 .office-cat span:after{top:89%;background:#fff5d9}
-.news-slip{position:absolute;left:250px;bottom:-28px;width:166px;height:114px;transform:rotate(-13deg);padding:6px 9px;color:#3a3028;background:linear-gradient(100deg,#bfb5a0,#e5dac2 49%,#cec2ac 50%,#dfd3bd 53%,#d1c6af);font:13px/1.2 SimSun,"宋体",serif;box-shadow:0 2px 6px #0009,4px 3px #9c927e,6px 6px #c9c0ac}
+.news-slip{position:absolute;left:250px;bottom:-28px;width:166px;height:114px;transform:rotate(-13deg);padding:6px 9px;color:#3a3028;background:linear-gradient(100deg,#bfb5a0,#e5dac2 49%,#cec2ac 50%,#dfd3bd 53%,#d1c6af);font:13px/1.2 SimSun,"宋体",OfficeNews,serif;box-shadow:0 2px 6px #0009,4px 3px #9c927e,6px 6px #c9c0ac}
 .news-head{display:flex;align-items:center;justify-content:space-between;border-top:1px solid;border-bottom:3px double;padding:2px 0}
-.news-head b{font:bold 18px/1 SimSun,"宋体",serif;letter-spacing:2px}
+.news-head b{font:bold 18px/1 SimSun,"宋体",OfficeNews,serif;letter-spacing:2px}
 .news-head small{font-size:10px;letter-spacing:1px}
 .news-lead{font-weight:bold;line-height:16px;padding:4px 0;border-bottom:1px solid}
 .news-lead{text-wrap:balance;text-align:center;font-size:14px;line-height:16px}

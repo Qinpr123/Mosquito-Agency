@@ -64,3 +64,4 @@ assets/fonts/       中文显示字体
 - 已接入天台、来电、活页簿、三个入口的打开状态和装修预览。首页样式在 `ui/art.css`，装修在 `ui/estate.js`，接单和翻页在 `gameplay/gameplay-levels.js`。
 - 待用户选稿后再接入。查看 `assets/sources/jimeng/` 中 C1 铜环相册、C2 索引册、D1 翻盖木匣、D2 抽屉木匣、E1 样品柜、E2 脚手架。保留天台和导航，逐个面板确认。[即梦画布](https://jimeng.jianying.com/ai-tool/ai-canvas/388874d3-2d5d-4fd2-8b53-2e657f1b8b46)
 - 方舟原图和请求参数在 `assets/sources/ark/`，已切分图片在 `assets/art/ui/`，字体及许可在 `assets/fonts/`。仅重新切图时需要 Pillow，调用方舟另需在新电脑配置 ARK_API_KEY。不要把密钥提交到仓库。
+首页标题和猫咪气泡分别使用腾祥金砖黑简、方正喵呜体的项目字形子集（assets/fonts/*-game.ttf）。新增文案缺字时会回退到其他字体。未核实这两款字体的发行许可，正式发行前需确认。
