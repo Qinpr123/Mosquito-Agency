@@ -380,14 +380,14 @@
     text-shadow:0 3px 0 rgba(6,10,18,.85);
   }
   #overlay p{font-size:13px!important;line-height:1.75!important;color:#c4d3e6!important;margin:9px 0!important}
-  #overlay button:not(.itemcard):not(.order){
+  #overlay:not(.home-mode) button:not(.itemcard):not(.order){
     padding:13px 28px!important;border-radius:12px;font-size:16px;font-family:var(--font-display);
     background:linear-gradient(180deg,#fff2cf,#f0cf92)!important;color:#16283a!important;
     border:var(--ew) solid var(--edge)!important;
     box-shadow:0 5px 0 var(--edge),inset 0 3px 0 rgba(255,255,255,.6);
     transition:transform .07s ease-out,box-shadow .07s ease-out;
   }
-  #overlay button:not(.itemcard):not(.order):active{
+  #overlay:not(.home-mode) button:not(.itemcard):not(.order):active{
     transform:translateY(4px);box-shadow:0 1px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.5);
   }
   #overlay .itemcard{

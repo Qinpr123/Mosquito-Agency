@@ -28,9 +28,14 @@ async function run(path, offline) {
   click('#skipIntro');
   await new Promise(resolve => setTimeout(resolve, 520));
   check(!d.querySelector('#intro'), '片头未关闭');
+  const visible = selector => d.querySelector(selector).offsetWidth > 0;
+  check(!visible('.dh-workshop') && !visible('.dh-dispatch'), '首页列表意外展开');
+  click('.roof-tools');
+  check(visible('.dh-workshop') && !visible('.dh-dispatch'), '工具间应单独显示');
+  click('.roof-back');
+  click('.roof-book');
   check(d.querySelectorAll('[data-client]').length === 4, '委托簿数量不符');
-  const rect = selector => d.querySelector(selector).getBoundingClientRect();
-  check(rect('.dh-dispatch').right < rect('.dh-workshop').left, '工具间挡住了委托簿');
+  check(visible('.dh-dispatch') && !visible('.dh-workshop'), '委托簿应单独显示');
   check(Array.from(d.images).every(im => im.naturalWidth), '首页存在加载失败的图片');
   if (offline) {
     check(w.SFX_DATA?.hit && w.BGM_DATA?.night && w.FONT_CN_DATA, '缺少内嵌资源');
@@ -52,6 +57,8 @@ async function run(path, offline) {
       click('header b');
       check(w.__homeShowing, '返回失败 L' + no);
       check(!errors.length, 'L' + no + ' ' + errors.join(', '));
+      click('.roof-book');
+      click('[data-client=' + id + ']');
       done.add(no);
     }
     click('.dh-cback');

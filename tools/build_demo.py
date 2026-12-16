@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "dist" / "灭蚊事务所-V2-美术整合.html"
 MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
         ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".mp3": "audio/mpeg",
-        ".woff2": "font/woff2"}
+        ".ttf": "font/ttf", ".woff2": "font/woff2"}
 
 
 def uri(path):
@@ -39,6 +39,11 @@ def build():
     images = re.compile(r'(?:\.\./)?((?:assets/art|local-assets)/[\w./-]+\.(?:webp|png|jpe?g|svg))(?:\?v=[\w.-]+)?')
     cache = {p: uri(p) for p in set(images.findall(html))}
     html = images.sub(lambda m: cache[m[1]], html)
+    # 样式里的展示字单独打包，附带字体许可。
+    for font in ("smiley.ttf", "kuaile.ttf", "round.ttf"):
+        html = html.replace("../assets/fonts/" + font, uri("assets/fonts/" + font))
+        notice = read("assets/fonts/" + Path(font).stem + "-LICENSE.txt")
+        html = html.replace("</head>", "<!-- " + notice.replace("--", "—") + " -->\n</head>", 1)
     song = "The_Arcade_Swat.mp3"
     if song not in html:
         raise ValueError("找不到终章音乐引用，请核对关卡配置")

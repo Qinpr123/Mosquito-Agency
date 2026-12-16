@@ -1363,14 +1363,14 @@
   let homeNoticeTimer = null;
   let briefTimer = null;
   const TEST_SUB = '测试模式已开启：全关卡可直接体验（不改动原有解锁进度）';
-  const DEFAULT_SUB = '点委托人查看其全部委托单 ｜ 工具间可点亮手拍 / 捕蚊钩 / 夜视蚊枪 / 节拍诱蚊盒技能树';
+  const DEFAULT_SUB = '选一位委托人查看关卡 ｜ 工具间可点亮手拍 / 捕蚊钩 / 夜视蚊枪 / 节拍诱蚊盒技能树';
   function setHomeNotice(msg, ms) {
     homeNotice = msg;
     if (homeNoticeTimer) clearTimeout(homeNoticeTimer);
     homeNoticeTimer = setTimeout(() => {
       homeNotice = '';
       const el = document.querySelector('#dhSub');
-      if (el && window.__homeShowing) el.textContent = testAll ? TEST_SUB : DEFAULT_SUB;
+      if (el && window.__homeShowing) { el.textContent = testAll ? TEST_SUB : DEFAULT_SUB; el.classList.remove('notice'); }
       document.querySelectorAll('.sk-notice').forEach((n) => n.remove());
     }, ms || 3200);
   }
@@ -1378,7 +1378,7 @@
     testAll = !!v;
     try { localStorage.setItem(TEST_KEY, testAll ? '1' : '0'); } catch (e) {}
     refreshToolMods();
-    showHome();
+    showHome(null, true);
   }
   // 关卡开始时的居中短提示：只留 2~3 行关键操作，自动淡出，不依赖底部小字
   function showCenterBrief(lv) {
@@ -1618,241 +1618,364 @@
     if (comm.id === 'music') return 'local-assets/music-customer.webp';
     return 'assets/art/customers/01-child/customer_close.webp';
   }
-  function clientCardHtml(c) {
-    const nights = c.nights.map(levelOf);
-    const clearedCount = nights.filter((lv) => getProg(lv.no).clears > 0).length;
-    const firstAvail = (() => {
-      const u = levelUnlock(nights[0].no, { ignoreTest: true });
-      return getProg(nights[0].no).clears > 0 || u.ok;
-    })();
-    const anyNew = testAll
-      ? nights.some((lv) => getProg(lv.no).clears === 0)
-      : nights.some((lv) => getProg(lv.no).clears === 0 && levelUnlock(lv.no).ok);
-    let badge;
-    if (clearedCount === 0 && !firstAvail && !testAll) badge = '<span class="dh-cbadge lock">未送达</span>';
-    else if (clearedCount === 0 && c.id !== 'bedroom') badge = '<span class="dh-cbadge new">新委托人</span>';
-    else if (clearedCount === 0) badge = '<span class="dh-cbadge new">初始委托</span>';
-    else if (anyNew) badge = '<span class="dh-cbadge new">老客户 · 新委托</span>';
-    else if (clearedCount === nights.length) badge = '<span class="dh-cbadge done">已全部完成</span>';
-    else badge = '<span class="dh-cbadge wait">等待新委托</span>';
-    const bg = IMG[c.bgKey] || '';
-    const nightPills = nights.map((lv) => {
-      const p = getProg(lv.no);
-      const ok = testAll || levelUnlock(lv.no).ok;
-      const cls = p.clears > 0 ? 'done' : ok ? 'ready' : 'locked';
-      return '<span class="dcn-pill ' + cls + '">第' + lv.night + '夜 · ' + lv.title + '</span>';
-    }).join('');
-    const toolCls = c.id === 'bedroom' ? 'hand' : c.id === 'livingroom' ? 'gun' : c.id === 'music' ? 'beat' : 'hook';
-    return '<button type="button" class="dh-client ' + toolCls + '" data-client="' + c.id + '">' +
-      '<span class="dh-client-bg" style="background-image:url(' + bg + ')"></span>' +
-      '<img class="dh-client-portrait" src="' + portraitFor(c) + '" alt="">' +
-      '<span class="dh-client-info">' +
-        '<em>' + c.client + ' · ' + c.name + '</em>' +
-        '<strong>' + c.title + '</strong>' +
-        '<span class="dh-client-nights">' + nightPills + '</span>' +
-      '</span>' +
-      '<span class="dh-client-side">' + badge + '<small>已守 ' + clearedCount + '/' + nights.length + ' 夜</small></span>' +
-    '</button>';
+  // 委托簿以客户为入口，关卡编号按实际路线显示。
+  function progressLocked(no) {
+    return !getProg(no).clears && !levelUnlock(no,{ignoreTest:true}).ok;
   }
-  function nightRowHtml(lv, comm) {
-    const p = getProg(lv.no);
-    const T = TOOLS[lv.defaultTool];
-    const u = levelUnlock(lv.no);
-    const owned = toolOwned(lv.defaultTool);
-    const toolReady = owned || testAll;
-    const done = p.clears > 0;
-    const locked = !u.ok;
-    const stateHtml = done
-      ? '<span class="dh-oc-state done"><span class="dh-stars">' + starsHtml(p.stars) + '</span>已守 ' + p.clears + ' 次</span>'
-      : locked
-        ? '<span class="dh-oc-state lock">未解锁</span>'
-        : '<span class="dh-oc-state ready">可接取</span>';
-    const bg = IMG[comm.bgKey] || IMG[lv.bgKey] || '';
-    return '<button type="button" class="dh-oc ' + (done ? 'done' : 'fresh') + (lv.defaultTool !== 'hand' ? ' ' + lv.defaultTool : '') + (locked ? ' locked' : '') + '" data-lv="' + lv.no + '" title="' + (locked ? u.reqText : '') + '">' +
-      '<span class="dh-oc-thumb" style="background-image:url(' + bg + ')"><i>' + comm.name + '</i></span>' +
-      '<span class="dh-oc-info">' +
-        '<em>' + comm.client + ' · 第 ' + lv.night + ' 夜</em>' +
-        '<strong>' + lv.title + '</strong>' +
-        '<small><span class="dh-oc-tool' + (toolReady ? '' : ' off') + '">' + T.icon + T.short + (toolReady ? (owned ? '' : ' · 测试借用') : ' · 未购') + '</span>' + lv.metaL + '</small>' +
-        (locked ? '<span class="dh-oc-req">' + u.reqText + '</span>' : '') +
-      '</span>' +
-      stateHtml +
-    '</button>';
+  function clientCardHtml(c) {
+    const done = c.nights.filter(n => getProg(n).clears).length;
+    const ready = c.nights.some(n => !getProg(n).clears && levelUnlock(n).ok);
+    const label = done === c.nights.length ? '结案' : ready ? '待接' : '待解锁';
+    return `<button class="dh-client ${c.nights.every(progressLocked)?'dim':''}" data-client="${c.id}">
+      <img alt="" src="${IMG[c.bgKey]}"><i class="${ready?'hot':''}">${label}</i>
+      <b>${c.name}</b><small>已守 ${done} / ${c.nights.length} 夜</small></button>`;
+  }
+  // 顺序沿用实际守夜路线（含跨客户、回访），不要把内部关卡 id 当作顺序。
+  const jobNumber = no => String(ORDER_CHAIN.indexOf(no)+1).padStart(2,'0');
+  const callNotes = {
+    1:'孩子刚睡着，蚊子又来了。', 2:'孩子翻了个身，别惊醒他。', 5:'沙发旁有会响的玩偶。', 3:'小心，蚊群里藏着炸弹蚊。',
+    4:'吊钟蚊要响了，快拦住它！', 6:'整条街停了电，屋里一片黑。', 7:'今晚的钓鱼棚来了不速之客。', 8:'鱼跳出了水面，当心误伤。',
+    9:'一大群蚊子正往棚里飞！',10:'最后一夜，守好钓鱼棚。',11:'再回老巷，找回失落的零件。',12:'录音棚开灯了，跟着节拍拍。',
+    13:'两个声道，两个方向。',14:'听好连拍，别漏了下一只。',15:'听到长音，记得按住。',16:'最后一曲，守到天亮！'
+  };
+  function nightRowHtml(lv) {
+    const p=getProg(lv.no), u=levelUnlock(lv.no);
+    return `<button class="dh-oc ${progressLocked(lv.no)?'dim':''} ${p.clears?'done':u.ok?'ready':'locked'}" data-lv="${lv.no}">
+      <i>关卡 ${jobNumber(lv.no)}　·　第 ${lv.night} 夜</i><b>${lv.title}</b>
+      <small>${p.clears ? starsHtml(p.stars) : u.ok ? '可接单  ›' : '查看条件'}</small></button>`;
   }
   function openBrief(lvNo) {
-    const lv = levelOf(lvNo);
-    const comm = commissionOf(lv.no);
-    const p = getProg(lv.no);
-    const u = levelUnlock(lv.no);
-    const order = p.clears + 1;
-    const T = TOOLS[lv.defaultTool];
-    const owned = toolOwned(lv.defaultTool);
-    const locked = !u.ok;
-    const toolTxt = owned ? toolBuildText(lv.defaultTool) : (testAll ? '测试借用' : '未购买');
-    const goalsHtml = lv.goals.map((g) => '<span>' + g.label + '</span>').join('');
-    const old = overlay.querySelector('.demoHome > .dh-veil');
-    if (old) old.remove();
-    let lockNote = '';
-    if (locked) lockNote = '接单条件：' + u.reqText;
-    const veil = document.createElement('div');
-    veil.className = 'dh-veil';
-    veil.innerHTML =
-      '<div class="dh-brief" role="dialog" aria-modal="true">' +
-        '<div class="dh-brief-head">' +
-          '<img class="dh-brief-portrait" src="' + portraitFor(comm) + '" alt="">' +
-          '<div class="dh-brief-title">' +
-            '<span>' + comm.name + ' · 第 ' + lv.night + ' 夜' + (order > 1 ? ' · 第 ' + order + ' 次守夜' : '') + '</span>' +
-            '<h2>' + lv.title + '</h2>' +
-          '</div>' +
-        '</div>' +
-        '<div class="dh-brief-tools">' +
-          '<span class="dh-brief-tool' + (owned || testAll ? '' : ' off') + '">' + T.icon + '<em>指定工具 · ' + T.name + ' · ' + toolTxt + '</em></span>' +
-          '<span class="dh-brief-meta">' + lv.metaL + ' · ' + lv.metaR + '</span>' +
-        '</div>' +
-        '<p class="dh-brief-desc">' + lv.desc + '</p>' +
-        '<div class="dh-brief-goals">' + goalsHtml + '</div>' +
-        (lockNote ? '<div class="dh-brief-lock">' + lockNote + '</div>' : '') +
-        '<div class="dh-brief-actions">' +
-          '<button type="button" class="dh-brief-back">返回委托簿</button>' +
-          '<button type="button" class="dh-brief-go"' + (locked ? ' disabled' : '') + '>' + (locked ? '暂未解锁' : (p.clears > 0 ? '复玩接单 →' : '接单出发 →')) + '</button>' +
-        '</div>' +
-      '</div>';
-    const root = overlay.querySelector('.demoHome');
+    const root=overlay.querySelector('.demoHome');
     if (!root) return;
+    root.querySelector('.dh-veil')?.remove();
+    const prev=document.activeElement, fromHome=root.classList.contains('outside');
+    const veil=document.createElement('div');
+    veil.className='dh-veil call-veil';
     root.appendChild(veil);
-    veil.onclick = (e) => { if (e.target === veil) veil.remove(); };
-    veil.querySelector('.dh-brief-back').onclick = () => veil.remove();
-    veil.querySelector('.dh-brief-go').onclick = () => {
-      if (locked) return;
-      veil.remove();
-      startLevel(lv.no);
+    function close(){veil.remove();prev?.focus({preventScroll:true});}
+    const tabs=[
+      ['info','玩法','assets/art/ui/book/lens.png'],
+      ['goals','目标','assets/art/ui/book/star.png'],
+      ['route','详情','assets/art/ui/book/map.png']
+    ];
+    const symbols={
+      lens:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+      star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
+      map:'<path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/>',
+      moon:'<path d="M11 3a9 9 0 1 0 10 11A8 8 0 0 1 11 3Z"/>',
+      check:'<circle cx="12" cy="12" r="10"/><path d="m6 12 4 4 8-9"/>',
+      lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>',
+      noise:'<path d="M2 9h4l6-5v16l-6-5H2zM16 9q3 3 0 6M19 5q6 7 0 14"/>',
+      note:'<path d="M8 17V5l12-2v12M8 9l12-2"/><ellipse cx="5" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
+      safe:'<path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/>',
+      next:'<path d="M4 12h16m-7-7 7 7-7 7"/>'
+    };
+    const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${symbols[k]}</svg>`;
+    const bug='<img alt="" src="assets/art/mosquitoes/house/house.webp">';
+    function goalArt(label){
+      if(/击杀/.test(label))return bug;
+      return icon(/睡眠|守夜/.test(label)?'moon':/噪音|铃声/.test(label)?'noise':/拍|连击/.test(label)?'note':/旧物/.test(label)?'lens':'safe');
+    }
+    function display(no,view='info'){
+      const lv=levelOf(no), comm=commissionOf(lv.no), p=getProg(lv.no);
+      const u=levelUnlock(lv.no), tool=TOOLS[lv.defaultTool], idx=ORDER_CHAIN.indexOf(lv.no);
+      const start=Math.max(0,Math.min(idx-1,ORDER_CHAIN.length-3));
+      const scene=IMG[lv.bgKey]||IMG[comm.bgKey];
+      const route=ORDER_CHAIN.slice(start,start+3).map(n=>{
+        const item=levelOf(n),locked=progressLocked(n) && !(testAll && n===lv.no),done=getProg(n).clears;
+        const state=locked?'未解锁':done?'已完成':'可接单';
+        return `<button class="route-stop ${locked?'dim':''}" data-route="${n}" aria-pressed="${n===lv.no}" aria-label="第${jobNumber(n)}关 ${item.title} ${state}">
+          <img src="${IMG[item.bgKey]||IMG[commissionOf(n).bgKey]}" alt=""><i>${jobNumber(n)}</i><b>${item.title}</b>${icon(locked?'lock':done?'check':'next')}</button>`;
+      }).join('');
+      const tips=lv.no===6?['按「射」放大找蚊，电量耗尽后需冷却。','远离客人再引爆照明，留意折射和声纹。']:lv.no===5?['手拍清蚊，别碰熟睡的客人','别拍玩偶和遥控器，噪音会扣睡眠值。']:lv.brief||[lv.desc];
+      const pages={
+        route:'<div class="route-line">'+route+'</div>',
+        goals:'<div class="targets">'+lv.goals.map(g=>`<div>${goalArt(g.label)}<span>${g.label}</span>${icon('star')}</div>`).join('')+'</div>',
+        info:'<div class="job-scroll" tabindex="0">'+tips.map((text,i)=>`<div class="book-tip">${i?icon('safe'):badge(lv.defaultTool)}<span>${text}</span></div>`).join('')+`<details><summary>完整说明</summary>${lv.desc}</details></div>`
+      };
+      veil.innerHTML=`<div class="job-sheet" data-page="${view}" role="dialog" aria-modal="true" aria-label="委托详情">
+        <div class="job-tabs">${tabs.map(([key,label,src])=>`<button data-tab="${key}" aria-pressed="${key===view}"><img alt="" src="${src}"><span>${label}</span></button>`).join('')}</div>
+        <div class="book-leaf">
+          <div class="job-head"><button class="dh-brief-back" aria-label="返回${fromHome?'天台':'委托簿'}">‹ 返回</button><strong>${lv.title}</strong><span>${jobNumber(lv.no)}/${ORDER_CHAIN.length}</span></div>
+          <div class="book-photo"><img alt="${comm.name} 第${lv.night}夜" src="${scene}">
+            ${lv.no===5&&view==='info'?'<i class="shelf-risk">玩偶</i><i class="remote-risk">遥控器</i>':''}
+            <small>${lv.metaL}</small>
+          </div>
+          <div class="book-content">${pages[view]}</div>
+        <div class="job-actions"><div class="job-tool">${badge(lv.defaultTool)}<div>${tool.name}<small>${toolOwned(lv.defaultTool)?toolBuildText(lv.defaultTool):testAll?'测试借用':'未购入'}</small></div></div>
+        <button class="dh-brief-go seal" ${u.ok?'':'disabled'}>${!u.ok?'未解锁':p.clears?'再守一夜':'出发'} ›</button></div>
+        ${u.ok?'':'<div class="job-lock" tabindex="0">'+u.reqText+'</div>'}
+        </div>
+        <div class="book-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>`;
+      veil.querySelector('.dh-brief-back').onclick=close;
+      veil.querySelector('.dh-brief-go').onclick=()=>{if(u.ok){veil.remove();startLevel(lv.no);}};
+      function flip(next,key){
+        if(next===no && key===view)return;
+        const previous=veil.querySelector('.book-leaf:not([inert])');
+        display(next,key);
+        const leaf=veil.querySelector('.book-leaf');
+        if(!leaf.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+        const forward=key===view ? ORDER_CHAIN.indexOf(next)>idx
+          : tabs.findIndex(t=>t[0]===key)>tabs.findIndex(t=>t[0]===view);
+        previous.setAttribute('inert','');
+        previous.setAttribute('aria-hidden','true');
+        previous.querySelectorAll('[data-route]').forEach(el=>el.removeAttribute('data-route'));
+        leaf.after(previous);
+        const turning=forward ? previous : leaf;
+        turning.style.zIndex='2';
+        const frames=[
+          {transform:'perspective(1400px) rotateY(0deg)',filter:'brightness(1)'},
+          {transform:'perspective(1400px) rotateY(-48deg) skewY(-2deg)',filter:'brightness(.91)',offset:.55},
+          {transform:'perspective(1400px) rotateY(-90deg)',filter:'brightness(.68)'}
+        ];
+        const anim=turning.animate(frames,{duration:440,direction:forward?'normal':'reverse',easing:'ease-in-out'});
+        anim.onfinish=anim.oncancel=()=>{previous.remove();turning.style.zIndex='';};
+      }
+      veil.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>flip(lv.no,b.dataset.tab));
+      veil.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>flip(Number(b.dataset.route),'route'));
+      focusDialog(veil);
+      veil.querySelector(view==='route'?'.route-stop[aria-pressed=true]':'[data-tab][aria-pressed=true]').focus({preventScroll:true});
+    }
+    veil.onclick=e=>{if(e.target===veil)close();};
+    display(lvNo);
+  }
+  function focusDialog(veil) {
+    const items=Array.from(veil.querySelectorAll('button:not(:disabled),summary,[tabindex="0"]'));
+    items[0]?.focus({preventScroll:true});
+    veil.onkeydown=e=>{
+      if(e.key==='Escape'){e.stopPropagation();veil.querySelector('.dh-brief-back,.sk-close').click();}
+      if(e.key!=='Tab')return;
+      const i=items.indexOf(document.activeElement);
+      if(e.shiftKey&&i===0){e.preventDefault();items.at(-1).focus();}
+      else if(!e.shiftKey&&i===items.length-1){e.preventDefault();items[0].focus();}
     };
   }
-  function toolShelfCard(key) {
-    const T = TOOLS[key], def = SKILL_TREE[key];
-    const owned = toolOwned(key);
-    if (!owned && key === 'beat') {
-      const rc = relicCount();
-      const canTest = testAll;
-      return '<div class="ws-tool beat unowned">' +
-        '<div class="ws-top">' +
-          '<span class="ws-ic">' + T.icon + '</span>' +
-          '<div class="ws-name"><b>' + T.name + '</b><em>' + T.how + '</em></div>' +
-          '<span class="ws-lv off">' + (canTest ? '旧物 ' + rc + '/3' : '未拼装') + '</span>' +
-        '</div>' +
-        '<div class="ws-desc">三件旧镜零件拼成的节拍诱蚊装置：单键「拍」自动锁定最近拍点吞蚊，错拍会吵醒音乐人。</div>' +
-        '<div class="ws-next">旧物零件 ' + rc + '/3：停电夜与回访·拾遗夜用镜片找齐黄铜镜圈、调节钥匙、旧镜片，自动拼装解锁第四位委托人音乐人</div>' +
-      '</div>';
-    }
-    if (!owned) {
-      const cost = def.purchase, poor = fundNow() < cost;
-      const l2done = getProg(2).clears > 0;
-      const l5done = getProg(5).clears > 0;
-      const note = key === 'hook'
-        ? (l2done ? '购入后可接取老客户新委托「炸弹蚊夜袭」，并开放 4 条技能分支' : '购买后可接取捕蚊钩委托，并开放 4 条技能分支')
-        : (l5done ? '购入后可接取老客户新委托「停电夜」，并开放 4 条技能分支' : '购买后可接取夜视蚊枪委托，并开放 4 条技能分支');
-      return '<div class="ws-tool ' + key + ' unowned">' +
-        '<div class="ws-top">' +
-          '<span class="ws-ic">' + T.icon + '</span>' +
-          '<div class="ws-name"><b>' + T.name + '</b><em>' + T.how + '</em></div>' +
-          '<span class="ws-lv off">' + (testAll ? '测试可借' : '未购买') + '</span>' +
-        '</div>' +
-        '<div class="ws-desc">' + T.desc + '</div>' +
-        '<div class="ws-next">' + note + '</div>' +
-        '<button class="ws-btn' + (poor ? ' poor' : '') + '" data-tool="' + key + '" data-act="buy">购买 · 资金 ' + cost + '</button>' +
-      '</div>';
-    }
-    const total = skillTotal(key), lit = toolLv(key);
-    const eff = toolEffectText(key);
-    const nextTxt = key === 'beat'
-      ? '旧物拼装完成：节拍诱蚊盒已可接音乐人天台委托 · 点开工具点亮分支'
-      : '点开工具，在技能树面板里选择分支逐级点亮';
-    return '<div class="ws-tool ' + key + ' owned">' +
-      '<div class="ws-top">' +
-        '<span class="ws-ic">' + T.icon + '</span>' +
-        '<div class="ws-name"><b>' + T.name + '</b><em>' + T.how + '</em></div>' +
-        '<span class="ws-lv">已点亮 ' + lit + '/' + total + '</span>' +
-      '</div>' +
-      '<div class="ws-desc ws-eff">' + eff + '</div>' +
-      '<div class="ws-next">' + nextTxt + '</div>' +
-      '<button class="ws-btn open" data-tool="' + key + '" data-act="open">打开技能树</button>' +
-    '</div>';
+
+  // 挂板只负责选工具。购买或升级在打开的手册中单独确认。
+  // 工具挂板的彩绘徽章；战斗 HUD 仍用原有的单色符号。
+  function badge(key) {
+    if(key==='hand')return HAND_ICON;
+    const art={
+      hook:'<path d="M26 9C3 10 5 38 25 35S45 13 56 9" fill="none" stroke="#f8e7ae"/><circle cx="22" cy="21" r="14" fill="#d68849"/><circle cx="22" cy="21" r="10" fill="#ffe297"/><circle cx="22" cy="21" r="5" fill="#74412a"/><path d="M43 16V42Q42 58 31 49L26 43L34 45M43 42Q44 57 54 47L57 41L51 44" stroke="#fff4d3" fill="none" stroke-width="4"/><circle cx="43" cy="16" r="5" fill="#e58d40"/>',
+      gun:'<path d="M5 22L17 12H45L58 24V43L49 51H17L5 40Z" fill="#2d4850"/><path d="M15 13H43L54 22H6Z" fill="#93b2a0"/><circle cx="30" cy="34" r="21" fill="#dfac62"/><circle cx="30" cy="34" r="16" fill="#174446"/><circle cx="30" cy="34" r="11" fill="#78e7b4"/><path d="M20 34H40M30 24V44" fill="none"/><path d="M19 29Q21 23 27 22" stroke="#edffdb" fill="none"/>',
+      beat:'<g transform="rotate(-10 32 32)"><rect x="6" y="13" width="52" height="40" rx="6" fill="#e59962"/><rect x="9" y="15" width="46" height="28" rx="4" fill="#fff1cc"/><rect x="13" y="24" width="38" height="15" rx="7" fill="#50374a"/><circle cx="21" cy="31" r="5" fill="#fbb85e"/><circle cx="44" cy="31" r="5" fill="#fbb85e"/><path d="M17 19H44M18 53L21 46H43L46 53" fill="#d68562"/></g>'
+    };
+    return '<svg aria-hidden="true" viewBox="0 0 64 64" stroke="#342c2c" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3">'+art[key]+'</svg>';
   }
-  // 技能树二级面板：顶部基础节点 → 4 条分支连线 → 每条分支 3 级节点
+  let branchIndex=0;
+  function toolShelfCard(key) {
+    const T=TOOLS[key], owned=toolOwned(key);
+    const note=owned?'升级 '+toolLv(key)+' / '+skillTotal(key):key==='beat'?'零件 '+relicCount()+' / 3':'购入 · '+SKILL_TREE[key].purchase+' 金';
+    return `<button class="ws-btn ${key} ${owned?'open':''}" data-tool="${key}">
+      <i>${badge(key)}</i><b>${T.name}</b><small>${note}</small></button>`;
+  }
   function toolTreeHtml(key) {
-    const T = TOOLS[key], def = SKILL_TREE[key];
-    const cxs = [108, 296, 484, 672];
-    const litColor = key === 'hand' ? '#ffd36b' : key === 'gun' ? '#8ef0c8' : key === 'beat' ? '#ff9ad0' : '#8fd0f5';
-    const baseColor = 'rgba(255,235,196,.22)';
-    const treeH = 318;
-    let paths = '';
-    def.branches.forEach((br, i) => {
-      const cx = cxs[i], lvN = skillLv(key, br.id);
-      const segs = [
-        { d: 'M390 46 C390 62 ' + cx + ' 52 ' + cx + ' 70', lit: lvN >= 1 },
-        { d: 'M' + cx + ' 92 L' + cx + ' 104', lit: lvN >= 1 },
-        { d: 'M' + cx + ' 160 L' + cx + ' 178', lit: lvN >= 2 },
-        { d: 'M' + cx + ' 234 L' + cx + ' 252', lit: lvN >= 3 },
-      ];
-      paths += segs.map((s) => '<path d="' + s.d + '" stroke="' + (s.lit ? litColor : baseColor) + '" stroke-width="' + (s.lit ? 3 : 2) + '" fill="none" stroke-linecap="round"/>').join('');
-    });
-    let cols = '';
-    def.branches.forEach((br, i) => {
-      const cx = cxs[i], lvN = skillLv(key, br.id);
-      let nodes = '';
-      br.levels.forEach((node, idx) => {
-        const top = 104 + idx * 74;
-        const tip = br.short + ' Lv.' + (idx + 1) + '：' + node.text + '（' + node.cost + ' 资金）';
-        const style = 'left:' + (cx - 80) + 'px;top:' + top + 'px';
-        if (idx < lvN) {
-          nodes += '<button type="button" class="sk-node lit" disabled style="' + style + '" title="' + tip + '">' +
-            '<span>Lv.' + (idx + 1) + ' 已点亮</span><strong>' + node.text + '</strong></button>';
-        } else if (idx === lvN) {
-          const poor = fundNow() < node.cost;
-          nodes += '<button type="button" class="sk-node next' + (poor ? ' poor' : '') + '" data-tool="' + key + '" data-branch="' + br.id + '" style="' + style + '" title="' + tip + '">' +
-            '<span>Lv.' + (idx + 1) + ' · 点亮 -' + node.cost + '</span><strong>' + node.text + '</strong></button>';
-        } else {
-          nodes += '<button type="button" class="sk-node locked" disabled style="' + style + '" title="' + tip + '">' +
-            '<span>Lv.' + (idx + 1) + '</span><strong>' + node.text + '</strong></button>';
-        }
-      });
-      const pillCls = lvN > 0 ? ' lit' : '';
-      cols += '<div class="sk-pill' + pillCls + '" style="left:' + (cx - 75) + 'px" title="' + br.desc + '">' + br.short + '<i>' + lvN + '/' + br.levels.length + '</i></div>' + nodes;
-    });
-    const eff = toolEffectText(key);
-    return '<div class="dh-veil sk-veil">' +
-      '<div class="sk-panel ' + key + '" role="dialog" aria-modal="true">' +
-        '<div class="sk-phead">' +
-          '<span class="ws-ic">' + T.icon + '</span>' +
-          '<div class="sk-ptitle"><span>工具技能树</span><h2>' + T.name + '</h2></div>' +
-          '<span class="sk-prog">已点亮 ' + toolLv(key) + '/' + skillTotal(key) + '</span>' +
-          '<span class="dw-pill sk-wallet" title="事务所资金"><img src="assets/art/ui/home/icon_fund.webp" alt=""><em>' + fundNow() + '</em></span>' +
-        '</div>' +
-        (homeNotice ? '<div class="sk-notice">' + homeNotice + '</div>' : '') +
-        '<div class="sk-canvas">' +
-          '<svg class="sk-lines" width="780" height="' + treeH + '" viewBox="0 0 780 ' + treeH + '">' + paths + '</svg>' +
-          '<div class="sk-root" style="left:300px;top:8px"><span>' + T.icon + '</span><b>基础能力</b></div>' +
-          cols +
-        '</div>' +
-        '<div class="sk-pfoot">' +
-          '<div class="sk-sum"><b>当前效果</b><span>' + eff + '</span></div>' +
-          '<button type="button" class="sk-close">返回事务所</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
+    const T=TOOLS[key],def=SKILL_TREE[key],owned=toolOwned(key);
+    const br=def.branches[branchIndex],count=skillLv(key,br.id),next=br.levels[count];
+    const diagram=def.branches.map((b,i)=>{
+      const n=skillLv(key,b.id);
+      return `<button class="branch" data-index="${i}" aria-pressed="${i===branchIndex}">
+        ${b.short}<small>${b.levels.map((_,j)=>j<n?'●':'○').join(' ')}</small></button>`;
+    }).join('');
+    const price=owned?next?.cost:def.purchase;
+    const locked=!owned&&key==='beat';
+    const action=locked?'收集零件 '+relicCount()+'/3':owned&&!next?'已达最高级':
+      fundNow()<price?'还差 '+(price-fundNow())+' 金':(owned?'升级':'购入')+' · '+price+' 金';
+    return `<div class="dh-veil sk-veil"><div class="manual plank" role="dialog" aria-modal="true" aria-label="工具升级">
+      <div class="blueprint">
+        <div class="manual-title">${T.name} <small>${owned?'已升级 '+toolLv(key)+' / '+skillTotal(key):'未持有'}</small></div>
+        <div class="wheel">${diagram}<i>${badge(key)}</i></div>
+        <div class="manual-tip">${T.how}</div>
+      </div>
+      <div class="manual-info">
+        <div class="kicker">工具手册　/　资金 ${fundNow()}</div>
+        <strong>${br.short}</strong><div>${br.desc}</div>
+        <ol>${br.levels.map((n,i)=>`<li class="${i<count?'lit':i===count?'upcoming':''}"><i>${i<count?'✓':i+1}</i>${n.text}</li>`).join('')}</ol>
+        <small>${locked?'在停电夜和回访拾遗夜找齐三件旧镜零件。':!owned?'购买后可逐级提升四项能力。':next?'本次升级只提升所选能力。':'可切换左侧分支继续升级。'}</small>
+        <div class="job-actions"><button class="sk-close">回工具间</button>
+        <button class="sk-node next seal" data-tool="${key}" data-branch="${br.id}" ${locked||!price||price>fundNow()?'disabled':''}>${action}</button></div>
+      </div></div></div>`;
   }
 
-  const GEAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".55"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9M16.7 16.7l1.9 1.9M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   let selectedComm = '';
   let openToolPanel = null;
-  function showHome(selectComm) {
+  function mountExterior(root) {
+    const done = ORDER_CHAIN.filter(no => getProg(no).clears > 0).length;
+    const task = ORDER_CHAIN.map(levelOf).find(l => !l.hidden && !getProg(l.no).clears &&
+      levelUnlock(l.no,{ignoreTest:true}).ok && toolOwned(l.defaultTool));
+    const client = commissionOf(task ? task.no : 1);
+    const complete = done === ORDER_CHAIN.length;
+    const home = document.createElement('div');
+    home.className = 'roof';
+    let current = task || levelOf(client.nights[0]);
+    home.innerHTML = `
+      <img class="agency-mark" src="assets/art/ui/logo/logo.webp" alt="灭蚊事务所">
+      <div class="roof-menu">
+        <div class="night-card"></div>
+        <div class="night-strip"></div>
+      </div>
+      <div class="roof-nav">
+        <button class="roof-book"><i class="art-cut"></i><span>委托簿</span></button>
+        <button class="roof-tools"><i class="art-cut"></i><span>工具间</span></button>
+      </div>
+      <button class="office-cat"><i class="art-cut"></i><span>可以翻新啦！</span></button>
+      <aside class="news-slip"><div class="news-head"><b>小城晚报</b><small>夜班快讯</small></div><div class="news-lead"></div></aside>`;
+    function renderNight() {
+      const lv = current, nights = client.nights, index = nights.indexOf(lv.no);
+      const [place,who] = client.client.split(' · ');
+      const card = home.querySelector('.night-card');
+      const strip = home.querySelector('.night-strip');
+      const allowed = levelUnlock(lv.no).ok;
+      const label = !allowed ? '查看解锁条件' : !task && !complete ? '查看工具' : '向右滑动接听';
+      const arrow = '<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M22 4L8 18l14 14" fill="none" stroke="#643e23" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 3L8 17l14 14" fill="none" stroke="#ffcf66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 1L7 16" stroke="#fff1b6" stroke-width="2.5" stroke-linecap="round"/></svg>';
+      const neighbor = dir => nights[(index+dir+nights.length)%nights.length];
+      function preview(dir) {
+        const no = neighbor(dir), item = levelOf(no);
+        return `<button class="paper-side ${dir<0?'left':'right'} ${progressLocked(no)?'dim':''}"
+          data-step="${dir}" aria-label="${dir<0?'上一夜':'下一夜'} · ${item.title}">
+          <b>第${nights.indexOf(no)+1}夜</b>
+          <img alt="" draggable="false" src="${IMG[item.bgKey]||IMG[client.bgKey]}">
+          <span>${item.title}</span></button>`;
+      }
+      card.innerHTML = `
+        ${preview(-1)}${preview(1)}
+        <div class="paper-front">
+        <div class="night-title">${place}<b>${who || client.name}</b></div>
+        <div class="night-art ${progressLocked(lv.no)?'dim':''}" style="background-image:linear-gradient(0deg,#07131f50,#07131f99 21%,transparent 54%),url(${IMG[lv.bgKey]||IMG[client.bgKey]})">
+          <div class="call-status">
+            <svg width="17" height="16" viewBox="0 0 18 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="3" cy="8" r="1" fill="currentColor"/><path d="M7 5q3 3 0 6M10 3q5 5 0 10M13 1q7 7 0 14"/>
+            </svg>
+            <span>夜班来电</span><time datetime="23:59">23:59</time>
+            <svg class="call-reception" width="76" height="16" viewBox="0 0 76 16" aria-hidden="true" fill="currentColor">
+              <rect x="1" y="11" width="3" height="4" rx="1"/><rect x="5.5" y="8" width="3" height="7" rx="1"/><rect x="10" y="5" width="3" height="10" rx="1"/><rect x="14.5" y="2" width="3" height="13" rx="1"/>
+              <path d="M26 5Q35 0 44 5M29 8Q35 4.5 41 8M32 11Q35 9 38 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="35" cy="14" r="1.45"/>
+              <rect x="53" y="3" width="19" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="55" y="5" width="12" height="6.5" rx="1"/><rect x="74" y="6" width="2" height="4.5" rx="1"/>
+            </svg>
+          </div>
+          <strong>第${index+1}夜</strong><div class="night-stars">${starsHtml(getProg(lv.no).stars)}</div>
+          <div class="night-meta"><b>${lv.tool}</b>　${lv.metaL}</div>
+          <button class="roof-call" aria-label="${label}"><i aria-hidden="true"><img alt="" src="assets/art/ui/home/phone.webp"></i>${label}<b>»</b></button>
+        </div>
+        </div>
+        <button class="night-prev" aria-label="上一夜">${arrow}</button><button class="night-next" aria-label="下一夜">${arrow}</button>`;
+      strip.innerHTML = nights.map(no=>{
+        const item=levelOf(no);
+        const thumb = client.id==='bedroom' ? '--thumb:'+ [59.2,68.5,77.8,87.1,96.4][nights.indexOf(no)]+'%' : '';
+        return `<button data-night="${no}" aria-pressed="${no===lv.no}" class="${progressLocked(no)?'dim':''}" style="--scene:url(${IMG[item.bgKey]||IMG[client.bgKey]});${thumb}"><span>${item.title}</span></button>`;
+      }).join('');
+      const front=card.querySelector('.paper-front');
+      const motion=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      function choose(no,dir=Math.sign(nights.indexOf(no)-index)){
+        if(no===current.no)return;
+        const old=front.style.transform || 'none';
+        current=levelOf(no);
+        renderNight();
+        if(!motion || !card.animate)return;
+        const timing={duration:330,easing:'cubic-bezier(.22,.72,.28,1)'};
+        const incoming=card.querySelector('.paper-front');
+        const outgoing=card.querySelector(dir>0?'.left':'.right');
+        incoming.animate([
+          {transform:'translateX('+dir*62+'px) scale(.84) rotate('+dir*6+'deg)',filter:'brightness(.78)'},
+          {transform:'translateX('+dir*42+'px) scale(.97) rotate('+dir*3+'deg)',offset:.42},
+          {transform:'none',filter:'brightness(1)'}],timing);
+        outgoing.animate([{transform:old,opacity:1},{transform:'translateX('+(-dir*85)+'px) rotate('+(-dir*10)+'deg) scale(.94)',offset:.5},
+          {transform:getComputedStyle(outgoing).transform}],timing);
+      }
+      strip.onclick=e=>{const btn=e.target.closest('[data-night]');if(btn)choose(+btn.dataset.night)};
+      const turn=dir=>choose(neighbor(dir),dir);
+      card.querySelector('.night-prev').onclick=()=>turn(-1);
+      card.querySelector('.night-next').onclick=()=>turn(1);
+      card.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>turn(+btn.dataset.step));
+      let swipe=null;
+      front.onpointerdown=e=>{
+        if(!e.isPrimary || e.button!==0 || e.target.closest('button'))return;
+        swipe={x:e.clientX,w:front.getBoundingClientRect().width};
+        front.setPointerCapture(e.pointerId);
+      };
+      front.onpointermove=e=>{
+        if(!swipe || !motion)return;
+        const dx=Math.max(-.24,Math.min(.24,(e.clientX-swipe.x)/swipe.w));
+        front.style.transform='translateX('+dx*100+'%) rotate('+dx*21+'deg)';
+      };
+      function resetSwipe(){
+        swipe=null;
+        const old=front.style.transform;
+        front.style.transform='';
+        if(motion && old && front.animate)front.animate([{transform:old},{transform:'none'}],160);
+      }
+      front.onlostpointercapture=front.onpointercancel=resetSwipe;
+      front.onpointerup=e=>{
+        if(!swipe)return;
+        const dx=(e.clientX-swipe.x)/swipe.w;
+        if(Math.abs(dx)<.13)return resetSwipe();
+        swipe=null;
+        turn(dx<0?1:-1);
+      };
+      const call=card.querySelector('.roof-call');
+      const accept=()=>!task && !complete && allowed ? desk('tools') : openBrief(lv.no);
+      let start=null, dragged=false;
+      call.onpointerdown=e=>{
+        if(!e.isPrimary || e.button!==0)return;
+        start=e.clientX;dragged=false;call.setPointerCapture(e.pointerId);
+      };
+      function fraction(e){return Math.max(0,Math.min(1,(e.clientX-start)/call.getBoundingClientRect().width/.82))}
+      call.onpointermove=e=>{
+        if(start===null)return;
+        if(Math.abs(e.clientX-start)>5)dragged=true;
+        call.style.setProperty('--slide',fraction(e)*82+'%');
+      };
+      call.onpointerup=e=>{
+        if(start===null)return;
+        const ok=fraction(e)>.8;
+        start=null;call.style.removeProperty('--slide');
+        if(ok){dragged=true;accept()}
+      };
+      call.onpointercancel=()=>{start=null;call.style.removeProperty('--slide')};
+      call.onclick=e=>{if(!dragged||!e.detail)accept()};
+      home.querySelector('.news-lead').textContent=callNotes[lv.no]||lv.title;
+
+    }
+    renderNight();
+    root.appendChild(home);
+    window.OfficeEstate.mount(home, fundNow);
+    const back = document.createElement('button');
+    back.className = 'roof-back';
+    back.textContent = '← 返回天台';
+    root.appendChild(back);
+    function desk(page) {
+      if (!root.classList.contains('outside') || home.querySelector('.renovating')) {
+        showHome(null,page==='tools'?'tools':true);
+        return;
+      }
+      root.classList.remove('outside');
+      root.classList.toggle('tool-focus', page === 'tools');
+      root.querySelector(page === 'tools' ? '.ws-btn' : '.dh-client')?.focus({preventScroll:true});
+    }
+    home.querySelector('.roof-book').onclick = () => desk('book');
+    home.querySelector('.roof-tools').onclick = () => desk('tools');
+    home.querySelector('.office-cat').onclick = () => home.querySelector('.estate-open')?.click();
+    back.onclick = () => {
+      const focus = root.classList.contains('tool-focus') ? '.roof-tools' : '.roof-book';
+      showHome();
+      overlay.querySelector(focus)?.focus({preventScroll:true});
+    };
+    root.onkeydown = e => {
+      if (e.key !== 'Escape' || root.querySelector('.dh-veil')) return;
+      if(root.classList.contains('outside')) { root.querySelector('.estate-close')?.click(); return; }
+      if (selectedComm) root.querySelector('.dh-cback')?.click();
+      else back.click();
+    };
+  }
+  function showHome(selectComm, desk = false) {
+    if (!desk && !selectComm) { selectedComm = ""; openToolPanel = null; }
     running = false; paused = false;
     window.__homeShowing = true;
     window.__currentOrder = 0;
     if (selectComm) selectedComm = commissionOf(selectComm).id;
     if (!COMMISSIONS.some((c) => c.id === selectedComm)) selectedComm = '';
-    if (openToolPanel && !toolOwned(openToolPanel) && !(openToolPanel === 'beat' && testAll)) openToolPanel = null;
-    const orders = visibleOrders();
+    if (desk !== 'tools') openToolPanel = null;
     if (window.__beatAudioStop) window.__beatAudioStop();
     if (typeof window.__bgm === 'function') window.__bgm('office');
     document.querySelectorAll('body > .result2').forEach((e) => e.remove());
@@ -1867,72 +1990,73 @@
       ? '<div class="dh-cnights">' + curComm.nights.map((no) => nightRowHtml(levelOf(no), curComm)).join('') + '</div>'
       : '<div class="dh-clients">' + COMMISSIONS.map(clientCardHtml).join('') + '</div>';
     const dispatchHead = curComm
-      ? '<div class="dh-disp-head">' +
-          '<button type="button" class="dh-cback">← 全部委托人</button>' +
-          '<div class="dh-crumb"><strong>' + curComm.client + '</strong><span>' + curComm.name + ' · 共 ' + curComm.nights.length + ' 夜</span></div>' +
-          '<button type="button" class="dh-testbtn' + (testAll ? ' on' : '') + '" id="dhTest">' + (testAll ? '测试：全关卡开放' : '测试：按进度解锁') + '</button>' +
-        '</div>'
-      : '<div class="dh-disp-head">' +
-          '<div class="dh-crumb"><strong>委托簿 · 委托人</strong><span>点委托人查看其全部委托单</span></div>' +
-          '<button type="button" class="dh-testbtn' + (testAll ? ' on' : '') + '" id="dhTest">' + (testAll ? '测试：全关卡开放' : '测试：按进度解锁') + '</button>' +
-        '</div>';
-    overlay.innerHTML =
-      '<div class="demoHome' + (testAll ? ' test-all' : '') + '">' +
-        '<div class="dh-bg"></div>' +
-        '<img class="dh-logo" src="assets/art/ui/logo/logo.webp" alt="灭蚊事务所">' +
-        '<div class="dh-wallet">' +
-          '<span class="dw-pill" title="事务所资金"><img src="assets/art/ui/home/icon_fund.webp" alt=""><em>' + fundNow() + '</em></span>' +
-          '<span class="dw-pill rep" title="声望"><img src="assets/art/ui/home/icon_rep.webp" alt=""><em>' + repNow() + '</em></span>' +
-        '</div>' +
-        '<button class="dh-gear" id="dhGear" aria-label="设置">' + GEAR_SVG + '</button>' +
-        '<div class="dh-head"><h1>今晚守哪一单？</h1><p id="dhSub" class="' + (homeNotice ? 'notice' : (testAll ? 'teston' : '')) + '">' + (homeNotice || (testAll ? '测试模式已开启：全关卡可直接体验（不改动原有解锁进度）' : DEFAULT_SUB)) + '</p></div>' +
-        '<section class="dh-dispatch" aria-label="委托簿">' +
-          dispatchHead +
-          dispatchBody +
-        '</section>' +
-        '<aside class="dh-workshop">' +
-          '<div class="ws-head"><b>事务所工具间</b><span>点开工具看技能树</span></div>' +
-          '<div class="ws-list">' + TOOL_KEYS.map(toolShelfCard).join('') + '</div>' +
-        '</aside>' +
-        '<div class="dh-tip">点委托看详情再接单 ｜ 工具间点「打开技能树」进入分支图 ｜ 技能永久生效、跨场景通用</div>' +
-        (openToolPanel ? toolTreeHtml(openToolPanel) : '') +
-      '</div>';
+      ? '<button class="dh-cback">‹ 委托簿</button><strong>'+curComm.name+'</strong>'
+      : '<strong>委托簿</strong><button id="dhTest">'+(testAll?'测试 · 全开':'按进度解锁')+'</button>';
+    overlay.innerHTML = `<div class="demoHome ${testAll?'test-all':''}">
+      <div class="dh-wallet">
+        <span class="dw-pill" title="事务所资金"><img src="assets/art/ui/home/icon_fund.webp" alt="资金"><em>${fundNow()}</em></span>
+        <span class="dw-pill rep" title="声望"><img src="assets/art/ui/home/icon_rep.webp" alt="声望"><em>${repNow()}</em></span>
+      </div>
+      <button class="dh-gear" id="dhGear" aria-label="设置"><img alt="" src="assets/art/ui/home/btn_gear.webp"></button>
+      <div id="dhSub" role="status" class="${homeNotice?'notice':''}">${homeNotice}</div>
+      <div class="dh-dispatch plank" aria-label="委托簿">
+        <div class="dh-disp-head">${dispatchHead}</div>${dispatchBody}
+      </div>
+      <aside class="dh-workshop plank">
+        <div class="ws-head"><strong>工具间</strong><span>挑一件看看</span></div>
+        <div class="ws-list">${TOOL_KEYS.map(toolShelfCard).join('')}</div>
+      </aside>
+      ${openToolPanel?toolTreeHtml(openToolPanel):''}
+    </div>`;
+    const root = overlay.querySelector('.demoHome');
+    mountExterior(root);
+    if (!desk && !selectComm) root.classList.add('outside');
+    else if (desk === 'tools') root.classList.add('tool-focus');
     const gear = overlay.querySelector('#dhGear');
     if (gear) gear.onclick = () => { if (window.__showSettings) window.__showSettings(); };
     const testBtn = overlay.querySelector('#dhTest');
     if (testBtn) testBtn.onclick = (e) => { e.stopPropagation(); setTestAll(!testAll); };
     const backBtn = overlay.querySelector('.dh-cback');
-    if (backBtn) backBtn.onclick = (e) => { e.stopPropagation(); selectedComm = ''; showHome(); };
+    if (backBtn) backBtn.onclick = (e) => { e.stopPropagation(); selectedComm = ''; showHome(null, true); };
     overlay.querySelectorAll('.dh-client').forEach((btn) => {
-      btn.onclick = (e) => { e.stopPropagation(); selectedComm = btn.dataset.client; showHome(); };
+      btn.onclick = (e) => { e.stopPropagation(); selectedComm = btn.dataset.client; showHome(null, true); };
     });
-    overlay.querySelectorAll('.ws-btn').forEach((btn) => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        const key = btn.dataset.tool;
-        if (btn.dataset.act === 'buy') {
-          if (buyTool(key)) openToolPanel = key;
-        } else {
-          openToolPanel = key;
-        }
-        showHome();
+    overlay.querySelectorAll('.ws-btn').forEach(btn => {
+      btn.onclick = () => {
+        openToolPanel = btn.dataset.tool;
+        branchIndex = 0;
+        showHome(null,'tools');
       };
     });
-    overlay.querySelectorAll('.sk-node.next').forEach((btn) => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        learnSkill(btn.dataset.tool, btn.dataset.branch);
-        showHome();
+    root.querySelectorAll('.branch').forEach(btn => {
+      btn.onclick = () => {
+        branchIndex = Number(btn.dataset.index);
+        showHome(null,'tools');
+        overlay.querySelector('.branch[aria-pressed="true"]')?.focus({preventScroll:true});
       };
     });
+    const pay=root.querySelector('.sk-node.next');
+    if(pay) pay.onclick=()=>{
+      if (!pay.isConnected || pay.disabled) return;
+      const key=pay.dataset.tool;
+      if(toolOwned(key)) learnSkill(key,pay.dataset.branch);
+      else buyTool(key);
+      showHome(null,'tools');
+    };
     overlay.querySelectorAll('.dh-oc').forEach((btn) => {
       btn.onclick = (e) => { e.stopPropagation(); openBrief(Number(btn.dataset.lv)); };
     });
     const skVeil = overlay.querySelector('.sk-veil');
     if (skVeil) {
-      skVeil.onclick = (e) => { if (e.target === skVeil) { openToolPanel = null; showHome(); } };
-      const skClose = skVeil.querySelector('.sk-close');
-      if (skClose) skClose.onclick = () => { openToolPanel = null; showHome(); };
+      function closeManual() {
+        const key=openToolPanel;
+        openToolPanel=null;
+        showHome(null,'tools');
+        overlay.querySelector('.ws-btn.'+key)?.focus({preventScroll:true});
+      }
+      skVeil.onclick = e => { if (e.target === skVeil) closeManual(); };
+      skVeil.querySelector('.sk-close').onclick = closeManual;
+      focusDialog(skVeil);
     }
   }
 
@@ -2127,341 +2251,6 @@
   main.home-mode header,main.home-mode #sleeprow,main.home-mode #sleepbar,main.home-mode #hudStats,
   main.home-mode #msg,main.home-mode #stick,main.home-mode #hit,main.home-mode nav,
   main.home-mode #serviceGoals,main.home-mode #sideTools{display:none!important}
-  .demoHome{position:absolute;inset:0;overflow:hidden;font-family:var(--font-display);color:#ffe9b8;text-align:left}
-  .demoHome .dh-bg{position:absolute;inset:0;background:url(assets/art/ui/home/office_skyline.webp) center/cover no-repeat;filter:brightness(.6) saturate(.9)}
-  .demoHome .dh-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 42%,rgba(8,14,26,.18),rgba(6,10,18,.68))}
-  .demoHome .dh-logo{position:absolute;left:20px;top:12px;height:48px;width:auto;z-index:3;filter:drop-shadow(0 4px 8px rgba(0,0,0,.65))}
-  .demoHome .dh-wallet{position:absolute;right:68px;top:15px;z-index:4;display:flex;align-items:center;gap:7px}
-  .demoHome .dw-pill{position:relative;display:inline-flex;align-items:center;height:30px;box-sizing:border-box;padding:0 11px 0 28px;border-radius:999px;
-    background:rgba(8,16,28,.62);border:1px solid rgba(255,222,160,.45);box-shadow:0 2px 0 rgba(6,10,18,.7)}
-  .demoHome .dw-pill img{position:absolute;left:-4px;top:50%;transform:translateY(-50%);height:24px;width:auto;max-width:none}
-  .demoHome .dw-pill em{font-style:normal;font-size:14px;color:#ffe6ab;line-height:1}
-  .demoHome .dw-pill.rep{padding-left:23px}
-  .demoHome .dw-pill.rep em{color:#cfc4ff}
-  #overlay .demoHome button.dh-gear{position:absolute;right:18px;top:14px;width:40px;height:40px;padding:0!important;z-index:4;
-    display:grid;place-items:center;cursor:pointer;color:#ffe6ab;
-    background:rgba(8,16,28,.55)!important;border:2px solid rgba(255,222,160,.55)!important;border-radius:11px!important;
-    box-shadow:0 3px 0 rgba(8,14,24,.85),0 4px 10px rgba(0,0,0,.4)!important}
-  .demoHome .dh-gear svg,.demoComm .dh-gear svg{width:24px;height:24px;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.55))}
-  #overlay .demoHome button.dh-gear:active,#overlay .demoComm button.dh-gear:active{transform:scale(.92)}
-  .demoHome .dh-head{position:absolute;left:24px;right:24px;top:60px;text-align:left;z-index:3}
-  #overlay .demoHome .dh-head h1{margin:0!important;font-family:var(--font-display)!important;font-weight:400!important;font-size:24px!important;line-height:1.1!important;color:#ffecbe!important;letter-spacing:.04em;text-shadow:0 3px 0 rgba(6,10,18,.9)}
-  #overlay .demoHome .dh-head p{margin:4px 0 0!important;font-size:11px!important;line-height:1.2!important;color:#c8dbec!important;letter-spacing:.06em;text-shadow:0 1px 2px rgba(0,0,0,.7)}
-  #overlay .demoHome .dh-head p.notice{color:#ffd27e!important;text-shadow:0 0 10px rgba(255,150,60,.55),0 1px 2px rgba(0,0,0,.8)}
-  .demoHome .dh-cards{position:absolute;left:20px;top:116px;width:654px;height:392px;display:flex;flex-direction:column;gap:9px;z-index:3}
-  .demoHome .dh-card{flex:1 1 0;min-height:0;border-radius:14px;overflow:hidden;display:flex;flex-direction:row;cursor:pointer;
-    background:linear-gradient(180deg,#fdf6e3,#f1e0bd);border:2.5px solid #33200e;
-    box-shadow:0 5px 0 #101c2c,0 12px 20px rgba(0,0,0,.45);color:#4a3218;transition:transform .1s ease-out}
-  .demoHome .dh-card:active{transform:translateY(2px)}
-  .demoHome .dh-card.turn{background:linear-gradient(180deg,#fff7e8,#efd8b4)}
-  .demoHome .dh-card.hook{background:linear-gradient(180deg,#f4f9ff,#dcebf7)}
-  .demoHome .dh-card.locked{filter:saturate(.5) brightness(.84)}
-  .demoHome .dh-art{position:relative;width:154px;flex:0 0 154px;height:100%;background-size:cover;background-position:center 58%;border-right:2.5px solid #33200e}
-  .demoHome .dh-card.turn .dh-art{background-position:center 55%}
-  .demoHome .dh-card.hook .dh-art{background-position:center 46%}
-  .demoHome .dh-art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,22,.04) 30%,rgba(6,12,22,.78) 100%)}
-  .demoHome .dh-no{position:absolute;left:8px;top:7px;z-index:2;padding:2px 8px;border-radius:999px;background:#ffe6ab;border:2px solid #33200e;color:#3a2410;font-family:var(--font-display);font-size:11.5px;line-height:1.2;box-shadow:0 2px 0 #16283a}
-  .demoHome .dh-card.turn .dh-no{background:#ffd3a6}
-  .demoHome .dh-card.hook .dh-no{background:#cfeaff}
-  .demoHome .dh-lock{position:absolute;right:7px;top:7px;z-index:2;padding:2px 7px;border-radius:999px;background:#3a4350;border:1.5px solid #101820;color:#dfe6ee;font-family:var(--font-ui);font-size:10px;line-height:1.3}
-  .demoHome .dh-tool{position:absolute;left:8px;bottom:7px;z-index:2;display:flex;align-items:center;gap:4px;padding:3px 7px 3px 5px;border-radius:8px;
-    background:rgba(8,16,28,.74);border:1px solid rgba(255,222,160,.45);color:#ffeec2;font-family:var(--font-ui);font-size:10.5px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.7)}
-  .demoHome .dh-tool img,.demoHome .dh-tool svg{width:16px;height:16px;object-fit:contain;display:block;flex:0 0 auto}
-  .demoHome .dh-info{flex:1 1 auto;min-width:0;height:100%;box-sizing:border-box;padding:7px 11px 8px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
-  .demoHome .dh-title{display:flex;align-items:center;justify-content:space-between;gap:6px}
-  .demoHome .dh-title b{font-family:var(--font-display);font-weight:400;font-size:18px;line-height:1.05;color:#46290f;letter-spacing:.02em;white-space:nowrap}
-  .demoHome .dh-stars{display:flex;align-items:center;gap:0;flex:0 0 auto}
-  .demoHome .dh-stars img{width:15px;height:15px;object-fit:contain;display:block}
-  #overlay .demoHome .dh-desc{margin:0!important;font-family:var(--font-ui);font-size:10.5px!important;line-height:1.38!important;color:#654725!important;min-height:0!important;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .demoHome .dh-meta{display:flex;align-items:center;gap:7px;padding-top:3px;border-top:1px dashed #c39a63;
-    font-family:var(--font-ui);font-size:9.5px;color:#87653c;white-space:nowrap;overflow:hidden}
-  .demoHome .dh-order{flex:0 0 auto;padding:1px 6px;border-radius:999px;background:rgba(10,18,28,.78);color:#ffe6ab;font-family:var(--font-ui);font-size:9.5px;line-height:1.35;white-space:nowrap}
-  .demoHome .dh-order.repeat{background:linear-gradient(180deg,#a53b22,#7a2414);color:#fff0c8;box-shadow:0 0 8px rgba(255,120,60,.5)}
-  .demoHome .dh-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
-  .demoHome .dh-client{flex:1 1 auto;min-width:0;font-family:var(--font-ui);font-size:9.5px;line-height:1.2;color:#7a5630;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #overlay .demoHome button.dh-go{flex:0 0 auto;margin-top:0;width:auto;padding:6px 12px!important;border-radius:10px;cursor:pointer;
-    font-family:var(--font-display)!important;font-weight:400!important;font-size:13.5px!important;line-height:1.1;color:#4a2608!important;white-space:nowrap;
-    background:linear-gradient(180deg,#fff2c8,#f7c94f)!important;border:2.5px solid #8a4a12!important;
-    box-shadow:0 4px 0 #6f430f,inset 0 2px 0 rgba(255,255,255,.55)!important;transition:transform .07s;text-shadow:none!important}
-  #overlay .demoHome button.dh-go:active{transform:translateY(2px);box-shadow:0 2px 0 #6f430f!important}
-  #overlay .demoHome .dh-card.turn button.dh-go{background:linear-gradient(180deg,#fff0d4,#f3b46b)!important;border-color:#8a4a12!important;color:#4a2608!important;box-shadow:0 4px 0 #7a4514,inset 0 2px 0 rgba(255,255,255,.55)!important}
-  #overlay .demoHome .dh-card.turn button.dh-go:active{box-shadow:0 2px 0 #7a4514!important}
-  #overlay .demoHome .dh-card.hook button.dh-go{background:linear-gradient(180deg,#e2f4ff,#7fc4ef)!important;border-color:#1e5682!important;color:#0c2a42!important;box-shadow:0 4px 0 #143a5a,inset 0 2px 0 rgba(255,255,255,.55)!important}
-  #overlay .demoHome .dh-card.hook button.dh-go:active{box-shadow:0 2px 0 #143a5a!important}
-  #overlay .demoHome button.dh-go.locked{background:linear-gradient(180deg,#cfd5dc,#9ba7b3)!important;border-color:#4b5663!important;color:#2c3744!important;box-shadow:0 3px 0 #3a4552!important;
-    font-family:var(--font-ui)!important;font-size:10.5px!important;font-weight:700!important;padding:7px 10px!important}
-  #overlay .demoHome button.dh-go.locked:active{box-shadow:0 1px 0 #3a4552!important}
-  .demoHome .dh-workshop{position:absolute;right:20px;top:116px;width:266px;height:392px;box-sizing:border-box;z-index:3;
-    display:flex;flex-direction:column;padding:9px 10px 10px;border-radius:14px;
-    background:linear-gradient(180deg,rgba(16,28,44,.93),rgba(9,16,28,.95));border:2px solid rgba(255,222,160,.38);
-    box-shadow:0 5px 0 rgba(6,10,18,.8),0 12px 22px rgba(0,0,0,.45)}
-  .demoHome .ws-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:0 2px 6px;border-bottom:1px dashed rgba(255,222,160,.28)}
-  .demoHome .ws-head b{font-family:var(--font-display);font-weight:400;font-size:17px;color:#ffe6ab;line-height:1}
-  .demoHome .ws-head span{font-family:var(--font-ui);font-size:9.5px;color:#9fb4c9}
-  .demoHome .ws-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding-top:8px}
-  .demoHome .ws-tool{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:3px;padding:7px 8px;border-radius:11px;
-    background:linear-gradient(180deg,rgba(255,246,225,.10),rgba(255,246,225,.04));border:1.5px solid rgba(255,222,160,.25)}
-  .demoHome .ws-tool.hook{border-color:rgba(150,214,255,.34)}
-  .demoHome .ws-tool.unowned{background:rgba(120,140,160,.07)}
-  .demoHome .ws-top{display:flex;align-items:center;gap:7px}
-  .demoHome .ws-ic{flex:0 0 34px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:rgba(30,44,60,.9);border:1.5px solid #16283a}
-  .demoHome .ws-ic img,.demoHome .ws-ic svg{width:24px;height:24px;object-fit:contain;display:block}
-  .demoHome .ws-name{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;font-family:var(--font-ui)}
-  .demoHome .ws-name b{font-family:var(--font-display);font-weight:400;font-size:15px;line-height:1.05;color:#ffeec2}
-  .demoHome .ws-name em{font-style:normal;font-size:9px;line-height:1.2;color:#9fb4c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .ws-lv{flex:0 0 auto;padding:2px 6px;border-radius:999px;background:#a15412;border:1px solid #ffd58f;color:#fff0c8;font-family:var(--font-ui);font-size:9px;line-height:1.35;white-space:nowrap}
-  .demoHome .ws-tool.hook .ws-lv{background:#1e5682;border-color:#bfe4ff}
-  .demoHome .ws-lv.off{background:#4b5563;border-color:#8b97a6;color:#dfe6ee}
-  .demoHome .ws-desc{font-family:var(--font-ui);font-size:9.5px;line-height:1.35;color:#ffe0a6;min-height:26px}
-  .demoHome .ws-next{font-family:var(--font-ui);font-size:9px;line-height:1.3;color:#9fb4c9;min-height:24px}
-  #overlay .demoHome button.ws-btn{margin-top:auto;width:100%;padding:5px 6px!important;border-radius:9px!important;cursor:pointer;
-    font-family:var(--font-display)!important;font-weight:400!important;font-size:12.5px!important;line-height:1.15;color:#4a2608!important;
-    background:linear-gradient(180deg,#fff2c8,#f7c94f)!important;border:2px solid #8a4a12!important;box-shadow:0 3px 0 #6f430f!important;transition:transform .07s;text-shadow:none!important}
-  #overlay .demoHome button.ws-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #6f430f!important}
-  #overlay .demoHome .ws-tool.hook button.ws-btn{background:linear-gradient(180deg,#e2f4ff,#7fc4ef)!important;border-color:#1e5682!important;color:#0c2a42!important;box-shadow:0 3px 0 #143a5a!important}
-  #overlay .demoHome .ws-tool.hook button.ws-btn:active{box-shadow:0 1px 0 #143a5a!important}
-  #overlay .demoHome button.ws-btn.poor,#overlay .demoHome .ws-tool.hook button.ws-btn.poor{background:linear-gradient(180deg,#d9d2bd,#b3a57f)!important;border-color:#6f623f!important;color:#50431f!important;box-shadow:0 3px 0 #554a2d!important}
-  #overlay .demoHome button.ws-btn.max,#overlay .demoHome .ws-tool.hook button.ws-btn.max{background:linear-gradient(180deg,#7a8a78,#566553)!important;border-color:#2e3a2c!important;color:#e8f0dc!important;box-shadow:0 3px 0 #263022!important}
-  .demoHome .ws-desc.ws-eff{min-height:28px;font-size:9.4px;line-height:1.4;color:#ffe0a6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .demoHome .ws-tool.hook .ws-desc.ws-eff{color:#cfeaff}
-  /* 委托逐单列表 */
-  .demoHome .dh-orders{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:51px;gap:4px 7px;margin-top:6px;overflow-y:auto;align-content:start}
-  #overlay .demoHome button.dh-oc{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:6px;width:100%;height:51px;margin:0;padding:3px 7px 3px 3px!important;border-radius:8px!important;cursor:pointer;text-align:left;overflow:hidden;
-    background:#faf0dd!important;border:1.5px solid #d6c3a8!important;color:#273139!important;box-shadow:none!important;text-shadow:none!important}
-  #overlay .demoHome button.dh-oc:hover{background:#fff7e9!important;border-color:#5f7279!important}
-  #overlay .demoHome button.dh-oc.fresh{border-left:4px solid #ad6d37!important;padding-left:1px!important;background:#fff5e2!important}
-  #overlay .demoHome button.dh-oc.hook.fresh{border-left-color:#2f6f9c!important}
-  #overlay .demoHome button.dh-oc.done{background:#f1e4cf!important;opacity:.9}
-  .demoHome .dh-oc-thumb{position:relative;width:44px;height:43px;border-radius:6px;background-size:cover;background-position:center 55%;border:1px solid rgba(80,60,40,.35);overflow:hidden}
-  .demoHome .dh-oc-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,22,.02) 35%,rgba(8,14,22,.78) 100%)}
-  .demoHome .dh-oc-thumb i{position:absolute;left:0;right:0;bottom:0;z-index:1;font-style:normal;font-family:var(--font-ui);font-size:7px;line-height:1.45;text-align:center;color:#ffe6ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .dh-oc-info{min-width:0;display:flex;flex-direction:column;gap:0}
-  .demoHome .dh-oc-info em{font-style:normal;font-family:var(--font-ui);font-size:7.6px;line-height:1.15;color:#8a6a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .dh-oc-info strong{font-family:var(--font-display);font-weight:400;font-size:14px;line-height:1.05;color:#2f2418;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .dh-oc-info small{display:flex;align-items:center;gap:4px;font-family:var(--font-ui);font-size:7.8px;line-height:1.2;color:#6b6052;white-space:nowrap;overflow:hidden}
-  .demoHome .dh-oc-tool{display:inline-flex;align-items:center;gap:1px;padding:0 4px 0 2px;border-radius:4px;background:rgba(70,50,24,.12);color:#513c22;font-size:8px;line-height:1.45;flex:0 0 auto}
-  .demoHome .dh-oc-tool img,.demoHome .dh-oc-tool svg{width:11px;height:11px;object-fit:contain;display:block}
-  .demoHome .dh-oc-state{font-family:var(--font-ui);font-size:10px;font-weight:700;white-space:nowrap;color:#83451d;display:flex;align-items:center;gap:4px}
-  .demoHome .dh-oc-state.ready{padding:2px 6px;border-radius:999px;background:#f0b25a;border:1px solid #8a4a12;color:#3d2108}
-  .demoHome .dh-oc-state.done{flex-direction:column;gap:1px;align-items:flex-end;font-size:8.5px;color:#396250}
-  /* 工具技能树二级面板 */
-  .demoHome .sk-veil{z-index:10}
-  .demoHome .sk-panel{width:820px;box-sizing:border-box;padding:12px 20px 12px;border-radius:16px;color:#ffe9b8;font-family:var(--font-ui);
-    background:linear-gradient(180deg,rgba(18,32,48,.985),rgba(9,16,28,.985));border:2.5px solid rgba(255,222,160,.5);
-    box-shadow:0 8px 0 rgba(6,10,18,.85),0 22px 40px rgba(0,0,0,.6)}
-  .demoHome .sk-panel.hook{border-color:rgba(150,214,255,.55)}
-  .demoHome .sk-phead{display:flex;align-items:center;gap:10px;height:44px}
-  .demoHome .sk-ptitle{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
-  .demoHome .sk-ptitle span{font-size:10px;line-height:1.1;color:#9fb4c9;letter-spacing:.08em}
-  #overlay .demoHome .sk-ptitle h2{margin:0!important;font-family:var(--font-display)!important;font-weight:400!important;font-size:21px!important;line-height:1.1!important;color:#ffe6ab!important;text-shadow:none!important}
-  .demoHome .sk-panel.hook .sk-ptitle h2{color:#cfeaff!important}
-  .demoHome .sk-prog{padding:3px 9px;border-radius:999px;background:rgba(255,222,160,.14);border:1px solid rgba(255,222,160,.35);font-size:11px;color:#ffe6ab;white-space:nowrap}
-  .demoHome .sk-wallet{position:relative;flex:0 0 auto}
-  .demoHome .sk-notice{padding:4px 9px;margin-bottom:5px;border-radius:7px;background:rgba(255,190,100,.16);border:1px solid rgba(255,190,100,.45);color:#ffe0a6;font-size:11px;line-height:1.3}
-  .demoHome .sk-canvas{position:relative;width:780px;height:318px;margin:0 auto;border-radius:12px;background:rgba(4,9,16,.42);border:1px solid rgba(255,222,160,.16);overflow:hidden}
-  .demoHome .sk-panel.hook .sk-canvas{border-color:rgba(150,214,255,.22)}
-  .demoHome .sk-lines{position:absolute;inset:0;width:780px;height:318px;pointer-events:none}
-  .demoHome .sk-root{position:absolute;width:180px;height:38px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;
-    background:linear-gradient(180deg,#4a3a22,#2b2215);border:1.5px solid rgba(255,222,160,.6);box-shadow:0 3px 0 rgba(0,0,0,.45);color:#ffe6ab;font-family:var(--font-display);font-size:15px}
-  .demoHome .sk-root span{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:rgba(8,16,28,.55);border:1px solid rgba(255,222,160,.35)}
-  .demoHome .sk-root img,.demoHome .sk-root svg{width:20px;height:20px;object-fit:contain;display:block}
-  .demoHome .sk-root b{font-weight:400}
-  .demoHome .sk-panel.hook .sk-root{background:linear-gradient(180deg,#23455e,#152d40);border-color:rgba(165,220,255,.6);color:#cfeaff}
-  .demoHome .sk-pill{position:absolute;top:68px;width:150px;height:24px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:999px;
-    background:rgba(24,38,54,.95);border:1.5px solid rgba(255,222,160,.28);color:#c9b68e;font-size:11px;line-height:1;white-space:nowrap}
-  .demoHome .sk-pill i{font-style:normal;font-size:9.5px;color:#8ea3b8}
-  .demoHome .sk-pill.lit{background:linear-gradient(180deg,#f7c94f,#d7942e);border-color:#ffe4ab;color:#40240a;font-weight:700}
-  .demoHome .sk-pill.lit i{color:#5a360d}
-  .demoHome .sk-panel.hook .sk-pill.lit{background:linear-gradient(180deg,#bfe4ff,#5a9fcb);border-color:#e2f4ff;color:#0c2a42}
-  .demoHome .sk-panel.hook .sk-pill.lit i{color:#164262}
-  #overlay .demoHome button.sk-node{position:absolute;width:160px;height:56px;box-sizing:border-box;margin:0;padding:4px 6px!important;border-radius:9px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    font-family:var(--font-ui)!important;line-height:1.15!important;text-shadow:none!important;white-space:normal;cursor:default;border:1.5px solid rgba(255,222,160,.22);background:rgba(10,18,30,.72);color:#8b9cb0}
-  #overlay .demoHome button.sk-node span{font-size:8.8px;line-height:1;opacity:.9;white-space:nowrap}
-  #overlay .demoHome button.sk-node strong{font-size:11.2px;font-weight:700;line-height:1.2;text-align:center}
-  #overlay .demoHome button.sk-node.lit{background:linear-gradient(180deg,#f7c94f,#dc9a32);border-color:#ffe4ab;color:#3d2308;box-shadow:0 2px 0 rgba(112,66,12,.7)!important;opacity:1}
-  .demoHome .sk-panel.hook button.sk-node.lit{background:linear-gradient(180deg,#bfe4ff,#5a9fcb);border-color:#e2f4ff;color:#0c2a42;box-shadow:0 2px 0 rgba(13,48,72,.7)!important}
-  #overlay .demoHome button.sk-node.locked{opacity:.55}
-  #overlay .demoHome button.sk-node.next{cursor:pointer;background:linear-gradient(180deg,#33584e,#203d36);border-color:#a5e0cd;color:#eafff6;box-shadow:0 3px 0 #142824!important}
-  #overlay .demoHome .sk-panel.hook button.sk-node.next{background:linear-gradient(180deg,#2a536d,#18364b);border-color:#a9dcff;color:#e9f6ff;box-shadow:0 3px 0 #0e2636!important}
-  #overlay .demoHome button.sk-node.next:hover{border-color:#fff2c8;filter:brightness(1.08)}
-  #overlay .demoHome button.sk-node.next:active{transform:translateY(1px);box-shadow:none!important}
-  #overlay .demoHome button.sk-node.next.poor{background:#464741;border-color:#8a7f60;color:#c9bd9f;box-shadow:0 3px 0 #262720!important}
-  .demoHome .sk-pfoot{display:flex;align-items:center;gap:12px;margin-top:8px;min-height:38px}
-  .demoHome .sk-sum{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:7px;font-size:10.5px;line-height:1.35;color:#d9e4ef}
-  .demoHome .sk-sum b{flex:0 0 auto;font-family:var(--font-display);font-weight:400;font-size:13px;color:#ffe6ab}
-  .demoHome .sk-panel.hook .sk-sum b{color:#cfeaff}
-  #overlay .demoHome button.sk-close{flex:0 0 auto;padding:7px 16px!important;border-radius:9px!important;cursor:pointer;
-    font-family:var(--font-ui)!important;font-size:12px!important;font-weight:700!important;line-height:1.15;color:#3a2c14!important;
-    background:linear-gradient(180deg,#efe6d0,#cdbb98)!important;border:2px solid #8a7550!important;box-shadow:0 3px 0 #6b5a3a!important;text-shadow:none!important}
-  #overlay .demoHome button.sk-close:active{transform:translateY(2px);box-shadow:0 1px 0 #6b5a3a!important}
-  .demoHome .dh-tip{position:absolute;left:20px;right:20px;bottom:5px;z-index:3;text-align:center;font-family:var(--font-ui);font-size:9.5px;color:#b6c9dd;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.7)}
-
-  /* ---------- 委托单（复玩工具选择） ---------- */
-  .demoComm{position:absolute;inset:0;overflow:hidden;font-family:var(--font-display);color:#ffe9b8;display:flex;align-items:center;justify-content:center}
-  .demoComm .dc-shade{position:absolute;inset:0;background:var(--comm-bg) center/cover no-repeat;filter:brightness(.42) saturate(.85)}
-  .demoComm .dc-shade::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 45%,rgba(8,14,26,.25),rgba(5,9,16,.78))}
-  .demoComm .dc-logo{position:absolute;left:22px;top:14px;height:52px;width:auto;z-index:3;filter:drop-shadow(0 4px 8px rgba(0,0,0,.65))}
-  #overlay .demoComm button.dh-gear{position:absolute;right:20px;top:16px;width:42px;height:42px;padding:0!important;z-index:4;
-    display:grid;place-items:center;cursor:pointer;color:#ffe6ab;
-    background:rgba(8,16,28,.55)!important;border:2px solid rgba(255,222,160,.55)!important;border-radius:12px!important;
-    box-shadow:0 3px 0 rgba(8,14,24,.85),0 4px 10px rgba(0,0,0,.4)!important}
-  .demoComm .dc-sheet{position:relative;z-index:2;width:640px;max-width:92%;box-sizing:border-box;padding:14px 20px 14px;
-    border-radius:16px;background:linear-gradient(180deg,#fdf6e3,#f0dfbc);border:3px solid #33200e;
-    box-shadow:0 8px 0 #101c2c,0 20px 34px rgba(0,0,0,.55);color:#4a3218;margin-top:14px}
-  .demoComm .dc-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .demoComm .dc-order{display:inline-block;padding:3px 11px;border-radius:999px;background:#7a2414;color:#fff0c8;font-size:13px;line-height:1.3;border:2px solid #33200e;box-shadow:0 2px 0 #16283a}
-  .demoComm .dc-lv{font-family:var(--font-ui);font-size:12px;color:#7a5630}
-  .demoComm .dc-title{font-size:25px;line-height:1.1;color:#46290f;margin:6px 0 2px;letter-spacing:.03em}
-  #overlay .demoComm .dc-desc{margin:4px 0 5px!important;font-family:var(--font-ui);font-size:12px!important;line-height:1.45!important;color:#654725!important}
-  .demoComm .dc-revisit{display:flex;align-items:flex-start;gap:8px;padding:6px 10px;margin:4px 0 5px;border-radius:9px;
-    background:linear-gradient(180deg,#ffe6c4,#ffd3a0);border:2px solid #b4501c;color:#5a2408;font-family:var(--font-ui);font-size:11.5px;line-height:1.4}
-  .demoComm .dc-revisit b{flex:0 0 auto;font-family:var(--font-display);font-size:12px;padding:1px 7px;border-radius:6px;background:#a53b22;color:#fff0c8;line-height:1.4}
-  .demoComm .dc-toolhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 5px}
-  .demoComm .dc-toolhead b{font-size:15px;color:#5a2e08}
-  .demoComm .dc-toolhead span{font-family:var(--font-ui);font-size:10.5px;color:#87653c;text-align:right;line-height:1.3}
-  .demoComm .dc-tools{display:flex;gap:10px}
-  #overlay .demoComm button.dc-tool{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;padding:8px 9px!important;border-radius:12px!important;
-    background:linear-gradient(180deg,#fffdf5,#f3e6c8)!important;border:2.5px solid #b9935f!important;color:#4a3218!important;font-size:12px!important;
-    box-shadow:0 3px 0 #b9935f66!important;cursor:pointer;text-align:left;transition:transform .08s,box-shadow .1s,border-color .1s;text-shadow:none!important}
-  #overlay .demoComm button.dc-tool.on{background:linear-gradient(180deg,#fff3cf,#ffd98a)!important;border-color:#a15412!important;box-shadow:0 4px 0 #8a4a12,0 0 16px rgba(255,180,80,.55)!important}
-  #overlay .demoComm button.dc-tool.locked{opacity:.58;filter:grayscale(.55);cursor:not-allowed}
-  .demoComm .dc-tool-ic{flex:0 0 42px;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:rgba(30,44,60,.88);border:2px solid #16283a}
-  .demoComm .dc-tool-ic img,.demoComm .dc-tool-ic svg{width:30px;height:30px;object-fit:contain;display:block}
-  .demoComm .dc-tool-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;font-family:var(--font-ui)}
-  .demoComm .dc-tool-info b{font-family:var(--font-display);font-weight:400;font-size:16px;color:#46290f;line-height:1.15}
-  .demoComm .dc-tool-info em{font-style:normal;font-size:10.5px;color:#8a5a28;line-height:1.25}
-  .demoComm .dc-tool-info small{font-size:10px;color:#6b5132;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .demoComm .dc-tool-info .dc-tool-mod{margin-top:2px;padding:1px 5px;border-radius:5px;font-family:var(--font-ui);font-size:9.5px;line-height:1.35;color:#1f5c34;
-    background:rgba(90,150,90,.14);border:1px solid rgba(70,130,80,.30);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoComm .dc-tool.locked .dc-tool-mod{color:#5c6470;background:rgba(90,100,110,.12);border-color:rgba(90,100,110,.25)}
-  .demoComm .dc-badge{position:absolute;right:7px;top:-8px;padding:1px 7px;border-radius:999px;background:#3a5a72;color:#ffe6ab;font-family:var(--font-ui);font-size:9.5px;line-height:1.45;border:1.5px solid #16283a;white-space:nowrap}
-  .demoComm .dc-badge.alt{background:#a53b22;color:#fff0c8}
-  .demoComm .dc-badge.main{background:#1f6b3a;color:#eaffd8}
-  .demoComm .dc-tool.locked .dc-badge{background:#5c6470;color:#dfe4ea}
-  .demoComm .dc-fish{margin:5px 0 0;font-family:var(--font-ui);font-size:10.5px;line-height:1.4;color:#7a5630;text-align:center}
-  .demoComm .dc-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-  #overlay .demoComm button.dc-back{padding:8px 14px!important;font-family:var(--font-ui)!important;font-size:13px!important;border-radius:10px!important;line-height:1.2!important;
-    background:linear-gradient(180deg,#efe6d0,#cdbb98)!important;border:2px solid #8a7550!important;color:#3a2c14!important;box-shadow:0 3px 0 #6b5a3a!important;cursor:pointer;text-shadow:none!important}
-  #overlay .demoComm button.dc-start{padding:9px 24px!important;font-family:var(--font-display)!important;font-size:18px!important;border-radius:11px!important;line-height:1.15!important;
-    background:linear-gradient(180deg,#fff2c8,#f7c94f)!important;border:3px solid #8a4a12!important;color:#4a2608!important;
-    box-shadow:0 5px 0 #6f430f!important;cursor:pointer;text-shadow:none!important}
-  #overlay .demoComm button.dc-start:active,#overlay .demoComm button.dc-back:active{transform:translateY(2px)}
-
-  /* ---------- 夜晚委托单（多夜列表，工具写在委托单上） ---------- */
-  .demoHome .dh-title b{font-size:17px}
-  .demoHome .dh-prog{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:rgba(10,18,28,.78);color:#ffe6ab;font-family:var(--font-ui);font-size:9.5px;line-height:1.35;white-space:nowrap}
-  .demoHome .dh-nights{display:flex;flex-wrap:wrap;gap:5px;margin-top:1px}
-  .demoHome .dh-night{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:8px;background:rgba(120,80,30,.08);border:1px solid #c9a06a;
-    font-family:var(--font-ui);font-size:9.5px;line-height:1.25;color:#5a3a18;white-space:nowrap}
-  .demoHome .dh-night i{font-style:normal;padding:0 4px;border-radius:5px;background:#7a2414;color:#fff0c8;font-size:9px;line-height:1.35}
-  .demoHome .dh-night .dhn-t{font-size:10px;font-weight:700}
-  .demoHome .dh-night .dhn-tool{display:inline-flex;align-items:center;gap:2px;font-style:normal;color:#8a5a28}
-  .demoHome .dh-night .dhn-tool img,.demoHome .dh-night .dhn-tool svg{width:12px;height:12px;object-fit:contain;display:block}
-  .demoHome .dh-night .dhn-stars{display:inline-flex;align-items:center;gap:0}
-  .demoHome .dh-night .dhn-stars img{width:10px;height:10px;object-fit:contain;display:block}
-  .demoHome .dh-night .dhn-st{font-size:9px;color:#8a5a28}
-  .demoHome .dh-night.cur{border-color:#a15412;background:linear-gradient(180deg,#fff3cf,#ffd98a)}
-  .demoHome .dh-night.done{background:rgba(90,150,90,.16);border-color:#7fa56f}
-  .demoHome .dh-night.locked{opacity:.62;filter:grayscale(.35)}
-
-  .demoComm .dc-sheet{width:700px;max-width:94%;max-height:520px;overflow-y:auto}
-  .demoComm .dc-nights{display:flex;flex-direction:column;gap:8px;margin-top:4px}
-  .demoComm .dc-night{padding:7px 10px;border-radius:12px;background:linear-gradient(180deg,#fffdf5,#f3e6c8);border:2px solid #b9935f;box-shadow:0 2px 0 rgba(185,147,95,.35)}
-  .demoComm .dc-night.locked{opacity:.78;filter:saturate(.72)}
-  .demoComm .dcn-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  .demoComm .dcn-no{flex:0 0 auto;padding:1px 8px;border-radius:999px;background:#7a2414;color:#fff0c8;border:1.5px solid #33200e;font-family:var(--font-display);font-size:13px;line-height:1.3}
-  .demoComm .dcn-title{font-family:var(--font-display);font-weight:400;font-size:19px;line-height:1.05;color:#46290f;letter-spacing:.02em}
-  .demoComm .dcn-tool{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 5px;border-radius:999px;background:rgba(10,18,28,.82);border:1.5px solid #16283a;
-    color:#ffeec2;font-family:var(--font-ui);font-size:10px;line-height:1.4;white-space:nowrap}
-  .demoComm .dcn-tool em{font-style:normal}
-  .demoComm .dcn-tool img,.demoComm .dcn-tool svg{width:17px;height:17px;object-fit:contain;display:block;flex:0 0 auto}
-  .demoComm .dcn-tool.unowned{background:#3a4350;border-color:#101820;color:#dfe6ee}
-  .demoComm .dcn-stars{display:inline-flex;align-items:center;gap:0;margin-left:auto}
-  .demoComm .dcn-stars img{width:14px;height:14px;object-fit:contain;display:block}
-  #overlay .demoComm .dcn-desc{margin:3px 0 4px!important;font-family:var(--font-ui);font-size:11px!important;line-height:1.38!important;color:#654725!important;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .demoComm .dcn-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .demoComm .dcn-meta{flex:1 1 auto;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-family:var(--font-ui);font-size:10px;color:#87653c}
-  .demoComm .dcn-meta span{white-space:nowrap}
-  .demoComm .dcn-order{padding:1px 6px;border-radius:999px;background:linear-gradient(180deg,#a53b22,#7a2414);color:#fff0c8;font-size:9.5px;line-height:1.4;box-shadow:0 0 8px rgba(255,120,60,.35)}
-  #overlay .demoComm button.dcn-go{flex:0 0 auto;margin-left:auto;padding:6px 15px!important;font-family:var(--font-display)!important;font-size:15px!important;line-height:1.15;border-radius:10px!important;
-    background:linear-gradient(180deg,#fff2c8,#f7c94f)!important;border:2.5px solid #8a4a12!important;color:#4a2608!important;
-    box-shadow:0 3px 0 #6f430f!important;cursor:pointer;text-shadow:none!important;white-space:nowrap}
-  #overlay .demoComm button.dcn-go:active{transform:translateY(2px);box-shadow:0 1px 0 #6f430f!important}
-  #overlay .demoComm button.dcn-go.locked{background:linear-gradient(180deg,#cfd5dc,#9ba7b3)!important;border-color:#4b5663!important;color:#2c3744!important;
-    box-shadow:0 3px 0 #3a4552!important;font-family:var(--font-ui)!important;font-size:10.5px!important;font-weight:700!important;padding:6px 10px!important;cursor:not-allowed}
-  .demoComm .dcn-revisit{display:flex;align-items:flex-start;gap:6px;margin-top:5px;padding:3px 7px;border-radius:7px;background:linear-gradient(180deg,#ffe6c4,#ffd3a0);
-    border:1.5px solid #b4501c;color:#5a2408;font-family:var(--font-ui);font-size:10px;line-height:1.35}
-  .demoComm .dcn-revisit b{flex:0 0 auto;font-family:var(--font-display);font-weight:400;font-size:10px;padding:0 5px;border-radius:5px;background:#a53b22;color:#fff0c8;line-height:1.4}
-  .demoComm .dc-hint{font-family:var(--font-ui);font-size:10px;color:#87653c;text-align:right;line-height:1.3}
-
-  /* ---------- 新委托簿（列表 → 详情 → 接单） ---------- */
-  .demoHome .dh-dispatch{position:absolute;left:20px;top:108px;width:654px;height:404px;box-sizing:border-box;z-index:3;
-    display:flex;flex-direction:column;padding:9px 13px 8px;border-radius:14px;
-    background:linear-gradient(180deg,rgba(247,235,211,.97),rgba(232,214,180,.97));border:2.5px solid #33200e;
-    box-shadow:0 5px 0 #101c2c,0 12px 22px rgba(0,0,0,.45);color:#3c2a16}
-  .demoHome .dh-disp-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:4px;border-bottom:1px solid rgba(75,59,40,.25)}
-  #overlay .demoHome .dh-disp-head h2{margin:0!important;font-family:var(--font-display)!important;font-weight:400!important;font-size:20px!important;line-height:1.1!important;color:#46290f!important;letter-spacing:.05em;text-shadow:none!important}
-  .demoHome .dh-disp-head span{font-family:var(--font-ui);font-size:10px;color:#7a5c3a}
-  .demoHome .dh-places{display:flex;gap:8px;margin-top:8px}
-  #overlay .demoHome button.dh-place{position:relative;flex:1 1 0;min-width:0;height:64px;margin:0;padding:7px 10px 6px!important;border-radius:9px!important;cursor:pointer;text-align:left;overflow:hidden;
-    background:#233741 var(--place-bg) center 55%/cover no-repeat!important;border:2px solid #7b5c3c!important;color:#fff4e1!important;
-    box-shadow:0 2px 0 rgba(60,40,20,.45)!important;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;text-shadow:0 2px 3px rgba(0,0,0,.85)!important}
-  #overlay .demoHome button.dh-place::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,28,38,.16),rgba(15,21,28,.82));z-index:0}
-  .demoHome .dh-place strong,.demoHome .dh-place small,.demoHome .dh-place-badge{position:relative;z-index:1}
-  .demoHome .dh-place strong{display:block;font-family:var(--font-display);font-weight:400;font-size:17px;line-height:1.05}
-  .demoHome .dh-place small{display:block;font-family:var(--font-ui);font-size:10px;color:#ecdcc2;line-height:1.15}
-  #overlay .demoHome button.dh-place.on{border-color:#fff2d4!important;outline:2px solid #a15412;outline-offset:-3px;box-shadow:0 0 0 2px #a36e47,0 2px 0 rgba(60,40,20,.45)!important}
-  #overlay .demoHome button.dh-place.locked{filter:saturate(.55) brightness(.85)}
-  .demoHome .dh-place-badge{position:absolute;right:6px;top:6px;padding:1px 6px;border-radius:5px;background:#ebcb96;color:#3b291a;font-family:var(--font-ui);font-size:9.5px;line-height:1.45;font-weight:700;text-shadow:none}
-  .demoHome .dh-place.locked .dh-place-badge{background:#1b2630;color:#dfe6ee}
-  .demoHome .dh-region{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px;padding:0 1px 2px;font-family:var(--font-ui);font-size:10px;color:#6f5940}
-  .demoHome .dh-region strong{font-family:var(--font-display);font-weight:400;font-size:15px;color:#49382b}
-  .demoHome .dh-case-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:auto}
-  #overlay .demoHome button.dh-case{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;width:100%;min-height:42px;margin:0;padding:3px 9px 3px 3px!important;border-radius:7px!important;cursor:pointer;text-align:left;
-    background:#faf0dd!important;border:1px solid #d6c3a8!important;color:#273139!important;box-shadow:none!important;text-shadow:none!important}
-  #overlay .demoHome button.dh-case:hover{background:#fff7e9!important;border-color:#5f7279!important}
-  #overlay .demoHome button.dh-case.ready{border-left:4px solid #ad6d37!important;padding-left:0!important}
-  #overlay .demoHome button.dh-case.locked{background:#e8dac5!important;filter:saturate(.7)}
-  .demoHome .dh-case-thumb{position:relative;width:34px;height:34px;border-radius:6px;background-size:cover;background-position:center 22%;border:1px solid rgba(80,60,40,.35);overflow:hidden}
-  .demoHome .dh-case-thumb i{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-family:var(--font-ui);font-size:7.5px;line-height:1.4;text-align:center;background:rgba(16,24,34,.78);color:#ffe6ab}
-  .demoHome .dh-case-info{min-width:0;display:flex;flex-direction:column;gap:1px}
-  .demoHome .dh-case-info strong{font-family:var(--font-display);font-weight:400;font-size:15px;line-height:1.05;color:#2f2418;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .dh-case-info small{font-family:var(--font-ui);font-size:9.5px;line-height:1.2;color:#665c50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .dh-case-state{font-family:var(--font-ui);font-size:11px;font-weight:700;white-space:nowrap;color:#5d5a54;display:flex;align-items:center;gap:5px}
-  .demoHome .dh-case-state.ready{color:#83451d}
-  .demoHome .dh-case-state.done{color:#396250;flex-direction:column;gap:1px;align-items:flex-end;font-size:9.5px}
-  .demoHome .dh-stars{display:inline-flex;align-items:center;gap:0}
-  .demoHome .dh-stars img{width:11px;height:11px;object-fit:contain;display:block}
-  .demoHome .dh-workshop{top:108px!important;height:404px!important}
-  .demoHome .dh-veil{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(5,10,18,.62);backdrop-filter:blur(2px)}
-  .demoHome .dh-brief{width:610px;max-width:88%;box-sizing:border-box;padding:16px 20px 14px;border-radius:14px;background:linear-gradient(180deg,#fdf6e3,#efdfbc);border:3px solid #33200e;box-shadow:0 8px 0 #101c2c,0 18px 34px rgba(0,0,0,.55);color:#3c2a16;font-family:var(--font-ui)}
-  .demoHome .dh-brief-head{display:flex;align-items:center;gap:13px}
-  .demoHome .dh-brief-portrait{width:78px;height:78px;object-fit:cover;object-position:center 22%;border-radius:9px;border:2px solid #33200e;background:#d5c3a4;flex:0 0 auto}
-  .demoHome .dh-brief-title{min-width:0}
-  .demoHome .dh-brief-title span{display:block;font-size:11.5px;color:#7a5630;letter-spacing:.04em}
-  #overlay .demoHome .dh-brief-title h2{margin:2px 0 0!important;font-family:var(--font-display)!important;font-weight:400!important;font-size:27px!important;line-height:1.08!important;color:#46290f!important;letter-spacing:.03em;text-shadow:none!important}
-  .demoHome .dh-brief-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .demoHome .dh-brief-tool{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:rgba(10,18,28,.86);border:1.5px solid #16283a;color:#ffeec2;font-size:10.5px;line-height:1.4;white-space:nowrap}
-  .demoHome .dh-brief-tool em{font-style:normal}
-  .demoHome .dh-brief-tool img,.demoHome .dh-brief-tool svg{width:17px;height:17px;object-fit:contain;display:block}
-  .demoHome .dh-brief-tool.off{background:#4b5663;border-color:#2a323c;color:#e4e9ef}
-  .demoHome .dh-brief-meta{font-size:10.5px;color:#7a5630}
-  #overlay .demoHome .dh-brief-desc{margin:8px 0 0!important;font-family:var(--font-ui)!important;font-size:12.5px!important;line-height:1.55!important;color:#4f3b24!important}
-  .demoHome .dh-brief-goals{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding:8px 9px;border-radius:8px;background:rgba(180,140,90,.14);border:1px dashed rgba(140,100,50,.45)}
-  .demoHome .dh-brief-goals span{font-size:10px;line-height:1.3;color:#5d4528;padding:1px 7px;border-radius:999px;background:rgba(255,248,230,.75);border:1px solid rgba(160,125,80,.45);white-space:nowrap}
-  .demoHome .dh-brief-revisit{margin-top:8px;padding:6px 9px;border-radius:8px;background:linear-gradient(180deg,#ffe6c4,#ffd3a0);border:1.5px solid #b4501c;color:#5a2408;font-size:10.5px;line-height:1.4}
-  .demoHome .dh-brief-revisit b{display:inline-block;margin-right:5px;padding:0 6px;border-radius:5px;background:#a53b22;color:#fff0c8;font-family:var(--font-display);font-weight:400;font-size:10px;line-height:1.5}
-  .demoHome .dh-brief-lock{margin-top:8px;padding:6px 9px;border-radius:8px;background:rgba(90,100,112,.14);border:1px solid rgba(90,100,112,.4);font-size:11px;line-height:1.4;color:#3f4a57}
-  .demoHome .dh-brief-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:12px}
-  #overlay .demoHome button.dh-brief-back{padding:8px 15px!important;font-family:var(--font-ui)!important;font-size:12.5px!important;border-radius:9px!important;line-height:1.2!important;
-    background:linear-gradient(180deg,#efe6d0,#cdbb98)!important;border:2px solid #8a7550!important;color:#3a2c14!important;box-shadow:0 3px 0 #6b5a3a!important;cursor:pointer;text-shadow:none!important}
-  #overlay .demoHome button.dh-brief-go{padding:8px 22px!important;font-family:var(--font-display)!important;font-size:16px!important;border-radius:10px!important;line-height:1.15!important;
-    background:linear-gradient(180deg,#fff2c8,#f7c94f)!important;border:2.5px solid #8a4a12!important;color:#4a2608!important;box-shadow:0 4px 0 #6f430f!important;cursor:pointer;text-shadow:none!important}
-  #overlay .demoHome button.dh-brief-go:active,#overlay .demoHome button.dh-brief-back:active{transform:translateY(2px)}
-  #overlay .demoHome button.dh-brief-go:disabled{background:linear-gradient(180deg,#cfd5dc,#9ba7b3)!important;border-color:#4b5663!important;color:#2c3744!important;box-shadow:0 3px 0 #3a4552!important;cursor:not-allowed;font-family:var(--font-ui)!important;font-size:12px!important;font-weight:700!important}
-
   /* ---------- 局内 HUD ---------- */
   main nav{display:none!important}
   #serviceGoals{display:none}
@@ -2481,119 +2270,6 @@
   main:not(.playing) #serviceGoals,main:not(.playing) #hudStats{display:none!important}
   main.home-mode #msg,main.result-mode #serviceGoals{display:none!important}
 
-  /* ---------- 按委托人分类的委托簿 ---------- */
-  .demoHome .dh-disp-head{align-items:center}
-  #overlay .demoHome button.dh-cback{padding:4px 9px!important;border-radius:999px!important;font-family:var(--font-ui)!important;font-size:10px!important;font-weight:700!important;line-height:1.2!important;cursor:pointer;
-    background:linear-gradient(180deg,#efe6d0,#d8c8a6)!important;border:1.5px solid #8a7550!important;color:#3a2c14!important;box-shadow:0 2px 0 #6b5a3a!important;white-space:nowrap;text-shadow:none!important}
-  #overlay .demoHome button.dh-cback:active{transform:translateY(1px)}
-  .demoHome .dh-crumb{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
-  .demoHome .dh-crumb strong{font-family:var(--font-display);font-weight:400;font-size:16px;line-height:1.05;color:#46290f;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .dh-crumb span{font-family:var(--font-ui);font-size:9.5px;line-height:1.15;color:#7a5c3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #overlay .demoHome button.dh-testbtn{padding:4px 9px!important;border-radius:999px!important;font-family:var(--font-ui)!important;font-size:9.5px!important;font-weight:700!important;line-height:1.2!important;cursor:pointer;white-space:nowrap;text-shadow:none!important;
-    background:linear-gradient(180deg,#e4dccb,#c9bfa8)!important;border:1.5px solid #7d725e!important;color:#3f3628!important;box-shadow:0 2px 0 #5d5442!important}
-  #overlay .demoHome button.dh-testbtn.on{background:linear-gradient(180deg,#c8f3dd,#6fd4ae)!important;border-color:#1f6b54!important;color:#0b3227!important;box-shadow:0 2px 0 #154a3a!important}
-  #overlay .demoHome button.dh-testbtn:active{transform:translateY(1px)}
-  .demoHome .dh-clients{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;margin-top:8px;overflow:hidden}
-  #overlay .demoHome button.dh-client{position:relative;flex:1 1 0;min-height:0;width:100%;margin:0;padding:0!important;border-radius:12px!important;overflow:hidden;cursor:pointer;text-align:left;display:flex;align-items:center;gap:0;
-    background:linear-gradient(180deg,#fdf6e3,#f1e0bd)!important;border:2px solid #b9935f!important;color:#3c2a16!important;box-shadow:0 3px 0 rgba(120,90,50,.45)!important;transition:transform .08s,filter .12s;text-shadow:none!important}
-  #overlay .demoHome button.dh-client:hover{filter:brightness(1.04);border-color:#8d6a3c!important}
-  #overlay .demoHome button.dh-client:active{transform:translateY(2px)}
-  #overlay .demoHome button.dh-client.gun{border-color:#7fb9a6!important}
-  .demoHome .dh-client-bg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center 55%;opacity:.26;filter:saturate(.9)}
-  .demoHome .dh-client::after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(253,246,227,.94) 34%,rgba(253,246,227,.58) 66%,rgba(253,246,227,.78))}
-  .demoHome .dh-client.gun::after{background:linear-gradient(90deg,rgba(240,250,247,.94) 34%,rgba(240,250,247,.56) 66%,rgba(240,250,247,.78))}
-  .demoHome .dh-client-portrait{position:relative;z-index:1;flex:0 0 82px;width:82px;height:calc(100% - 12px);margin:6px 10px 6px 6px;object-fit:cover;object-position:center 20%;border-radius:9px;border:2px solid #33200e;background:#d5c3a4;box-sizing:border-box}
-  .demoHome .dh-client-info{position:relative;z-index:1;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;padding:6px 0}
-  .demoHome .dh-client-info em{font-style:normal;font-family:var(--font-ui);font-size:10px;line-height:1.15;color:#7a5630;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .dh-client-info strong{font-family:var(--font-display);font-weight:400;font-size:22px;line-height:1.05;color:#3c2a16;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .dh-client-nights{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
-  .demoHome .dcn-pill{padding:1px 7px;border-radius:999px;font-family:var(--font-ui);font-size:9px;line-height:1.45;white-space:nowrap;border:1px solid #c9a06a;background:rgba(120,80,30,.08);color:#5a3a18}
-  .demoHome .dcn-pill.ready{border-color:#a15412;background:linear-gradient(180deg,#fff3cf,#ffd98a);color:#5a300c}
-  .demoHome .dcn-pill.done{border-color:#7fa56f;background:rgba(90,150,90,.18);color:#33573a}
-  .demoHome .dcn-pill.locked{opacity:.62;color:#6b6458}
-  .demoHome .dh-client-side{position:relative;z-index:1;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:0 11px 0 4px}
-  .demoHome .dh-client-side small{font-family:var(--font-ui);font-size:9px;line-height:1.2;color:#7a5c3a;white-space:nowrap}
-  .demoHome .dh-cbadge{padding:2px 8px;border-radius:999px;font-family:var(--font-ui);font-size:10px;font-weight:700;line-height:1.35;white-space:nowrap;border:1.5px solid transparent}
-  .demoHome .dh-cbadge.new{background:linear-gradient(180deg,#ffd27e,#f0a23f);border-color:#8a4a12;color:#4a2608;box-shadow:0 2px 0 rgba(110,60,15,.5)}
-  .demoHome .dh-cbadge.lock{background:#677280;border-color:#3a4450;color:#eef2f6}
-  .demoHome .dh-cbadge.done{background:#9fc89a;border-color:#3f6b45;color:#1c3a22}
-  .demoHome .dh-cbadge.wait{background:#8fb3c9;border-color:#3f6177;color:#12303f}
-  .demoHome .dh-cnights{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:7px;overflow-y:auto}
-  .demoHome .dh-cnights .dh-oc{flex:1 1 0;min-height:66px;max-height:92px;height:auto!important}
-  .demoHome .dh-oc.gun.fresh{border-left-color:#2f8f78!important}
-  #overlay .demoHome button.dh-oc.locked{opacity:.86;filter:saturate(.6)}
-  .demoHome .dh-oc-req{font-family:var(--font-ui);font-size:8.5px;line-height:1.2;color:#9a3a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .demoHome .dh-oc-state.lock{font-size:9.5px;color:#6a7078}
-
-  /* ---------- 工具间三卡压缩与夜视蚊枪配色 ---------- */
-  .demoHome .ws-list{gap:6px;padding-top:6px}
-  .demoHome .ws-tool{padding:6px 8px;gap:2px}
-  .demoHome .ws-top{gap:6px}
-  .demoHome .ws-ic{flex:0 0 28px;width:28px;height:28px;border-radius:8px}
-  .demoHome .ws-ic img,.demoHome .ws-ic svg{width:20px;height:20px}
-  .demoHome .ws-name b{font-size:14px}
-  .demoHome .ws-name em{font-size:8.5px;line-height:1.15}
-  .demoHome .ws-desc{min-height:0;font-size:9px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .demoHome .ws-desc.ws-eff{min-height:0;font-size:9px;line-height:1.32;-webkit-line-clamp:2}
-  .demoHome .ws-next{min-height:0;font-size:8.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #overlay .demoHome button.ws-btn{padding:4px 6px!important;font-size:11.5px!important;line-height:1.15!important}
-  .demoHome .ws-tool.gun{border-color:rgba(142,240,200,.38)}
-  .demoHome .ws-tool.gun .ws-lv{background:#1c6b58;border-color:#b8f5df}
-  .demoHome .ws-tool.gun .ws-desc.ws-eff{color:#c8f5e6}
-  #overlay .demoHome .ws-tool.gun button.ws-btn{background:linear-gradient(180deg,#d6fff3,#7fe0c0)!important;border-color:#1c6b58!important;color:#0b342a!important;box-shadow:0 3px 0 #0d4a3b!important}
-  #overlay .demoHome .ws-tool.gun button.ws-btn:active{box-shadow:0 1px 0 #0d4a3b!important}
-  .demoHome .sk-panel.gun{border-color:rgba(142,240,200,.55)}
-  .demoHome .sk-panel.gun .sk-ptitle h2{color:#c8f5e6!important}
-  .demoHome .sk-panel.gun .sk-canvas{border-color:rgba(142,240,200,.22)}
-  .demoHome .sk-panel.gun .sk-root{background:linear-gradient(180deg,#1f5248,#12332d);border-color:rgba(170,246,220,.6);color:#c8f5e6}
-  .demoHome .sk-panel.gun .sk-pill.lit{background:linear-gradient(180deg,#9ef0d3,#4fbf9c);border-color:#dcfff4;color:#083026}
-  .demoHome .sk-panel.gun .sk-pill.lit i{color:#0d463a}
-  .demoHome .sk-panel.gun button.sk-node.lit{background:linear-gradient(180deg,#9ef0d3,#4fbf9c);border-color:#dcfff4;color:#083026;box-shadow:0 2px 0 rgba(10,58,46,.7)!important}
-  .demoHome .sk-panel.gun button.sk-node.next{background:linear-gradient(180deg,#28695a,#174238);border-color:#a5f0d7;color:#eafff8;box-shadow:0 3px 0 #0d2b25!important}
-  .demoHome .sk-panel.gun .sk-sum b{color:#c8f5e6}
-
-  /* ---------- 第四委托人音乐人 / 节拍诱蚊盒配色 + 四卡压缩 ---------- */
-  .demoHome .dh-clients{gap:6px;margin-top:6px}
-  #overlay .demoHome button.dh-client{flex:1 1 0}
-  .demoHome .dh-client-portrait{flex:0 0 72px;width:72px;margin:4px 8px 4px 4px}
-  .demoHome .dh-client-info{gap:2px;padding:4px 0}
-  .demoHome .dh-client-info em{font-size:9.5px}
-  .demoHome .dh-client-info strong{font-size:20px}
-  .demoHome .dh-client-nights{gap:3px;margin-top:1px}
-  .demoHome .dcn-pill{font-size:8.6px;padding:0 6px;line-height:1.5}
-  .demoHome .dh-client-side{gap:4px;padding:0 9px 0 4px}
-  #overlay .demoHome button.dh-client.beat{border-color:#d98ab4!important}
-  .demoHome .dh-client.beat::after{background:linear-gradient(90deg,rgba(253,238,247,.94) 34%,rgba(253,238,247,.56) 66%,rgba(253,238,247,.78))}
-  #overlay .demoHome button.dh-oc.beat.fresh{border-left-color:#b8478f!important}
-  .demoHome .dh-workshop{padding:7px 8px 8px!important}
-  .demoHome .ws-head{padding-bottom:4px!important}
-  .demoHome .ws-list{gap:4px!important;padding-top:4px!important}
-  .demoHome .ws-tool{padding:4px 7px!important;gap:1px!important}
-  .demoHome .ws-ic{flex:0 0 24px!important;width:24px!important;height:24px!important;border-radius:7px!important}
-  .demoHome .ws-ic img,.demoHome .ws-ic svg{width:18px!important;height:18px!important}
-  .demoHome .ws-name b{font-size:13px!important}
-  .demoHome .ws-name em{font-size:8px!important}
-  .demoHome .ws-desc,.demoHome .ws-desc.ws-eff{font-size:8.6px!important;line-height:1.26!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}
-  .demoHome .ws-next{font-size:8.2px!important;line-height:1.2!important}
-  #overlay .demoHome button.ws-btn{padding:3px 6px!important;font-size:11px!important;line-height:1.1!important}
-  .demoHome .ws-tool.beat{border-color:rgba(255,150,210,.38)}
-  .demoHome .ws-tool.beat .ws-lv{background:#8a2f6b;border-color:#ffc6e6}
-  .demoHome .ws-tool.beat .ws-desc.ws-eff{color:#ffd4ec}
-  .demoHome .ws-tool.beat.unowned .ws-next{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  #overlay .demoHome .ws-tool.beat button.ws-btn{background:linear-gradient(180deg,#ffe0f2,#f59bd4)!important;border-color:#8a2f6b!important;color:#3c0a2c!important;box-shadow:0 3px 0 #5e1c47!important}
-  #overlay .demoHome .ws-tool.beat button.ws-btn:active{box-shadow:0 1px 0 #5e1c47!important}
-  .demoHome .sk-panel.beat{border-color:rgba(255,150,210,.55)}
-  .demoHome .sk-panel.beat .sk-ptitle h2{color:#ffd4ec!important}
-  .demoHome .sk-panel.beat .sk-canvas{border-color:rgba(255,150,210,.22)}
-  .demoHome .sk-panel.beat .sk-root{background:linear-gradient(180deg,#5c2450,#35122d);border-color:rgba(255,180,225,.6);color:#ffd4ec}
-  .demoHome .sk-panel.beat .sk-pill.lit{background:linear-gradient(180deg,#ffb4e0,#d968b4);border-color:#ffe2f3;color:#3c0a2c}
-  .demoHome .sk-panel.beat .sk-pill.lit i{color:#5e1c47}
-  #overlay .demoHome .sk-panel.beat button.sk-node.lit{background:linear-gradient(180deg,#ffb4e0,#d968b4)!important;border-color:#ffe2f3!important;color:#3c0a2c!important;box-shadow:0 2px 0 rgba(70,14,52,.7)!important}
-  #overlay .demoHome .sk-panel.beat button.sk-node.next{background:linear-gradient(180deg,#74305f,#481d3c)!important;border-color:#ffb4e0!important;color:#fff0fa!important;box-shadow:0 3px 0 #2e0f26!important}
-  #overlay .demoHome .sk-panel.beat button.sk-node.next:hover{border-color:#fff2f8!important;filter:brightness(1.1)}
-  #overlay .demoHome .sk-panel.beat button.sk-node.next.poor{background:#4a3a44!important;border-color:#8a6f80!important;color:#d9c2cf!important}
-  .demoHome .sk-panel.beat .sk-sum b{color:#ffd4ec}
-
   /* ---------- 关卡开场居中短提示 ---------- */
   .center-brief{position:absolute;left:50%;top:44%;z-index:60;transform:translate(-50%,-50%) scale(.95);max-width:540px;box-sizing:border-box;
     padding:9px 18px 10px;border-radius:12px;text-align:center;pointer-events:none;
@@ -2610,7 +2286,7 @@
   `;
   document.head.append(style);
 
-  // 启动即展示首页委托簿
+  // 启动时只展示天台和当前来电
   applyScene(LEVELS[0]);
   window.__SERVICE_GOALS = LEVELS[0].goals;
   showHome();

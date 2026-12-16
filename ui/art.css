@@ -1,34 +1,386 @@
-/* 美术分支的样式入口。后载以覆盖旧界面的通用卡片样式。 */
-:root {
-  --office-paper: #f7ebd3;
-  --office-ink: #33200e;
-  --office-focus: #f9bc50;
+/* 天台按游戏舞台 960×540 等比缩放。木板复用设置页的九宫切片。 */
+@font-face{font-family:NightPlay;src:url(../assets/fonts/kuaile.ttf);font-display:swap}
+@font-face{font-family:NightBold;src:url(../assets/fonts/smiley.ttf);font-display:swap}
+.demoHome{
+  --play:NightPlay,GameCN,sans-serif;--bold:NightBold,GameCN,sans-serif;
+  --gold:#ffdf90;--light:#e7f5ff;--soft:#bbd8ed;--ink:#102c44;
+  --well:linear-gradient(#102f47e0,#10283fd9);
+  --key:linear-gradient(#ffedaf,#ffca57 65%,#f7b33f);
+  position:absolute;inset:0;overflow:hidden;color:var(--light);text-align:left;
+  font:15px/1.45 "Microsoft YaHei",system-ui,sans-serif;
+}
+#overlay .demoHome button{display:inline-flex;justify-content:center;align-items:center;gap:6px;margin:0;color:inherit;cursor:pointer;font:21px/1.15 var(--bold);padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;text-shadow:none;transition:filter .16s,transform .16s;touch-action:manipulation}
+#overlay .demoHome button:enabled:hover{filter:brightness(1.1);transform:translateY(-2px)}
+#overlay .demoHome button:enabled:active{transform:translateY(1px) scale(.98)}
+#overlay .demoHome button:disabled{cursor:default}
+#overlay .demoHome button:focus-visible,#skipIntro:focus-visible{outline:3px solid #ffcb53;outline-offset:2px}
+.demoHome :is(i,em,b,strong){font-style:normal;font-weight:400}
+.demoHome img{pointer-events:none}
+.demoHome .plank{isolation:isolate}
+.demoHome .plank:not(.estate-panel)::before,.demoHome .plank.renovating::before{
+  content:'';position:absolute;inset:-5px -11px -8px;z-index:-1;pointer-events:none;
+  border:30px solid transparent;border-image:url(../assets/art/ui/card/card_panel_wide.webp) 120 fill / 30px stretch;
+  filter:drop-shadow(0 6px 7px #04162b80)
+}
+#overlay .demoHome button.seal{
+  height:48px;min-width:132px;padding:0 15px;font:23px var(--bold);color:#17324a;letter-spacing:1px;
+  background:var(--key);border-radius:14px;border:2px solid #694819;
+  box-shadow:inset 0 3px 1px #fff9da,inset 0 -3px #ed9f2e,0 4px #80551d,0 7px 9px #091d3288;text-shadow:0 1px #fff3c3;
+}
+#overlay .demoHome button.seal:disabled{background:#40617b;box-shadow:inset 0 1px #80a1b4;border-color:#102a41;color:#c4dae6;text-shadow:none;font-size:18px}
+.estate-view,.estate-view i{position:absolute;inset:0;display:block;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
+.estate-view::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#061a3344,transparent 16%,transparent 55%,#0c294255),linear-gradient(transparent 80%,#111e3366)}
+.demoHome :is(.dh-wallet,.dh-gear,.roof-back,.roof-menu,.roof-nav,.estate-panel,.dh-dispatch,.dh-workshop){position:absolute;z-index:2}
+.demoHome .dh-wallet{right:82px;top:17px;display:flex;gap:19px}
+.demoHome .dw-pill{display:flex;align-items:center;justify-content:flex-end;min-width:78px;padding:1px 12px 1px 23px;position:relative;height:33px;border-radius:18px;color:var(--gold);font:22px var(--bold);background:#102f48ea;border:1px solid #F9D59790}
+.demoHome .dw-pill img{position:absolute;left:-9px;height:30px}
+.demoHome .dw-pill.rep{color:#ffedcf}
+#overlay .demoHome button.dh-gear{right:21px;top:12px;width:42px;height:42px;border-radius:50%;background:#1c354cdd;color:#fff0c2;border:1px solid #ebd49e88}
+.dh-gear img{width:38px;height:38px;object-fit:contain;filter:sepia(.9) saturate(1.8) brightness(1.28) drop-shadow(0 2px 1px #071829)}
+.demoHome #dhSub{display:none}
+.demoHome #dhSub.notice{display:block;position:absolute;z-index:12;top:12px;left:20px;max-width:570px;color:#fff2c0;background:#112e48f5;padding:8px 15px;border-radius:8px;font:16px var(--bold);pointer-events:none}
+.demoHome.outside :is(.dh-dispatch,.dh-workshop,button.roof-back),
+.demoHome:not(.outside) :is(.roof-menu,.estate-panel),.demoHome:not(.tool-focus) .dh-workshop,
+.demoHome.tool-focus .dh-dispatch,.roof-menu[hidden],.demoHome:has(.call-veil) :is(.roof-menu,.dh-dispatch,.dh-workshop,button.roof-back){display:none!important}
+#overlay .demoHome button.roof-back{right:27px;top:67px;font:17px var(--bold);color:#fff3d6;background:#14314ed9;border-radius:18px;padding:7px 15px}
+
+/* 建筑的招牌保留为主标识。 */
+.roof-menu{top:113px;right:28px;width:315px;height:333px;padding:22px 21px 19px}
+.roof-ticket,.dh-disp-head,.ws-head,.estate-head,.job-actions,.manual-title,.job-head{display:flex;align-items:center;justify-content:space-between}
+.roof-ticket{margin:3px 2px 12px;font:24px var(--play);color:var(--gold)}
+.roof-ticket span:before{content:'';display:inline-block;width:9px;height:9px;margin:0 8px 4px 0;background:#ffe080;border-radius:50%;box-shadow:0 0 9px #ffce5690}
+.roof-ticket em,.job-head span{font:17px var(--bold);letter-spacing:1px;color:#c6e3f5}
+.roof-scene,.job-hero{background-position:center;background-size:cover;border-radius:12px;box-shadow:inset 0 0 0 2px #0a2033,0 1px #87afc281}
+.roof-scene{height:133px;display:flex;align-items:end;gap:10px;padding:13px 10px}
+.caller{width:59px;height:59px;border-radius:50%;overflow:hidden;border:2px solid #ffda82;background:#244463}
+.caller img{width:100%;height:100%;object-fit:cover}
+.roof-scene small,.job-hero span{font:15px var(--bold);color:#ffe5a4}
+.roof-scene strong,.job-hero strong{display:block;color:white;font:31px/1.15 var(--bold);letter-spacing:1px;text-shadow:0 2px 2px #071825}
+.call-note{margin:13px 0 16px;text-align:center;font:17px/1.35 var(--play);color:#fff6db}
+#overlay .demoHome button.roof-call{position:relative;display:flex;margin:auto;width:222px;height:56px;padding-left:65px;font-size:26px}
+.roof-call i img{display:block;width:35px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 1px #031523aa)}
+.roof-nav{top:136px;left:16px;display:grid;gap:20px}
+#overlay .demoHome .roof-nav button{flex-direction:column;gap:0;width:79px;height:80px;color:#fff4cd;font:19px var(--play);text-shadow:0 2px 2px #112134}
+.roof-nav img{width:69px;height:56px;object-fit:contain;filter:drop-shadow(0 4px 3px #0e1a28a0);transform:rotate(-7deg)}
+.roof-nav .roof-tools img{filter:hue-rotate(195deg) saturate(.79) brightness(1.23) drop-shadow(0 4px 3px #0e1a28a0);transform:rotate(5deg)}
+.roof-nav span{margin-top:-2px;background:#143654ef;border-radius:11px;padding:3px 10px 5px;z-index:1;box-shadow:0 2px #0b2137,inset 0 1px #5683a0}
+.demoHome:not(.outside,.tool-focus) .roof-book span,.demoHome.tool-focus .roof-tools span{color:var(--gold);outline:1px solid #ffd671}
+@media(prefers-reduced-motion:no-preference){
 }
 
-/* 旧版 #overlay section 把委托簿套进了 38px 的结算边框。 */
-#overlay .demoHome section.dh-dispatch {
-  width: 638px !important;
-  max-width: 638px !important;
-  border: 3px solid var(--office-ink) !important;
-  border-image: none !important;
-  border-radius: 14px !important;
-  background: linear-gradient(var(--office-paper), #e8d6b4) !important;
-  padding: 10px 13px !important;
-  box-shadow: 0 5px #101c2c, 0 12px 22px #0006;
-  text-align: left;
+/* 同一块挂板中的委托地点、关卡和工具 */
+.demoHome :is(.dh-dispatch,.dh-workshop){top:109px;right:26px;width:345px;height:406px;padding:23px 20px 18px}
+.dh-disp-head,.ws-head{height:42px;margin-bottom:11px;border-bottom:1px dashed #b3d5eb55}
+.demoHome :is(.dh-disp-head,.ws-head,.estate-head) strong{font:26px var(--bold);color:var(--gold)}
+#overlay .demoHome button#dhTest{font:14px var(--bold);color:#b6d5e7;min-height:32px}
+#overlay .demoHome button.dh-cback,#overlay .demoHome button.dh-brief-back{font:17px var(--bold);color:#e5f5ff;min-height:32px}
+.dh-clients,.ws-list{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px 10px;height:302px}
+#overlay .demoHome button.dh-client{position:relative;flex-direction:column;gap:5px;min-width:0;padding:5px;background:var(--well);color:#f8faff;box-shadow:0 2px 0 #0b2136,inset 0 1px #7695a577;font:20px var(--bold);border-radius:11px}
+.dh-client img{width:100%;height:76px;object-fit:cover;border-radius:8px}
+.dh-client i{position:absolute;top:9px;left:3px;color:#f2f8ff;background:#24415cee;padding:3px 6px;font:14px var(--bold);border-radius:3px 8px 8px 3px}
+.dh-client i.hot{background:var(--key);color:var(--ink)}
+.dh-client small{font:14px var(--bold);color:#adccdf}
+.dh-cnights{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-auto-rows:92px}
+#overlay .demoHome button.dh-oc{flex-direction:column;gap:5px;background:var(--well);border-radius:11px;box-shadow:0 2px 2px #10263b88;font:19px var(--bold);color:#eff8ff;border-top:3px solid #69b1d2}
+#overlay .demoHome button.dh-oc.ready{border-color:#ffda6c;color:var(--gold)}
+#overlay .demoHome button.dh-oc.locked{border-color:#668298;color:#aecada}
+.dh-oc i,.dh-oc small{font:14px var(--bold)}
+.dh-oc img{width:16px;height:16px;object-fit:contain}
+.ws-head span{font:16px var(--play);color:var(--soft)}
+#overlay .demoHome button.ws-btn{position:relative;flex-direction:column;gap:3px;color:#fff6da;text-shadow:0 2px #112638;font:21px var(--play)}
+#overlay .demoHome button.ws-btn i,.wheel>i{display:grid;place-items:center;width:75px;height:75px;border-radius:50%;box-shadow:0 5px #102539,inset 0 0 0 2px #ffffff80,inset 0 -5px #16263460,0 8px 11px #0b1f3280;background:radial-gradient(at 30% 15%,#ffeab4,#cf8635)}
+#overlay .demoHome button.ws-btn.hook i{background:linear-gradient(145deg,#5eafc8,#1e527c)}
+#overlay .demoHome button.ws-btn.gun i{background:linear-gradient(145deg,#7ec9cf,#22567b)}
+#overlay .demoHome button.ws-btn.beat i{background:linear-gradient(145deg,#8da8dd,#385183)}
+.ws-btn i>*,.wheel>i>*{width:55px;height:55px;object-fit:contain}
+.ws-btn b{margin-top:6px}
+.ws-btn small{color:var(--gold);font:16px var(--bold)}
+.ws-btn.open small{color:var(--soft)}
+
+/* 翻新项目 */
+.estate-panel{bottom:21px;left:18px}
+#overlay .demoHome button.estate-open{padding:8px 14px;gap:11px;text-align:left;border-radius:13px;background:linear-gradient(#305777,#14334e);color:#fff4ce;border:1px solid #6a92a7;box-shadow:0 4px #0e253b,0 6px 9px #0e253b70;font:19px var(--bold)}
+.estate-open svg{width:37px;height:37px;color:var(--gold)}
+.estate-open small{display:block;margin-top:3px;color:#ffda71;font:16px var(--play)}
+.estate-panel.renovating{left:auto;right:25px;top:75px;bottom:auto;width:337px;height:440px;padding:24px 20px 16px}
+#overlay .demoHome button.estate-close{font:18px var(--bold);padding:6px 0 6px 10px;color:#f4e1b6}
+.estate-goal{font:16px var(--bold);margin:5px 0 12px;color:var(--soft)}
+.estate-list{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:103px;gap:7px}
+#overlay .demoHome .estate-list button{flex-direction:column;position:relative;gap:3px;font:16px var(--bold);border:1px solid #638bab;border-radius:10px;background:var(--well)}
+#overlay .demoHome .estate-list button.chosen{border:2px solid #ffcc74;color:#ffdf96;background:#356382}
+.estate-list svg{width:29px;height:29px}
+.estate-list span{font:14px var(--play);color:#c8e7ef}
+.estate-list em{font:16px var(--bold);color:#ffdb8e}
+.estate-list button:disabled{opacity:.7}
+.plan-mark{display:grid;place-content:center;text-align:center;font:16px var(--bold);color:#bbd7ea}
+.plan-mark b{font:27px var(--bold);color:var(--gold)}
+.estate-note{text-align:center;font:16px var(--bold);margin:12px 0}
+#overlay .demoHome .estate-panel button.estate-pay{display:flex;margin:0 auto;width:210px;font-size:21px}
+
+/* 右侧接单。只在详情页内部滚动，关卡路线与操作按钮不滚动。 */
+.demoHome .dh-veil{position:absolute;inset:0;display:grid;place-items:center;z-index:9;background:#0c1a2c99;backdrop-filter:blur(3px)}
+.demoHome .call-veil{background:transparent;backdrop-filter:none;display:block}
+.job-sheet{position:absolute;right:42px;top:111px;width:340px;height:370px;border-radius:11px;background:#233d54;border:2px solid #14273a;box-shadow:inset 0 0 0 3px #39526b,0 6px 15px #06101f85;color:#303b47;isolation:isolate}
+.job-sheet:before{content:'';position:absolute;inset:6px;border:1px dashed #abc4cc70;border-radius:6px}
+.job-sheet:after{content:'';position:absolute;inset:7px 10px 10px 20px;z-index:-1;background:#d5b882;transform:rotate(-1deg);box-shadow:2px 2px #f7e7c7}
+
+.job-sheet{border-radius:24px;background:linear-gradient(125deg,#68573c66,transparent 25%,#10243955 78%,#b2936066),#28465c url(../assets/art/ui/home/deckle.png) center/cover;background-blend-mode:normal,multiply;box-shadow:inset 0 0 0 3px #b799684d,inset 0 0 9px #0f2236,0 6px 15px #06101f85}
+.job-sheet:before{border-radius:19px}
+.job-sheet:after{border-radius:15px;background:#ceb68e}
+.job-tabs{z-index:-1;position:absolute;bottom:calc(100% - 18px);left:25px;right:14px;display:flex;gap:1px}
+.job-tabs [data-tab=info]{--note:url(../assets/art/ui/book/sticky-info.png);--tilt:-3deg}
+.job-tabs [data-tab=goals]{--note:url(../assets/art/ui/book/sticky-goals.png);--tilt:1deg}
+.job-tabs [data-tab=route]{--note:url(../assets/art/ui/book/sticky-route.png);--tilt:3deg}
+#overlay .demoHome .job-tabs button{flex:1;height:54px;padding:4px 0 12px 3px;font:16px var(--display);position:relative;background:none;color:#263d51;border:0;box-shadow:none}
+#overlay .demoHome .job-tabs button:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--note) center/100% 100% no-repeat;transform:rotate(var(--tilt));filter:brightness(.8) drop-shadow(0 2px 2px #17233488)}
+#overlay .demoHome .job-tabs button[aria-pressed=true]{top:-7px}
+#overlay .demoHome .job-tabs button[aria-pressed=true]:before{filter:drop-shadow(0 2px 3px #172334aa)}
+#overlay .demoHome .job-tabs button:focus-visible{outline:2px dashed #976327;outline-offset:-7px}
+.job-sheet svg{width:19px;height:19px;flex:none}
+.book-leaf{position:absolute;inset:7px 10px 8px 17px;padding:0 15px 0 21px;overflow:hidden;
+  background:radial-gradient(ellipse at center,transparent 54%,#99602731 92%,#6c401943),url(../assets/art/ui/home/deckle.png) center/120% 121%;
+  clip-path:polygon(0 1%,96% 0,100% 4%,100% 99%,1% 100%);border-radius:4px}
+.book-leaf:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#65441f25,transparent 8%),repeating-linear-gradient(90deg,#9062300c 0 1px,transparent 1px 16px),repeating-linear-gradient(#9062300c 0 1px,transparent 1px 16px)}
+.book-rings{position:absolute;left:0;top:47px;bottom:47px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.book-rings i{width:31px;height:9px;border:1px solid #503822;border-radius:80% 80% 35% 35%;background:linear-gradient(#98622c,#ffe5a8 38%,#bf853b 59%,#604122);box-shadow:0 2px 2px #261b1480}
+
+.book-leaf{border-radius:14px;clip-path:none;transform-origin:left center;box-shadow:0 2px 4px #33200a66}
+.book-rings{z-index:4}
+.job-sheet:not([data-page=info]) .book-rings:before{
+ content:'';position:absolute;top:-37px;bottom:-37px;right:14px;width:37px;z-index:-1;
+ background:linear-gradient(90deg,#7549239e,#f9dfae44 16%,#fff9e988 40%,#99683840 68%,#60350e88 85%,#fff0cd55),url(../assets/art/ui/home/deckle.png) center/320% 128%;
+ border-radius:65% 6px 7px 55% / 9% 6px 7px 12%;box-shadow:-3px 4px 7px #1c110c55,inset 1px 0 3px #fff4d8
 }
-#overlay .demoHome .dh-cnights .dh-oc {
-  min-height: 60px;
+.job-head{height:44px;padding-right:39px;position:relative}
+.job-head strong{font:22px var(--display);color:#172f47}
+.job-sheet .job-head span,#overlay .demoHome .job-sheet button.dh-brief-back{font:14px var(--bold);color:#76542f;letter-spacing:0}
+.book-photo{position:relative;height:77px;margin:21px 4px 0 0;overflow:hidden;border-radius:12px;transform:rotate(.5deg);border:3px solid #fff3d9;box-shadow:0 2px 4px #38250e55}
+.book-photo img{width:100%;height:100%;object-fit:cover;object-position:center 72%}
+.book-photo small,.book-photo i{position:absolute;bottom:3px;left:4px;font:12px var(--bold);color:#fff1cb;background:#10283ede;padding:3px 6px;border-radius:5px}
+.book-photo i{bottom:auto;background:#ffd572;color:#3d2c17;font-size:11px}
+.book-photo .shelf-risk{top:2px;left:44%}
+.book-photo .remote-risk{top:52%;left:74%}
+.book-photo i:after{content:'';position:absolute;top:100%;left:50%;border:5px solid transparent;border-top-color:#ffd572}
+.book-content{margin-top:8px;height:147px;position:relative}
+.job-scroll,.targets,.job-lock{overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b29971 transparent}
+.job-scroll,.targets,.route-line{height:100%}
+.job-scroll{font:14px/1.45 "Microsoft YaHei",sans-serif}
+.job-scroll *,.targets *,.job-lock{touch-action:pan-y}
+.book-tip,.targets>div{display:flex;align-items:center;gap:10px;border-bottom:1px dashed #aa875766;padding:7px 3px}
+.book-tip{font:14px/1.35 var(--bold);min-height:46px}
+.book-tip img,.book-tip svg{width:31px;height:31px;object-fit:contain;color:#8c5b27}
+.job-scroll summary{cursor:pointer;font:14px var(--bold);color:#785025;padding:9px 4px}
+.targets>div{font:15px var(--bold);height:29px;padding:2px 6px}
+.targets img{width:23px;height:23px;object-fit:contain}
+.targets svg:first-child{color:#235272;width:23px}
+.targets svg:last-child{margin-left:auto;fill:#ffdc76;color:#aa732f}
+.route-line{display:grid;grid-template-rows:repeat(3,1fr);gap:5px}
+#overlay .demoHome .route-line button{display:grid;grid-template-columns:70px 24px 1fr 24px;gap:6px;background:#fffaf0;color:#354452;border:1px solid #cab999;border-radius:6px;font:15px var(--display);padding:3px;text-align:left;box-shadow:0 2px #5f4e3426}
+.route-line img{width:70px;height:36px;object-fit:cover;border-radius:3px}
+.route-line i{color:#977443}
+.route-line svg{color:#39745f}
+#overlay .demoHome .route-line button[aria-pressed=true]{background:#ffe5a1;border-color:#c78732}
+.job-actions{position:absolute;bottom:2px;left:21px;right:14px;height:49px;border-top:1px dashed #a48654aa}
+.job-tool{display:flex;align-items:center;gap:5px;font:15px var(--bold)}
+.job-tool>img,.job-tool>svg{width:33px;height:33px;object-fit:contain}
+.job-tool small{display:block;color:#796142;font:12px var(--bold)}
+#overlay .demoHome .job-actions .seal{min-width:107px;height:36px;padding:0 12px;font-size:18px;border-radius:22px}
+.job-lock{position:absolute;bottom:51px;left:21px;right:14px;color:#654522;font:13px/17px var(--bold);max-height:36px}
+.job-sheet:has(.job-lock) .book-content{height:111px}
+.job-sheet:has(.job-lock) .route-line img{height:24px}
+
+/* 技能分支 */
+.manual{display:grid;grid-template-columns:315px 1fr;gap:23px;width:719px;height:417px;padding:29px 32px}
+.blueprint{background:linear-gradient(#adcbe513 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,#adcbe513 1px,transparent 1px) 0 0/16px 16px,#112e49a6;border-radius:15px;padding:9px 4px}
+.manual-title{font:25px var(--bold);padding:0 10px;color:var(--gold)}
+.manual-title small,.manual-tip{font:16px var(--bold);color:var(--soft)}
+.manual-tip{text-align:center}
+.wheel{height:279px;position:relative;display:grid;place-items:center;margin:7px 0}
+.wheel:before,.wheel:after{position:absolute;content:'';width:188px;height:188px;border-radius:50%;border:1px dashed #cbe4f399;pointer-events:none}
+.wheel:after{width:125px;height:125px;border:1px solid #cbe4f366}
+.wheel>i{background:#173b55;border:1px solid #f2d198;box-shadow:0 0 0 5px #f0d89c20}
+#overlay .demoHome button.branch{position:absolute;z-index:1;flex-direction:column;gap:6px;width:102px;height:63px;color:#e0efea;background:#254c62;border:1px solid #a8c3c9;border-radius:19px;font:19px var(--bold)}
+#overlay .demoHome button.branch[aria-pressed=true]{color:#142c45;background:var(--key);border-color:#fff0ce;box-shadow:0 4px #af6e36}
+.branch small{font:13px system-ui}
+.branch:nth-child(1){top:8px;left:102px}
+.branch:nth-child(2){top:108px;right:0}
+.branch:nth-child(3){bottom:9px;left:102px}
+.branch:nth-child(4){top:108px;left:0}
+.manual-info{display:flex;flex-direction:column;justify-content:center}
+.kicker{font:17px var(--bold);color:var(--soft)}
+.manual-info>strong{font:32px var(--bold);color:var(--gold);margin:5px 0}
+.manual-info ol{list-style:none;padding:0;margin:11px 0}
+.manual-info li{display:flex;gap:12px;align-items:center;height:43px;font:17px var(--bold);color:var(--soft)}
+.manual-info li i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid;font:17px var(--bold)}
+.manual-info .lit{color:#86e1f4}
+.manual-info .upcoming{color:var(--gold);font:21px var(--bold)}
+.manual-info .upcoming i{background:var(--gold);color:var(--ink)}
+.manual-info>small{font-size:14px;color:#bbd4e8}
+#overlay .demoHome button.sk-close{font-size:18px;min-height:40px}
+#overlay .demoHome button.sk-node{font-size:21px}
+@media(prefers-reduced-motion:no-preference){
+  .demoHome:not(.outside) .dh-dispatch,.demoHome.tool-focus .dh-workshop,.estate-panel.renovating,.manual{animation:unfold .17s ease-out}
+  @keyframes unfold{from{opacity:0;transform:translateY(7px)}}
 }
-#overlay .demoHome .dh-cnights {
-  touch-action: pan-y;
+
+/* 首页 A03-4。三个入口以图形底边为基准，标签不参与定位。 */
+.roof{--baseline:36px;--axis:76px;--pitch:94px;--icon:54px}
+.agency-mark,.news-slip,#overlay .demoHome button.office-cat{position:absolute;z-index:1}
+.agency-mark{width:194px;top:13px;left:30px}
+.roof-nav{left:calc(var(--axis) - 38px);width:76px;bottom:var(--baseline);top:auto}
+.estate-panel[hidden]{display:none!important}
+.roof-nav{gap:calc(var(--pitch) - var(--icon))}
+#overlay .demoHome .roof-nav button,#overlay .demoHome button.estate-open{position:relative;display:block;background:none;border:none;padding:0;box-shadow:none;width:76px;height:var(--icon)}
+.roof-nav button span{position:absolute;top:100%;left:0;width:100%;padding:0;background:none;box-shadow:none;font:18px var(--bold);text-shadow:0 2px 3px #061829}
+.art-cut{display:block;margin:auto;width:var(--icon);height:var(--icon);background-repeat:no-repeat}
+.roof-book i{background-size:1649% 988%;background-position:5.45% 50.55%;clip-path:polygon(16% 0,88% 3%,99% 39%,93% 92%,10% 99%,0 81%,8% 16%)}
+.roof-tools i{background-size:1490% 1022%;background-position:5.2% 69.6%;clip-path:polygon(25% 12%,32% 0,59% 3%,65% 17%,100% 30%,94% 92%,67% 100%,5% 81%,0 25%)}
+#overlay .demoHome button.office-cat{left:420px;top:272px;width:60px;height:48px}
+.office-cat i{background-size:1817% 1206%;background-position:46.7% 55.1%;clip-path:polygon(10% 48%,18% 0,64% 3%,76% 57%,99% 40%,88% 85%,62% 100%,10% 86%,0 51%)}
+.office-cat span{position:absolute;bottom:100%;white-space:nowrap;border-radius:16px;background:#fff1ce;color:#51351c;font:14px var(--bold);padding:6px 9px}
+
+.roof-menu{right:24px;top:69px;width:412px;bottom:var(--baseline);height:auto;padding:0}
+.night-card .night-title{display:flex;align-items:center;justify-content:center;height:46px;gap:8px;font:27px var(--bold);color:#19374c}
+.night-card .night-title b{background:#234058;color:#ffefcb;border-radius:6px;padding:2px 6px;font-size:18px}
+.night-art{height:269px;background-size:cover;background-position:center;border-radius:10px;padding:12px;position:relative;color:#ffefc7}
+.night-art strong{font:24px var(--bold);text-shadow:0 2px 4px #000}
+.night-stars img{width:18px;height:18px}
+.night-meta{position:absolute;bottom:59px;font:14px var(--bold)}
+.night-meta b{font-size:21px;color:#ffdb87}
+#overlay .demoHome button.roof-call{position:absolute;bottom:10px;left:4%;width:92%;height:42px;padding:0;border-radius:24px;text-shadow:0 1px 3px #06101e;color:#ffe6ab;font-size:16px;touch-action:none;user-select:none}
+.roof-call i,.roof-call b{position:absolute;font:25px/34px sans-serif}
+.roof-call i{left:calc(4px + var(--slide,0%));width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#ffedb5;box-shadow:0 0 0 1px #e2a540,inset 0 -3px #f0be68;z-index:1}
+.roof-call b{right:14px}
+.night-prev{left:-48px}.night-next{right:-48px}
+.night-strip{position:absolute;bottom:0;width:100%;display:flex;justify-content:center;gap:7px;background:#101b27ed;border-radius:12px;padding:8px}
+#overlay .demoHome .night-strip button{width:73px;height:69px;background-size:cover;background-position:center;border-radius:9px;align-items:end;border:2px solid #63707c;font:11px var(--bold);color:#fff5d4;padding-bottom:6px}
+#overlay .demoHome .night-strip button[aria-pressed=true]{border-color:#ffd575;box-shadow:0 0 6px #ffd679bb}
+.demoHome:not(.outside) :is(.agency-mark,.office-cat,.news-slip),.roof:has(.renovating) :is(.office-cat,.news-slip){display:none!important}
+#overlay .demoHome .night-strip button{background-image:linear-gradient(0deg,#091321fa,transparent 65%),var(--scene);overflow:hidden;position:relative}
+.night-strip button[style*="--thumb"]::before{content:'';position:absolute;inset:0 0 20px;background-position:var(--thumb) 84.2%;background-size:1530% 1620%}
+.night-strip button span{z-index:1}
+
+/* 大图直接绑定背景，单文件内联后会超出 CSS 自定义属性的长度限制。 */
+.roof-nav .art-cut,.office-cat .art-cut,.night-strip button[style*="--thumb"]::before{background-image:url(../assets/art/ui/home/home-sprites.png)}
+@font-face{font-family:NightRound;src:url(../assets/fonts/round.ttf);font-display:swap}
+.demoHome{--bold:NightRound,GameCN,sans-serif;--play:NightRound,GameCN,sans-serif}
+.night-card .night-title{font-size:24px}
+.night-card .night-title b{font-size:16px}
+.night-meta b{font-size:18px}
+.night-meta{font-size:12px}
+.night-art{background-position:50% 75%}
+.night-art strong{color:#fff1c6}
+.night-strip{width:max-content;max-width:100%;left:50%;transform:translateX(-50%)}
+.night-card:after{right:-44px;transform:rotate(5deg)}
+
+/* 本机试排，跨设备回退到内嵌圆体。 */
+@font-face{font-family:OfficeDisplay;src:local("腾祥金砖黑简"),local("Tensentype JinZhuanHeiJ");font-display:swap}
+@font-face{font-family:OfficeCat;src:local("方正喵呜体"),local("FZMWJW--GB1-0"),local("FZMiaoWuS-GB");font-display:swap}
+.demoHome{--display:OfficeDisplay,NightRound,GameCN,sans-serif}
+.demoHome :is(.night-title,.night-art strong,.roof-nav span,.dh-client b,.dh-oc b,.route-stop b,.job-hero strong,.dh-disp-head strong,.ws-head strong,.estate-head strong,.night-strip span){font-family:var(--display)}
+.night-title b{font-family:var(--bold)}
+.roof-nav button span{margin-top:2px}
+#overlay .demoHome button.dh-gear{background:none;box-shadow:none;border:0}
+.demoHome .dw-pill{padding-left:36px}
+.office-cat span{bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) rotate(-3deg);padding:7px 12px;background:#fff5d9;border:2px solid #63412b;border-radius:48% 53% 47% 51% / 54% 50% 52% 45%;font:18px/1.2 OfficeCat,NightRound,sans-serif;color:#462818;filter:drop-shadow(1px 3px 2px #23171366)}
+.office-cat span:before,.office-cat span:after{content:'';position:absolute;left:42%;top:96%;width:18px;height:13px;background:#63412b;clip-path:polygon(0 0,100% 0,25% 100%)}
+.office-cat span:after{top:89%;background:#fff5d9}
+.news-slip{position:absolute;left:250px;bottom:-28px;width:166px;height:114px;transform:rotate(-13deg);padding:6px 9px;color:#3a3028;background:linear-gradient(100deg,#bfb5a0,#e5dac2 49%,#cec2ac 50%,#dfd3bd 53%,#d1c6af);font:13px/1.2 SimSun,"宋体",serif;box-shadow:0 2px 6px #0009,4px 3px #9c927e,6px 6px #c9c0ac}
+.news-head{display:flex;align-items:center;justify-content:space-between;border-top:1px solid;border-bottom:3px double;padding:2px 0}
+.news-head b{font:bold 18px/1 SimSun,"宋体",serif;letter-spacing:2px}
+.news-head small{font-size:10px;letter-spacing:1px}
+.news-lead{font-weight:bold;line-height:16px;padding:4px 0;border-bottom:1px solid}
+.news-lead{text-wrap:balance;text-align:center;font-size:14px;line-height:16px}
+.office-cat span{transform:translateX(-50%);filter:none;box-shadow:1px 3px 3px #23171355;letter-spacing:.25px}
+
+.estate-open .art-cut{
+  position:absolute;bottom:-10px;left:0;width:76px;height:76px;
+  background:url(../assets/art/ui/home/warm-house.png) center/contain no-repeat
 }
-#overlay .demoHome section.dh-dispatch > div {
-  color: var(--office-ink) !important;
-  letter-spacing: normal !important;
+.estate-open{filter:drop-shadow(1px 3px 2px #0c1423ad)}
+.roof .news-slip{
+  width:183px;height:153px;bottom:-60px;left:237px;padding:10px 13px;
+  background:url(../assets/art/ui/home/gazette.png) center/cover;
+  clip-path:polygon(3% 3%,15% 2%,50% 2%,77% 3%,95% 2%,97% 4%,98% 52%,97% 99%,3% 98%,2% 61%,3% 51%,2% 45%);
+  color:#302920;box-shadow:none
 }
-#overlay .demoHome button:focus-visible,
-#skipIntro:focus-visible {
-  outline: 3px solid var(--office-focus);
-  outline-offset: -4px;
+.news-head{border-top:0}
+.news-lead{padding:3px 0;border:0}
+#overlay .demoHome .night-card button:is(.night-next,.night-prev){
+  width:43px;height:48px;top:43%;border:0;border-radius:48%;
 }
+#overlay .demoHome button.roof-call,
+#overlay .demoHome .night-card button:is(.night-next,.night-prev){
+  background:linear-gradient(#719bb54f,#12385885);box-shadow:inset 0 0 0 1px #d9edf870,inset 0 1px 0 #fff5;
+}
+.night-card button svg{width:25px;height:29px}
+.night-next svg{transform:scaleX(-1)}
+.night-prev{left:-43px}.night-next{right:-43px}
+.night-art{box-shadow:0 1px #ffebae,0 -2px 1px #693519}
+#overlay .demoHome .dim{filter:grayscale(100%) brightness(.76)}
+#overlay .demoHome button.dim:is(:hover,[aria-pressed=true]){filter:grayscale(100%) brightness(1.08)}
+#overlay .demoHome .roof-call i{
+  width:48px;height:44px;left:var(--slide,0%);background:none;box-shadow:none;pointer-events:none
+}
+.roof-call i img{width:53px;height:44px;transform-origin:50% 84%;filter:drop-shadow(0 3px 2px #051323)}
+.roof-call i:before,.roof-call i:after{content:'';position:absolute;top:0;width:9px;height:15px;border-left:3px double #ffdc75;border-radius:50%;opacity:0}
+.roof-call i:before{left:-4px;transform:rotate(25deg)}
+.roof-call i:after{right:-7px;transform:rotate(150deg)}
+@media(prefers-reduced-motion:no-preference){
+  .roof-call:not(:active) i img{animation:phoneRing 3.6s infinite}
+  .roof-call:not(:active) i:before,.roof-call:not(:active) i:after{animation:ringLines 3.6s infinite}
+  @keyframes phoneRing{
+    0%,11%,22%,100%{transform:none}
+    2%,6%,13%,17%{transform:translateY(-4px) rotate(-9deg)}
+    4%,8%,15%,19%{transform:translateY(-2px) rotate(9deg)}
+  }
+  @keyframes ringLines{0%,10%,22%,100%{opacity:0}2%,8%,13%,19%{opacity:1}}
+}
+.night-card{position:relative;width:319px;height:333px;margin:auto;isolation:isolate}
+.paper-front,#overlay .demoHome button.paper-side{
+  background:transparent url(../assets/art/ui/home/deckle.png) center/121% 121% no-repeat;
+  border:0;border-radius:0;box-shadow:none
+}
+.paper-front{filter:drop-shadow(0 2px 1px #573c2380) drop-shadow(1px 6px 6px #090e20a6)}
+.paper-front{position:relative;padding:3px 16px 0;height:100%;cursor:grab;touch-action:none;z-index:2}
+.paper-front:active{cursor:grabbing}
+.paper-front .night-art{border-radius:2px;box-shadow:0 1px 3px #5e402f6b}
+#overlay .demoHome button.paper-side{
+  --side:1;position:absolute;inset:0;width:100%;height:100%;padding:9px;
+  display:block;transform:translateX(calc(57px * var(--side))) scale(.85) rotate(calc(7deg * var(--side)));
+  color:#1d3748;font:17px var(--display);filter:brightness(.82)
+}
+#overlay .demoHome button.paper-side.left{--side:-1}
+#overlay .demoHome button.paper-side.dim{filter:grayscale(1) brightness(.72)}
+#overlay .demoHome button.paper-side:hover{transform:translateX(calc(63px * var(--side))) scale(.86) rotate(calc(8deg * var(--side)))}
+.paper-side img{display:block;width:100%;height:244px;margin:6px 0;object-fit:cover;object-position:85% center}
+.paper-side.right img{object-position:18% center}
+.paper-side.left{text-align:left}.paper-side.right{text-align:right}
+#overlay .demoHome .night-card button:is(.night-prev,.night-next){position:absolute;z-index:3}
+.night-prev{left:-38px}.night-next{right:-38px}
+.paper-side span{visibility:hidden}
+.paper-side.right b{position:relative;top:35px;right:2px;background:#ffedc9;color:#202e39;padding:2px 4px;border-radius:3px;font-size:14px}
+/* 来电界面使用剧情时间，状态图标随卡片切换。 */
+.night-art .call-status{
+  display:flex;align-items:center;gap:6px;height:25px;margin:-12px -12px 7px;
+  padding:0 10px;background:linear-gradient(90deg,#081623d9,#0a182998);
+  border-radius:2px 2px 0 0;color:#ffda83;font:13px/1 var(--bold);pointer-events:none
+}
+.call-status time{margin-left:7px;letter-spacing:.4px;font-variant-numeric:tabular-nums}
+.call-reception{margin-left:auto;color:#fff0c7}
+#overlay .demoHome .job-tabs button{gap:2px}
+.job-tabs img{width:34px;height:34px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 1px #38220e4d)}
+
+.demoHome:not(.outside,.tool-focus) .roof-book .art-cut{background-image:url(../assets/art/ui/home/open-book.png)}
+.demoHome.tool-focus .roof-tools .art-cut{background-image:url(../assets/art/ui/home/open-tools.png)}
+.estate-open[aria-expanded=true] .art-cut{background-image:url(../assets/art/ui/home/open-house.png)}
+.demoHome:not(.outside,.tool-focus) .roof-book .art-cut,
+.demoHome.tool-focus .roof-tools .art-cut,
+.estate-open[aria-expanded=true] .art-cut{
+  position:absolute;inset:auto 0 0;margin:auto;width:66px;height:56px;
+  clip-path:none;background-size:contain;background-position:center bottom;
+  filter:drop-shadow(0 0 3px #ffce7180)
+}
+
+#overlay .demoHome .job-tabs button span{font:16px var(--bold);color:#273548;white-space:nowrap}
+#overlay .demoHome .job-tabs button:focus:not(:focus-visible){outline:none}
