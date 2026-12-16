@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灭蚊事务所 · 节拍谱面编辑器</title>
+<style>
+  :root{--bg:#10131f;--panel:#181d2e;--line:#2c354f;--txt:#e8ecf7;--sub:#93a0c0;--acc:#ffcc66;--ok:#66e0a3;--bad:#ff6b7a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+  header{padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:15px;margin:0 10px 0 0;color:var(--acc)}
+  select,input,button{font:inherit;color:var(--txt);background:#111627;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+  button{cursor:pointer}
+  button:hover{border-color:var(--acc)}
+  button.pri{background:#2b3a63;border-color:#44599a}
+  button.danger{background:#3a1f2a;border-color:#7a3346}
+  main{display:flex;min-height:calc(100vh - 52px)}
+  aside{width:270px;flex:0 0 270px;padding:12px;border-right:1px solid var(--line);background:var(--panel);overflow:auto;max-height:calc(100vh - 52px);position:sticky;top:0}
+  aside h3{font-size:12px;color:var(--sub);margin:14px 0 6px;font-weight:600;letter-spacing:.04em}
+  .row{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+  .row label{flex:0 0 74px;color:var(--sub)}
+  .row input,.row select{flex:1;min-width:0}
+  .stage{flex:1;min-width:0;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .wrap{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:8px;background:#0c101b;flex:1;min-height:360px}
+  canvas{display:block}
+  .hint{color:var(--sub);font-size:12px}
+  #warn{color:var(--bad);white-space:pre-wrap;font-size:12px;min-height:18px}
+  kbd{background:#111627;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>节拍谱面编辑器</h1>
+  <label>关卡 <select id="lv"></select></label>
+  <label>乐段 <select id="wave"></select></label>
+  <button id="play" class="pri">▶ 试听</button>
+  <button id="stop">■ 停止</button>
+  <label class="hint">缩放 <input id="zoom" type="range" min="14" max="80" value="34"></label>
+  <span class="hint" id="pos">拍 0.0</span>
+  <span class="hint" id="lvSum"></span>
+  <button id="export">导出本关 beatData</button>
+  <button id="download">下载 JSON</button>
+  <button id="resetLv" class="danger">重置本关</button>
+</header>
+<main>
+  <aside>
+    <h3>选中 / 新建拍点</h3>
+    <div class="row"><label>类型</label>
+      <select id="fType">
+        <option value="single">single 单蚊</option>
+        <option value="armor">armor 装甲二连</option>
+        <option value="line">line 连线 n 连拍</option>
+        <option value="cluster">cluster 群聚三连</option>
+        <option value="split">split 分裂「一+二」</option>
+        <option value="hold">hold 长按</option>
+      </select>
+    </div>
+    <div class="row"><label>装置 d</label><input id="fD" type="number" min="0" max="3" step="1" value="0"></div>
+    <div class="row"><label>起始拍 b</label><input id="fB" type="number" min="0" step="0.5" value="0"></div>
+    <div class="row"><label>数量 n</label><input id="fN" type="number" min="2" max="4" step="1" value="4" title="仅 line 使用：连拍只数"></div>
+    <div class="row"><label>分裂目标 to</label><input id="fTo" type="number" min="0" max="3" step="1" value="0" title="仅 split 使用：第二拍去往的装置"></div>
+    <div class="row"><label>长按 hold</label><input id="fHold" type="number" min="0.5" step="0.5" value="2" title="仅 hold 使用：按住拍数"></div>
+    <div class="row">
+      <button id="add" class="pri">添加</button>
+      <button id="apply">应用修改</button>
+      <button id="del" class="danger">删除</button>
+      <button id="undo" title="Ctrl+Z">撤销</button>
+    </div>
+    <div class="hint">单击拍点选中；拖动可平移（吸附 0.5 拍）；在空白轨道上单击=按“起始拍 b”快速添加；方向键 ←/→ 微调 0.5 拍；Delete 删除。</div>
+
+    <h3>乐段属性</h3>
+    <div class="row"><label>名称</label><input id="wName"></div>
+    <div class="row"><label>theme</label>
+      <select id="wTheme">
+        <option>intro</option><option>verse</option><option>drop</option><option>break</option><option>drop2</option><option>finale</option><option>outro</option>
+      </select>
+    </div>
+    <div class="row"><label>装置数</label><input id="wDev" type="number" min="1" max="4" step="1"></div>
+    <div class="row"><label>BPM</label><input id="wBpm" type="number" min="40" max="220" step="1"></div>
+    <div class="row"><label>startBeat</label><input id="wStart" type="number" step="0.1" placeholder="留空"></div>
+    <div class="row"><label>beats</label><input id="wBeats" type="number" min="1" step="1" placeholder="留空"></div>
+    <div class="row"><label>energy</label><input id="wEnergy" type="number" min="0" max="1" step="0.01"></div>
+    <div class="row"><label>audio</label><input id="wAudio" placeholder="相对 index.html 的路径"></div>
+    <div class="row"><label>audioOffset</label><input id="dBgOffset" type="number" step="0.01" value="0"></div>
+    <div class="row"><button id="applyWave">应用乐段属性</button></div>
+
+    <h3>导入</h3>
+    <div class="row"><input id="importFile" type="file" accept=".json"></div>
+    <div class="hint">支持导入本工具下载的 JSON，或包含 waves 数组的 beatData。</div>
+    <div id="warn"></div>
+  </aside>
+  <section class="stage">
+    <div class="bar">
+      <span class="hint">点击轨道空白处按当前 d 和 b 添加；<kbd>←</kbd><kbd>→</kbd> 移动选中拍点 0.5 拍；<kbd>Delete</kbd> 删除；底部横轴可滚动。</span>
+      <span class="hint" id="stat"></span>
+    </div>
+    <div class="wrap" id="wrap"><canvas id="cv"></canvas></div>
+  </section>
+</main>
+<script>
+(function(){
+  const STORE='mosq.beatEditor.v1';
+  const STEP_KIND={single:['single'],armor:['armor1','armor2'],split:['splitA','splitB1','splitB2'],cluster:['c1','c2','c3']};
+  const COLOR={single:'#7fd1ff',armor:'#ff9f6b',line:'#b98cff',cluster:'#66e0a3',split:'#ff6fae',hold:'#ffe066'};
+  const ABBR={single:'单',armor:'装',line:'线',cluster:'群',split:'分',hold:'长'};
+  const $=id=>document.getElementById(id);
+  let charts=null, curNo='16', waveIdx=0, sel=null, zoom=34, dirty=false;
+  let audio=null, audioSrc='', playing=false, playStartPerf=0, playStartBeat=0, raf=0, ctxClick=null, clickNodes=[];
+  let drag=null;
+  const undoStack=[];
+  function snap(){
+    try{
+      undoStack.push(JSON.stringify(charts[curNo].beatData.waves));
+      if(undoStack.length>40)undoStack.shift();
+    }catch(e){}
+  }
+  function undo(){
+    if(!undoStack.length){flash('没有可撤销的操作');return;}
+    try{
+      charts[curNo].beatData.waves=JSON.parse(undoStack.pop());
+      waveIdx=Math.max(0,Math.min(charts[curNo].beatData.waves.length-1,waveIdx));
+      fillWaves(false);save();flash('已撤销上一步');
+    }catch(e){}
+  }
+
+  function wave(){ return charts[curNo].beatData.waves[waveIdx]; }
+  function beatLen(){ return 60/(Number(wave().bpm)||120); }
+  function devices(){ return Math.max(1,Math.min(4,Number(wave().devices)||1)); }
+  function stepsOf(p){
+    const b=Number(p.b)||0,d=Number(p.d)||0,out=[];
+    if(p.t==='single')out.push({b,d,k:'single'});
+    else if(p.t==='armor'){out.push({b,d,k:'armor1'});out.push({b:b+1,d,k:'armor2'});}
+    else if(p.t==='line'){const n=Math.max(2,(p.n|0)||4);for(let k=0;k<n;k++)out.push({b:b+k,d,k:'line'});}
+    else if(p.t==='cluster'){out.push({b,d,k:'c1'});out.push({b:b+0.5,d,k:'c2'});out.push({b:b+1,d,k:'c3'});}
+    else if(p.t==='split'){const to=p.to==null?d:Number(p.to);out.push({b,d,k:'splitA'});out.push({b:b+1,d:to,k:'splitB1'});out.push({b:b+1.5,d:to,k:'splitB2'});}
+    else if(p.t==='hold'){out.push({b,d,k:'hold',hold:Number(p.hold)||2});}
+    return out;
+  }
+  function spanEnd(p){
+    const b=Number(p.b)||0;
+    if(p.t==='armor')return b+2;
+    if(p.t==='cluster')return b+1.5;
+    if(p.t==='split')return b+2;
+    if(p.t==='line')return b+Math.max(2,(p.n|0)||4);
+    if(p.t==='hold')return b+(Number(p.hold)||2);
+    return b+1;
+  }
+  function totalBeats(){
+    const w=wave(),declared=Number(w.beats)||0;
+    let m=declared;
+    for(const p of w.phrases) m=Math.max(m,spanEnd(p));
+    if(declared>0) return Math.max(Math.ceil(declared),Math.ceil(m));
+    return Math.max(16,Math.ceil((m+4)/4)*4);
+  }
+  function validate(){
+    const w=wave(),errs=[],all=[];
+    const dev=devices();
+    for(let i=0;i<w.phrases.length;i++){
+      const p=w.phrases[i];
+      if(!(p.b>=0))errs.push('第'+(i+1)+'个拍点 b 非法');
+      if(p.d<0||p.d>=dev)errs.push('拍点 b='+p.b+' 的 d='+p.d+' 超出装置数 '+dev);
+      if(p.t==='split'&&(p.to<0||p.to>=dev))errs.push('拍点 b='+p.b+' 的分裂目标 to='+p.to+' 超出装置数 '+dev);
+      if(p.t==='hold'&&!(p.hold>0))errs.push('拍点 b='+p.b+' 的 hold 非法');
+      const st=stepsOf(p);
+      st.forEach((s,k)=>{all.push({b:s.b,d:s.d,i,k,kind:s.k,hold:s.k==='hold'?(Number(p.hold)||2):0});});
+    }
+    // 同一拍不同步点：任何两个 step 的起点至少间隔 0.5 拍（单键命中要求）
+    const map=new Map();
+    for(const s of all){
+      const key=Math.round(s.b*100)+':'+s.d;
+      if(!map.has(key))map.set(key,[]);
+      map.get(key).push(s);
+    }
+    for(const arr of map.values()){
+      if(arr.length>1)errs.push('拍点重叠：b='+arr[0].b+' 装置'+arr[0].d+' 上有 '+arr.length+' 个同时起始的步点');
+    }
+    const sorted=all.slice().sort((a,b)=>a.b-b.b||a.d-b.d);
+    for(let i=1;i<sorted.length;i++){
+      const a=sorted[i-1],c=sorted[i];
+      if(c.b-a.b>0.001&&c.b-a.b<0.5-1e-6)errs.push('步点过密：b='+a.b+' 与 b='+c.b+' 间距小于 0.5 拍');
+      if(a.kind==='hold'&&c.b<a.b+a.hold-1e-6)errs.push('长按区间冲突：b='+a.b+' 长按 '+a.hold+' 拍内夹了 b='+c.b);
+    }
+    return {errs:Array.from(new Set(errs)).slice(0,12),steps:all.length};
+  }
+  function save(){
+    try{localStorage.setItem(STORE,JSON.stringify({charts,curNo,waveIdx,zoom}));}catch(e){}
+  }
+  function restore(){
+    try{
+      const raw=localStorage.getItem(STORE);
+      if(!raw)return false;
+      const o=JSON.parse(raw);
+      if(!o||!o.charts)return false;
+      charts=o.charts;curNo=o.curNo||'16';waveIdx=o.waveIdx||0;zoom=o.zoom||34;
+      return true;
+    }catch(e){return false;}
+  }
+  function fillLevels(){
+    const selLv=$('lv');selLv.innerHTML='';
+    Object.keys(charts).sort((a,b)=>Number(a)-Number(b)).forEach(no=>{
+      const o=document.createElement('option');o.value=no;o.textContent='L'+no+' '+charts[no].title;selLv.appendChild(o);
+    });
+    selLv.value=curNo;
+    if(!charts[curNo])curNo=Object.keys(charts)[0],selLv.value=curNo;
+    fillWaves(true);
+  }
+  function fillWaves(autoPick){
+    const sw=$('wave');sw.innerHTML='';
+    const ws=charts[curNo].beatData.waves;
+    if(autoPick){
+      let first=-1,firstAny=-1;
+      ws.forEach((w,i)=>{const n=(w.phrases||[]).length;if(n>0&&first<0)first=i;if(firstAny<0)firstAny=i;});
+      waveIdx=first>=0?first:Math.max(0,firstAny);
+    }
+    waveIdx=Math.max(0,Math.min(ws.length-1,waveIdx));
+    ws.forEach((w,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+w.name+' · '+(w.phrases||[]).length+' 拍点 ('+w.bpm+' BPM · '+w.devices+'台)';sw.appendChild(o);});
+    sw.value=waveIdx;sel=null;fillWaveForm();updateLevelSum();
+  }
+  function levelTotals(){
+    let g=0,st=0;const ws=charts[curNo].beatData.waves;
+    ws.forEach(w=>{(w.phrases||[]).forEach(p=>{g++;st+=stepsOf(p).length;});});
+    return {waves:ws.length,groups:g,steps:st};
+  }
+  function updateLevelSum(){
+    const t=levelTotals();
+    $('lvSum').textContent='本关 '+t.waves+' 乐段 · '+t.groups+' 拍点组 · '+t.steps+' 步点';
+  }
+  function fillWaveForm(){
+    const w=wave();
+    $('wName').value=w.name||'';$('wTheme').value=w.theme||'intro';$('wDev').value=devices();$('wBpm').value=w.bpm||120;
+    $('wStart').value=w.startBeat==null?'':w.startBeat;$('wBeats').value=w.beats==null?'':w.beats;
+    $('wEnergy').value=w.energy==null?'':w.energy;$('wAudio').value=charts[curNo].beatData.audio||'';
+    $('dBgOffset').value=charts[curNo].beatData.audioOffset||0;
+    draw();
+  }
+  function fillForm(p){
+    $('fType').value=p.t;$('fD').value=p.d;$('fB').value=p.b;
+    $('fN').value=p.n||4;$('fTo').value=p.to==null?p.d:p.to;$('fHold').value=p.hold||2;
+  }
+  function readForm(){
+    const p={t:$('fType').value,b:Math.round((Number($('fB').value)||0)*2)/2,d:Math.max(0,Math.min(devices()-1,Number($('fD').value)||0))};
+    if(p.t==='line')p.n=Math.max(2,Math.min(4,Number($('fN').value)||4));
+    if(p.t==='split')p.to=Math.max(0,Math.min(devices()-1,Number($('fTo').value)||0));
+    if(p.t==='hold')p.hold=Math.max(0.5,Number($('fHold').value)||2);
+    return p;
+  }
+  function selected(){ return sel&&wave().phrases[sel]?wave().phrases[sel]:null; }
+  function layout(){
+    const padL=44, laneH=64, padB=54, padT=26;
+    const x=b=>padL+b*zoom;
+    const y=d=>padT+d*laneH;
+    return {padL,laneH,padB,padT,x,y};
+  }
+  function resize(){
+    const cv=$('cv'),L=layout();
+    const w=L.padL+totalBeats()*zoom+40;
+    const h=L.padT+devices()*L.laneH+L.padB+40;
+    const dpr=window.devicePixelRatio||1;
+    cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';
+    const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+    return c;
+  }
+  function draw(){
+    const c=resize(),L=layout(),w=wave(),N=totalBeats();
+    const cw=canvasWidth(),ch=canvasHeight();
+    c.fillStyle='#0c101b';c.fillRect(0,0,cw,ch);
+    // lane background
+    for(let d=0;d<devices();d++){
+      c.fillStyle=d%2?'#101728':'#0e1422';
+      c.fillRect(L.padL,L.y(d),cw-L.padL,L.laneH);
+      c.fillStyle='#8fa0c8';c.font='12px system-ui';c.fillText('装置 '+d,L.padL-36,L.y(d)+L.laneH/2+4);
+    }
+    // beats grid
+    for(let b=0;b<=N;b+=0.5){
+      const x=L.x(b),isBeat=Math.abs(b-Math.round(b))<1e-6,isBar=isBeat&&Math.round(b)%4===0;
+      c.strokeStyle=isBar?'#4a5a86':isBeat?'#2c3654':'#1a2138';
+      c.lineWidth=isBar?1.5:1;
+      c.beginPath();c.moveTo(x,L.padT);c.lineTo(x,L.padT+devices()*L.laneH);c.stroke();
+      if(isBeat){
+        c.fillStyle=isBar?'#c8d4f5':'#7d8ab0';c.font='11px system-ui';
+        c.fillText(Math.round(b),x+2,L.padT-9);
+      }
+    }
+    // lane clicks area from b=0
+    const cur=currentLocalBeat();
+    // hold shadows + step markers
+    for(let i=0;i<w.phrases.length;i++){
+      const p=w.phrases[i],col=COLOR[p.t]||'#fff',st=stepsOf(p);
+      const isSel=sel===i;
+      // hold band
+      if(p.t==='hold'){
+        const hb=Number(p.hold)||2;
+        c.fillStyle='rgba(255,224,102,.18)';
+        c.fillRect(L.x(p.b),L.y(p.d)+24,(hb)*zoom,16);
+        c.strokeStyle='rgba(255,224,102,.7)';c.strokeRect(L.x(p.b),L.y(p.d)+24,(hb)*zoom,16);
+      }
+      // phrase span line
+      c.strokeStyle=col+'66';c.lineWidth=1;
+      c.beginPath();c.moveTo(L.x(p.b),L.y(p.d)+20);c.lineTo(L.x(spanEnd(p)),L.y(p.d)+20);c.stroke();
+      st.forEach(s=>{
+        const x=L.x(s.b),yy=L.y(s.d)+26;
+        c.beginPath();c.arc(x,yy,s.k==='armor1'||s.k==='armor2'?7:6,0,Math.PI*2);
+        c.fillStyle=col;c.fill();
+        if(isSel){c.strokeStyle='#fff';c.lineWidth=2;c.stroke();}
+        if(s.k==='hold'){c.fillStyle='#10131f';c.beginPath();c.arc(x,yy,2.5,0,Math.PI*2);c.fill();}
+      });
+      // label above first step
+      c.fillStyle=isSel?'#fff':col;c.font=(isSel?'bold ':'')+'11px system-ui';
+      let lab=(isSel?'▶ ':'')+ABBR[p.t]||p.t;
+      if(p.t==='line')lab+=(p.n||4);if(p.t==='hold')lab+='×'+(p.hold||2);
+      if(p.t==='split')lab+='→'+p.to;
+      c.fillText(lab,L.x(p.b)-6,L.y(p.d)+11);
+    }
+    // 空乐段提示（如安眠终章「前奏 · 入夜」按设计无鼓点）
+    if(!w.phrases.length){
+      const t=levelTotals(),areaW=cw-L.padL;
+      const by=L.padT+devices()*L.laneH/2-14;
+      c.font='bold 13px system-ui';
+      const l1='此乐段按设计没有拍点（如纯旋律/留白）';
+      c.fillStyle='rgba(255,204,102,.92)';
+      c.fillText(l1,L.padL+Math.max(12,(areaW-c.measureText(l1).width)/2),by);
+      c.font='12px system-ui';
+      const l2='本关其余乐段共 '+t.groups+' 组，可在上方「乐段」切换查看';
+      c.fillStyle='#93a0c0';
+      c.fillText(l2,L.padL+Math.max(12,(areaW-c.measureText(l2).width)/2),by+22);
+    }
+    // playhead
+    if(playing){
+      const x=L.x(cur);
+      c.strokeStyle='#ff5d7a';c.lineWidth=2;c.beginPath();c.moveTo(x,L.padT-4);c.lineTo(x,L.padT+devices()*L.laneH);c.stroke();
+    }
+    // errors + stat
+    const v=validate();
+    $('warn').textContent=v.errs.length?('⚠ 规则检查：\n'+v.errs.map(e=>'· '+e).join('\n')):'✓ 规则检查通过';
+    $('warn').style.color=v.errs.length?'#ff6b7a':'#66e0a3';
+    const lt=levelTotals();
+    $('stat').textContent='本段 '+w.phrases.length+' 组 · '+v.steps+' 步 · '+N+' 拍 ｜ 本关 '+lt.waves+' 段 / '+lt.groups+' 组 / '+lt.steps+' 步';
+    $('pos').textContent='拍 '+cur.toFixed(1);
+  }
+  function canvasWidth(){return $('cv').width/(window.devicePixelRatio||1);}
+  function canvasHeight(){return $('cv').height/(window.devicePixelRatio||1);}
+
+  // ---------- 命中测试 ----------
+  function hit(cx,cy){
+    const L=layout(),w=wave();
+    let best=null,bd=1e9;
+    for(let i=0;i<w.phrases.length;i++){
+      for(const s of stepsOf(w.phrases[i])){
+        const d=Math.hypot(cx-L.x(s.b),cy-(L.y(s.d)+26));
+        if(d<12&&d<bd){bd=d;best={i,b:s.b,d:s.d};}
+      }
+    }
+    return best;
+  }
+  function laneBeat(cx,cy){
+    const L=layout();
+    const d=Math.floor((cy-L.padT)/L.laneH);
+    if(d<0||d>=devices())return null;
+    const b=Math.max(0,Math.round(((cx-L.padL)/zoom)*2)/2);
+    return {b,d};
+  }
+
+  // ---------- 音频 / 试听 ----------
+  function stopPlay(){
+    playing=false;cancelAnimationFrame(raf);
+    if(audio){try{audio.pause();}catch(e){}}
+    if(ctxClick){try{ctxClick.close();}catch(e){}ctxClick=null;}
+    draw();
+  }
+  function startPlay(){
+    stopPlay();
+    const w=wave(),bl=beatLen();
+    const hasAudio=!!charts[curNo].beatData.audio;
+    const startSongBeat=Number(w.startBeat)||0;
+    if(hasAudio){
+      const src=charts[curNo].beatData.audio;
+      if(!audio||audioSrc!==src){audio=new Audio('../'+src.replace(/^\.\//,''));audioSrc=src;}
+      audio.currentTime=Math.max(0,startSongBeat*bl+(Number(charts[curNo].beatData.audioOffset)||0));
+      audio.play().catch(()=>{});
+      playing=true;playStartPerf=performance.now();playStartBeat=0;
+    }else{
+      try{ctxClick=new (window.AudioContext||window.webkitAudioContext)();}catch(e){ctxClick=null;}
+      playing=true;playStartPerf=performance.now();playStartBeat=0;
+      if(ctxClick){
+        const t0=ctxClick.currentTime+0.06;
+        const click=(t,strong)=>{const o=ctxClick.createOscillator(),g=ctxClick.createGain();o.frequency.value=strong?1100:760;g.gain.setValueAtTime(0.16,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.05);o.connect(g);g.connect(ctxClick.destination);o.start(t);o.stop(t+0.06);};
+        for(let b=0;b<totalBeats();b+=0.5){click(t0+b*bl,Math.round(b)%4===0);}
+      }
+    }
+    tick();
+  }
+  function currentLocalBeat(){
+    if(!playing)return playStartBeat;
+    const bl=beatLen(),w=wave();
+    if(charts[curNo].beatData.audio){
+      if(audio&&!audio.paused){
+        const songBeat=(audio.currentTime-(Number(charts[curNo].beatData.audioOffset)||0))/bl;
+        const b=songBeat-(Number(w.startBeat)||0);
+        if(b>=totalBeats()){stopPlay();return 0;}
+        return Math.max(0,b);
+      }
+    }
+    const b=(performance.now()-playStartPerf)/1000/bl;
+    if(b>=totalBeats()){stopPlay();return 0;}
+    return b;
+  }
+  function tick(){
+    if(!playing)return;
+    draw();
+    raf=requestAnimationFrame(tick);
+  }
+
+  // ---------- 事件 ----------
+  function onCanvasDown(ev){
+    const cv=$('cv'),rc=cv.getBoundingClientRect();
+    const x=(ev.clientX-rc.left),y=(ev.clientY-rc.top);
+    const h=hit(x,y);
+    if(h){sel=h.i;fillForm(wave().phrases[sel]);dirty=true;draw();
+      snap();drag={x0:x,y0:y,b0:Number(wave().phrases[sel].b)||0,moved:false};return;}
+    const lb=laneBeat(x,y);
+    if(lb){sel=null;dirty=true;draw();return;}
+  }
+  function onCanvasMove(ev){
+    if(!drag||!selected())return;
+    const cv=$('cv'),rc=cv.getBoundingClientRect();
+    const x=(ev.clientX-rc.left);
+    const dx=x-drag.x0;
+    if(Math.abs(dx)<4&&!drag.moved)return;
+    drag.moved=true;
+    const nb=Math.max(0,Math.round((drag.b0+dx/zoom)*2)/2);
+    if(nb!==selected().b){selected().b=nb;$('fB').value=nb;draw();save();}
+  }
+  function onCanvasUp(ev){
+    if(drag&&!drag.moved&&selected()==null){}
+    if(drag){drag=null;return;}
+    const cv=$('cv'),rc=cv.getBoundingClientRect();
+    const x=ev.clientX-rc.left,y=ev.clientY-rc.top;
+    if(!hit(x,y)){
+      const lb=laneBeat(x,y);
+      if(lb){snap();const p=readForm();p.b=lb.b;p.d=lb.d;p.t=$('fType').value;if(p.t==='split')p.to=lb.d;
+        wave().phrases.push(p);wave().phrases.sort((a,b)=>a.b-b.b);sel=wave().phrases.indexOf(p);fillForm(p);dirty=true;save();draw();}
+    }
+  }
+  function applySelected(){
+    const p=selected();if(!p){$('warn').textContent='先选中一个拍点，或用「添加」。';return;}
+    const np=readForm();
+    snap();
+    Object.keys(p).forEach(k=>delete p[k]);
+    Object.assign(p,np);
+    wave().phrases.sort((a,b)=>a.b-b.b);sel=wave().phrases.indexOf(p);
+    dirty=true;save();draw();
+  }
+  function delSelected(){
+    if(sel==null)return;
+    snap();
+    wave().phrases.splice(sel,1);sel=null;dirty=true;save();draw();
+  }
+  function applyWaveForm(){
+    snap();
+    const w=wave(),bd=charts[curNo].beatData;
+    w.name=$('wName').value||w.name;w.theme=$('wTheme').value;w.devices=Math.max(1,Math.min(4,Number($('wDev').value)||1));
+    w.bpm=Math.max(40,Math.min(220,Number($('wBpm').value)||120));
+    const sb=$('wStart').value.trim(),bt=$('wBeats').value.trim();
+    if(sb==='')delete w.startBeat;else w.startBeat=Number(sb);
+    if(bt==='')delete w.beats;else w.beats=Number(bt);
+    const en=$('wEnergy').value.trim();if(en!=='')w.energy=Number(en);
+    const au=$('wAudio').value.trim();
+    if(au)bd.audio=au;else delete bd.audio;
+    const off=Number($('dBgOffset').value)||0;if(off)bd.audioOffset=off;else delete bd.audioOffset;
+    fillWavesKeepSel();save();
+  }
+  function fillWavesKeepSel(){
+    const keep=sel;fillWaves();sel=keep;draw();
+  }
+  let copyTimer=null;
+  function flash(msg){const el=$('stat');el.textContent=msg;clearTimeout(copyTimer);copyTimer=setTimeout(()=>draw(),1600);}
+  function exportLevel(){
+    const obj={audio:charts[curNo].beatData.audio,audioOffset:charts[curNo].beatData.audioOffset,waves:charts[curNo].beatData.waves};
+    if(!obj.audio)delete obj.audio;if(!obj.audioOffset)delete obj.audioOffset;
+    const txt='beatData: '+JSON.stringify(obj,null,2);
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>flash('已复制 L'+curNo+' 的 beatData 到剪贴板（贴回 gameplay-levels.js 即可）'),()=>alert(txt));}
+    else alert(txt);
+  }
+  function download(){
+    const obj={};obj[curNo]=charts[curNo];
+    const blob=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='beat-level-'+curNo+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+
+  function bind(){
+    $('lv').onchange=e=>{curNo=e.target.value;waveIdx=-1;fillWaves(true);save();};
+    $('wave').onchange=e=>{waveIdx=Number(e.target.value);fillWaveForm();sel=null;draw();save();};
+    $('zoom').oninput=e=>{zoom=Number(e.target.value)||34;draw();save();};
+    $('play').onclick=startPlay;$('stop').onclick=stopPlay;
+    $('export').onclick=exportLevel;$('download').onclick=download;
+    $('resetLv').onclick=()=>{if(!confirm('把 L'+curNo+' 恢复为内置谱面？未导出的修改会丢失。'))return;
+      fetch('beat-charts.json').then(r=>r.json()).then(base=>{charts[curNo]=base[curNo];waveIdx=0;fillWaves();save();});};
+    $('add').onclick=()=>{snap();const p=readForm();wave().phrases.push(p);wave().phrases.sort((a,b)=>a.b-b.b);sel=wave().phrases.indexOf(p);fillForm(p);dirty=true;save();draw();};
+    $('apply').onclick=applySelected;
+    $('del').onclick=delSelected;
+    $('undo').onclick=undo;
+    $('applyWave').onclick=applyWaveForm;
+    $('importFile').onchange=e=>{
+      const f=e.target.files[0];if(!f)return;
+      const rd=new FileReader();rd.onload=()=>{try{
+        const o=JSON.parse(rd.result);
+        if(o.waves){ charts[curNo]={no:Number(curNo),title:charts[curNo].title,beatData:o};waveIdx=0;fillWaves();save();flash('已导入到 L'+curNo);}
+        else{
+          for(const k of Object.keys(o)){if(o[k]&&o[k].beatData){charts[k]=o[k];}}
+          fillLevels();save();flash('已导入关卡数据');
+        }
+      }catch(err){alert('JSON 解析失败：'+err.message);} ;e.target.value='';};
+      rd.readAsText(f);
+    };
+    const cv=$('cv');
+    cv.addEventListener('mousedown',onCanvasDown);
+    window.addEventListener('mousemove',onCanvasMove);
+    window.addEventListener('mouseup',onCanvasUp);
+    window.addEventListener('keydown',ev=>{
+      if(/INPUT|SELECT|TEXTAREA/.test((ev.target&&ev.target.tagName)||''))return;
+      if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();undo();return;}
+      if(sel==null)return;const p=selected();if(!p)return;
+      if(ev.key==='ArrowLeft'){p.b=Math.max(0,Math.round((p.b-0.5)*2)/2);ev.preventDefault();syncSel();}
+      else if(ev.key==='ArrowRight'){p.b=Math.round((p.b+0.5)*2)/2;ev.preventDefault();syncSel();}
+      else if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();delSelected();}
+    });
+  }
+  function syncSel(){
+    const p=selected();if(!p)return;
+    wave().phrases.sort((a,b)=>a.b-b.b);sel=wave().phrases.indexOf(p);
+    $('fB').value=p.b;save();draw();
+  }
+
+  // ---------- 启动 ----------
+  fetch('beat-charts.json').then(r=>r.json()).then(base=>{
+    if(!restore()){charts=base;}
+    // 保障内置关卡不丢（若旧缓存缺关）
+    for(const k of Object.keys(base))if(!charts[k])charts[k]=base[k];
+    if(!charts[curNo])curNo=Object.keys(charts)[0];
+    fillLevels();
+    $('zoom').value=zoom;
+    bind();
+    draw();
+  }).catch(err=>{
+    $('warn').textContent='读取 beat-charts.json 失败：'+err.message+'（请通过本地 http 服务打开本页，例如 http://127.0.0.1:8767/源码-v2.0/tools/beat-editor.html）';
+  });
+})();
+</script>
+</body>
+</html>

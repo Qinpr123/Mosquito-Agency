@@ -1,5 +1,9 @@
-// Iteration 01：精准摇杆 + 分波次按关卡设计（第 1 章 5 波难度曲线 + 波间商店）
-const CFG={speed:CONFIG.joystick.speed,deadzone:CONFIG.joystick.deadzone,curve:CONFIG.joystick.curve,biteSeconds:CONFIG.biteSeconds,biteDamage:CONFIG.bitePerSec,escapeDelay:CONFIG.mosquito.escapeDelay,escapeSeconds:CONFIG.mosquito.escapeSeconds,escapeSpeed:CONFIG.mosquito.escapeSpeed,alertSeconds:CONFIG.mosquito.alertSeconds,senseRadius:CONFIG.mosquito.senseRadius,evadeDistance:CONFIG.mosquito.evadeDistance,houseSpeed:CONFIG.mosquito.houseSpeed,flowerSpeed:CONFIG.mosquito.flowerSpeed,evadeSpeed:CONFIG.mosquito.evadeSpeed};
+// 波次与逐关蚊子逻辑：
+//   第 1~10 关沿用原十关计划（老巷卧室 4 夜 + 对门客厅 2 夜 + 河边钓鱼棚 4 夜）
+//   第 11 关 夜视蚊枪 · 老巷卧室回访·拾遗夜（暗处家蚊/炸弹蚊 + 旧物寻回）
+//   第 12~16 关 节拍诱蚊盒 · 天台录音棚（由 gameplay-beat.js 独立驱动，本文件只保留基础计时与特效衰减）
+// 去掉了商店/道具/波间选品，波次之间只做短暂休整。
+const CFG={speed:CONFIG.joystick.speed,deadzone:CONFIG.joystick.deadzone,curve:CONFIG.joystick.curve,biteSeconds:CONFIG.biteSeconds,biteDamage:CONFIG.bitePerSec,escapeDelay:CONFIG.mosquito.escapeDelay,escapeSeconds:CONFIG.mosquito.escapeSeconds,escapeSpeed:CONFIG.mosquito.escapeSpeed,alertSeconds:CONFIG.mosquito.alertSeconds,senseRadius:CONFIG.mosquito.senseRadius,evadeDistance:CONFIG.mosquito.evadeDistance,houseSpeed:CONFIG.mosquito.houseSpeed,flowerSpeed:CONFIG.mosquito.flowerSpeed,flowerJuke:CONFIG.mosquito.flowerJuke,flowerJukeMin:CONFIG.mosquito.flowerJukeMin,flowerJukeMax:CONFIG.mosquito.flowerJukeMax,evadeSpeed:CONFIG.mosquito.evadeSpeed};
 let spawned=0;
 const motion=()=>{let a=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0)+joy.x,b=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0)+joy.y,n=Math.max(1,Math.hypot(a,b));return {x:a/n,y:b/n}};
 let stickOX=null,stickOY=null;
@@ -10,100 +14,926 @@ stick.onpointermove=e=>{if(pid===e.pointerId)move(e)};
 stick.onpointerup=stickRelease;stick.onpointercancel=stickRelease;
 
 let prevHandX=null,prevHandY=null,toolMoving=false,handSpeed=0;
-let turnoverDone=false,turnoverPlaying=false,videoEl=null;
+let interTimer=null;
 // 波次状态机
 let wi=0, waveSpawned=0, intermission=false, saidWaveTag=false;
+let flocks=[];
+let flyByWave=-1,flyByCount=0;
+const FLOCK_SIZE=10;
 
-// 第 1 章：5 波难度曲线。type 0 家蚊 1 花蚊 2 装甲蚊 3 炸弹蚊 4 分裂蚊
-const WAVE_PLAN=[
-  {n:9,  mix:[[0,1]], interval:2.25, biteR:6, tag:'零散的家蚊，先熟悉拍击'},
-  {n:11, mix:[[0,0.5],[1,0.5]], interval:1.85, biteR:7, tag:'花蚊加入：更快、S型走位、反应更快'},
-  {n:10, mix:[[2,0.6],[0,0.4]], interval:2.05, biteR:6, tag:'装甲蚊登场：血厚、笨拙、被击中会闪白'},
-  {n:13, mix:[[1,0.3],[2,0.3],[0,0.25],[3,0.15]], interval:1.55, biteR:12, tag:'炸弹蚊初次出现：别在客户旁边点爆'},
-  {n:12, mix:[[3,0.3],[1,0.3],[2,0.25],[0,0.15]], interval:1.65, biteR:16, tag:'蚊群混杂，炸弹蚊更多；稳住最后一波'},
-];
-const PLAN_TOTAL=WAVE_PLAN.reduce((a,w)=>a+w.n,0);
-function planOf(){return window.__currentChapter===1?WAVE_PLAN:null;}
+// type 0 家蚊 · 1 花蚊 · 2 装甲蚊 · 3 炸弹蚊 · 5 吊钟蚊（捕蚊钩专属） · 6 群聚小蚊（河边） · 8 隐身蚊（停电夜，静止拟态） · 11 停电夜攻击型花蚊（seq 专用编码）
+// 波次曲线：每夜固定配置，复玩不追加新蚊种；每夜先零星家蚊热身，再少量引入新蚊种，最后混合加量。
+const LEVEL_PLANS={
+  1:[
+    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:1.9, biteR:6, tag:'零星家蚊，慢而直，先熟悉手拍节奏'},
+    {n:7, mix:[[0,0.72],[1,0.28]], seq:[0,0,1,0,0,1,0], interval:1.65, biteR:8, tag:'少量花蚊混进来——更快、左右乱窜，等它歇一下再拍'},
+    {n:9, mix:[[0,0.67],[1,0.33]], seq:[0,1,0,0,1,0,0,1,0], interval:1.35, biteR:10, tag:'家蚊花蚊一起上，数量稍多些，连拍攒「杀红了眼」清场'},
+  ],
+  2:[
+    {n:6, mix:[[0,0.8],[1,0.2]], seq:[0,0,1,0,0,0], interval:1.7, biteR:8, tag:'先巩固手拍——零星家蚊和少量花蚊，守好翻身后的腿'},
+    {n:8, mix:[[0,0.62],[1,0.13],[2,0.13],[3,0.12]], seq:[0,1,0,2,0,0,0,3], interval:1.55, biteR:10, tag:'新蚊种少量登场——装甲蚊要拍两下；炸弹蚊手拍会引爆，别在客户身边拍'},
+    {n:11, mix:[[0,0.45],[1,0.18],[2,0.18],[3,0.19]], seq:[0,1,2,0,3,0,1,0,2,3,0], interval:1.35, biteR:12, tag:'蚊群混合加压——看准装甲蚊再连拍，炸弹蚊离客户远些再引爆'},
+  ],
+  3:[
+    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:2.4, biteR:6, tag:'零星家蚊，慢一点——初学捕蚊钩先熟悉摇杆调角度和出钩收线'},
+    {n:7, mix:[[0,0.43],[1,0.29],[3,0.29]], seq:[0,1,0,3,0,1,3], interval:2.1, biteR:8, tag:'少量花蚊和炸弹蚊——昨晚手拍会引爆，今晚钩中是安全拆弹'},
+    {n:8, mix:[[0,0.25],[1,0.25],[3,0.50]], seq:[0,1,3,0,3,1,3,3], interval:1.9, biteR:10, tag:'炸弹蚊变多，仍混在蚊群里——看准再出钩，钩中它们安全拆弹不伤人'},
+  ],
+  4:[
+    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:2.2, biteR:6, tag:'零星家蚊——用捕蚊钩稳住手感，先巩固上一夜'},
+    {n:7, mix:[[0,0.72],[1,0.14],[5,0.14]], seq:[0,0,5,0,1,0,0], interval:2.1, biteR:8, tag:'第一只吊钟蚊登场——它悬在高处轻轻晃铃，铃响前钩中它就能打断'},
+    {n:9, mix:[[0,0.56],[1,0.22],[5,0.22]], seq:[0,1,5,0,0,1,0,5,0], interval:1.9, biteR:10, tag:'再遇吊钟蚊——数量不多，听铃响提前瞄准，钩中就打断'},
+  ],
+  5:[
+    {n:6, mix:[[0,1]], seq:[0,0,0,0,0,0], interval:2.0, biteR:6, tag:'对门邻居在沙发睡着了——先清家蚊，别拍到货架上的发声玩偶和遥控器'},
+    {n:6, mix:[[0,0.8],[1,0.2]], seq:[0,0,1,0,0,0], interval:1.8, biteR:8, tag:'一只花蚊来探路——拍击时绕开玩偶和遥控器，拍到会发出噪音扣睡眠'},
+    {n:6, mix:[[0,0.7],[1,0.3]], seq:[0,1,0,0,1,0], interval:1.6, biteR:9, tag:'家蚊花蚊一起上，发声玩偶和遥控器都别碰'},
+  ],
+  6:[
+    {n:3, mix:[[0,0.67],[8,0.33]], seq:[0,8,0], interval:2.8, biteR:7, tag:'停电夜先找 3 只：轻扫只留淡影，停住确认；隐身蚊只剩微弱折射；书架暗格下沿有前夜拍落的旧镜圈反光'},
+    {n:4, mix:[[1,0.25],[3,0.25],[0,0.25],[8,0.25]], seq:[1,3,8,0], interval:2.5, biteR:8, tag:'4 只混编：放大看清蚊种再开火；炸弹蚊离客户远打爆，闪光会照亮暗处'},
+    {n:5, mix:[[1,0.4],[3,0.2],[0,0.2],[8,0.2]], seq:[11,1,3,0,8], interval:2.3, biteR:9, tag:'末波 5 只：先打带红环声纹的攻击型花蚊；炸弹贴近客户会扣睡眠'},
+  ],
+  7:[
+    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:2.3, biteR:6, tag:'钓鱼棚第一夜：先打几只家蚊熟悉捕蚊钩；桌上的马灯别碰倒'},
+    {n:6, mix:[[0,0.8],[5,0.2]], seq:[0,0,5,0,0,0], interval:2.2, biteR:8, tag:'一只吊钟蚊来探路——听铃响提前瞄准，钩中它打断响铃'},
+    {n:6, mix:[[0,0.67],[5,0.33]], seq:[0,5,0,0,5,0], interval:2.0, biteR:9, tag:'再清两只吊钟蚊，收线已调快，看准再出钩'},
+  ],
+  8:[
+    {n:6, mix:[[0,0.83],[5,0.17]], seq:[0,0,5,0,0,0], interval:2.2, biteR:8, tag:'先清零星家蚊和一只吊钟蚊——水面马上有鱼要跳'},
+    {n:6, mix:[[0,0.67],[5,0.33]], seq:[0,5,0,0,0,5], interval:2.1, biteR:9, tag:'两只吊钟蚊 + 水面跳鱼：看到水花预兆就提前把捕蚊钩对准它'},
+    {n:5, mix:[[0,0.6],[5,0.4]], seq:[5,0,0,5,0], interval:2.0, biteR:9, tag:'最后两只吊钟蚊；跳鱼出水会停很久，钩中拖回加薪资'},
+  ],
+  9:[
+    {n:6, mix:[[0,0.8],[6,0.2]], seq:[0,0,6,0,0,0], interval:2.2, biteR:8, gapChance:0.25, tag:'一小群群聚小蚊登场——一钩只拖回几只，分几次清完'},
+    {n:6, mix:[[0,0.67],[5,0.33]], seq:[0,5,0,0,5,0], interval:2.1, biteR:9, gapChance:0.35, tag:'吊钟蚊 + 窄缝：缝里的蚊子要正对角缝口才钩得到'},
+    {n:6, mix:[[0,0.67],[5,0.16],[6,0.17]], seq:[0,5,0,6,0,0], interval:2.0, biteR:10, gapChance:0.35, tag:'最后一波：一小群群聚蚊 + 一只吊钟蚊，别碰倒易碎品，也别漏了跳鱼'},
+  ],
+  10:[
+    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:1.9, biteR:7, tag:'最后一夜改用手拍：先拍几只家蚊热手，别拍到马灯、水瓶和收音机'},
+    {n:6, mix:[[0,0.5],[1,0.17],[6,0.33]], seq:[0,1,0,0,6,0], interval:1.8, biteR:9, tag:'花蚊 + 一小群群聚小蚊，一拍能同时扫到好几只'},
+    {n:7, mix:[[0,0.43],[1,0.29],[6,0.28]], seq:[0,1,0,6,0,1,0], interval:1.7, biteR:10, tag:'最后一波：花蚊和小蚊群一起上，手稳一点；易碎品碰倒要赔钱'},
+  ],
+  11:[
+    {n:2, mix:[[0,1]], seq:[0,0], interval:3.0, biteR:7, tag:'回访老卧室：先找暗处的家蚊；把放大电量留给寻物，前几夜碰落的旧物还藏在暗角'},
+    {n:3, mix:[[3,0.67],[0,0.33]], seq:[3,0,3], interval:2.9, biteR:8, tag:'两只炸弹蚊：离客户远打爆可闪光，照亮附近暗处和滚落的旧镜零件'},
+    {n:2, mix:[[3,0.5],[0,0.5]], seq:[3,0], interval:3.0, biteR:9, tag:'最后两只：炸弹贴近客户会扣睡眠；先确认旧物位置再收尾，集齐调节钥匙与旧镜片'},
+  ],
+};
+const LEVEL_TOTALS={};
+for(const k of Object.keys(LEVEL_PLANS))LEVEL_TOTALS[k]=LEVEL_PLANS[k].reduce((a,w)=>a+w.n,0);
+window.__LEVEL_PLANS=LEVEL_PLANS;window.__LEVEL_TOTALS=LEVEL_TOTALS;
+
+function planOf(){return window.__activePlan||LEVEL_PLANS[window.__currentChapter]||LEVEL_PLANS[1];}
 function pickType(mix){let r=Math.random(),acc=0;for(const m of mix){acc+=m[1];if(r<=acc)return m[0];}return mix[mix.length-1][0];}
 
+// 所有蚊子都从舞台外的边缘飞入，不在画面里凭空闪现。
+// 按场景限定入场边：卧室只走窗户侧（上方/右侧），不从客户所在的下方冒出；
+// 客厅沙发在下方、客户被咬点偏右下，允许上/左/右三边；河边从水面与夜空侧（右/右上/右下）进入。
+function edgePoint(pad){
+  const sid=window.__sceneId||'bedroom';
+  const r=Math.random();
+  const yMin=92,yMax=426;
+  if(sid==='livingroom'){
+    if(r<0.34)return {x:-pad,y:yMin+Math.random()*(yMax-yMin),side:'left'};
+    if(r<0.68)return {x:960+pad,y:yMin+Math.random()*(yMax-yMin),side:'right'};
+    return {x:120+Math.random()*720,y:-pad,side:'top'};
+  }
+  if(sid==='river'){
+    if(r<0.38)return {x:520+Math.random()*440,y:-pad,side:'sky'};
+    if(r<0.74)return {x:1016,y:120+Math.random()*280,side:'right'};
+    return {x:600+Math.random()*360,y:540+pad,side:'water'};
+  }
+  // 卧室（含回访）：只从窗户侧飞入——上方偏右或右侧，不从下方靠近客户的方向出现
+  if(r<0.58)return {x:340+Math.random()*620,y:-pad,side:'top'};
+  return {x:960+pad,y:yMin+Math.random()*(yMax-yMin),side:'right'};
+}
+
+function spawnCluster(waveIdx,plan,w){
+  // 一群 10 只小蚊共用一个群体中心：从画面外飞入，聚在天上绕飞，偶尔分两只俯冲或整群下冲
+  const river=window.__sceneId==='river';
+  let start,tx,ty;
+  if(river){
+    // 钓鱼棚：蚊群只从右侧水面、右下水际或上方夜空出现，不从左侧营地/左下角横穿
+    const roll=Math.random();
+    if(roll<0.34)start={x:540+Math.random()*380,y:-96,side:'sky'};
+    else if(roll<0.68)start={x:1016,y:230+Math.random()*170,side:'water'};
+    else start={x:580+Math.random()*200,y:636,side:'water'};
+    tx=430+Math.random()*380;ty=168+Math.random()*72;
+  }else{
+    start=edgePoint(96);
+    tx=195+Math.random()*570;ty=130+Math.random()*78;
+  }
+  const dist=Math.hypot(tx-start.x,ty-start.y)||1;
+  const enterSpd=river?128:175;
+  const F={cx:start.x,cy:start.y,ang:Math.random()*6.2832,
+    spin:(Math.random()<0.5?-1:1)*(0.9+Math.random()*0.4),tx:tx,ty:ty,wayT:0,orbitR:36,
+    diveT:2.4+Math.random()*2.0,mode:'enter',swoopT:0,
+    fromX:start.x,fromY:start.y,toX:tx,toY:ty,enterT:0,enterDur:Math.max(1.2,dist/enterSpd),members:[]};
+  for(let i=0;i<FLOCK_SIZE;i++){
+    const e={x:F.cx,y:F.cy,type:6,hp:1,age:Math.random()*2,phase:Math.random()*6.2832,
+      state:'flock',rest:0,sense:0,senseR:CFG.senseRadius*0.55,escDelay:CFG.escapeDelay*0.8,
+      escSpeed:CFG.escapeSpeed*1.15,evadeDist:CFG.evadeDistance*0.7,br:w.biteR,waveIdx,
+      speed:CFG.flowerSpeed,jukeDir:1,jukeT:0,_flock:F,
+      slot:(i/FLOCK_SIZE)*6.2832+(Math.random()-.5)*0.35,rad:0.68+Math.random()*0.5,bob:Math.random()*6.2832};
+    F.members.push(e);enemies.push(e);
+  }
+  flocks.push(F);
+}
+
+// 战斗 HUD 安全区：顶栏、左上目标面板、左右下角摇杆/射击键（兼容左右手布局）
+function gunUiBlocked(x,y){
+  if(y<132)return true;
+  if(x<152&&y<220)return true;
+  if(Math.hypot(x-103,y-433)<97)return true;
+  if(Math.hypot(x-857,y-433)<93)return true;
+  return false;
+}
+function gunSafePoint(x,y){
+  let px=Math.max(62,Math.min(898,x)),py=Math.max(136,Math.min(438,y));
+  if(px<152&&py<220){if(152-px<=220-py)px=152;else py=220;}
+  for(let i=0;i<2;i++){
+    for(const c of [[103,433,97],[857,433,93]]){
+      const dx=px-c[0],dy=py-c[1],d=Math.hypot(dx,dy);
+      if(d<c[2]){
+        const ux=d>0.001?dx/d:1,uy=d>0.001?dy/d:.6;
+        px=Math.max(62,Math.min(898,c[0]+ux*c[2]));
+        py=Math.max(136,Math.min(438,c[1]+uy*c[2]));
+      }
+    }
+    if(px<152&&py<220){if(152-px<=220-py)px=152;else py=220;}
+  }
+  return {x:px,y:py};
+}
+
+// 停电夜暗处小蚊的落脚点：避开 UI、皮肤、发声物保护圈，并和其他暗处小蚊保持间距，避免扎堆
+function stealthHideSpot(ax,ay,minSep,self){
+  const near=ax!=null&&ay!=null;
+  const sep=minSep==null?118:minSep;
+  const noises=window.__noises||[];
+  const others=enemies.filter(o=>o&&!o.dead&&o!==self&&(o._dark||o.type===8));
+  const tryOnce=(minD)=>{
+    for(let i=0;i<56;i++){
+      let x,y;
+      if(near){const a=Math.random()*6.2832,d=70+Math.random()*150;x=ax+Math.cos(a)*d;y=ay+Math.sin(a)*d*0.7;}
+      else{x=92+Math.random()*744;y=156+Math.random()*236;}
+      x=Math.max(78,Math.min(884,x));y=Math.max(148,Math.min(408,y));
+      if(gunUiBlocked(x,y))continue;
+      if(Math.hypot(x-skin.x,y-skin.y)<skin.r+52||Math.hypot(x-arm.x,y-arm.y)<arm.r+46)continue;
+      let bad=false;
+      for(const n of noises)if(Math.hypot(x-n.x,y-n.y)<n.r+44){bad=true;break;}
+      if(bad)continue;
+      if(near&&Math.hypot(x-ax,y-ay)<48)continue;
+      for(const o of others){const ox=o.hideX!=null?o.hideX:o.x,oy=o.hideY!=null?o.hideY:o.y;if(Math.hypot(x-ox,y-oy)<minD){bad=true;break;}}
+      if(bad)continue;
+      return {x,y};
+    }
+    return null;
+  };
+  return tryOnce(sep)||tryOnce(sep*0.58)||gunSafePoint(230+Math.random()*260,230+Math.random()*120);
+}
+function stealthMoveTarget(e){
+  const S=CONFIG.stealth;
+  const dMin=S.moveDistMin||115,dMax=S.moveDistMax||190;
+  for(let i=0;i<24;i++){
+    const a=Math.random()*6.2832,d=dMin+Math.random()*(dMax-dMin);
+    let x=Math.max(88,Math.min(874,e.hideX+Math.cos(a)*d));
+    let y=Math.max(156,Math.min(404,e.hideY+Math.sin(a)*d*0.78));
+    if(gunUiBlocked(x,y))continue;
+    if(Math.hypot(x-skin.x,y-skin.y)<skin.r+56||Math.hypot(x-arm.x,y-arm.y)<arm.r+50)continue;
+    let bad=false;
+    for(const n of (window.__noises||[]))if(Math.hypot(x-n.x,y-n.y)<n.r+44){bad=true;break;}
+    if(bad)continue;
+    for(const o of enemies){if(o===e||o.dead||!(o._dark||o.type===8))continue;const ox=o.hideX!=null?o.hideX:o.x,oy=o.hideY!=null?o.hideY:o.y;if(Math.hypot(x-ox,y-oy)<92){bad=true;break;}}
+    if(bad)continue;
+    if(Math.hypot(x-e.hideX,y-e.hideY)<dMin*0.72)continue;
+    return {x,y};
+  }
+  return {x:e.hideX,y:e.hideY};
+}
+function stealthPulse(e,dur){
+  const T=dur||CONFIG.gun.rippleTime;
+  e._ripple=T;e._rippleMax=T;
+}
+// 原位小范围活动：两条不同频率的波形叠加，起始偏移为 0 保证换位结束后衔接不跳变
+function stealthDrift(e,lt){
+  const S=CONFIG.stealth,ax=S.driftX*(e._dAmp||1),ay=S.driftY*(e._dAmp||1),sp=e._dSpd||1;
+  const fx=(S.driftFreqX||1.35)*sp,fy=(S.driftFreqY||1.65)*sp,w=S.driftWobble||0.28;
+  const dx=(Math.sin(lt*fx+e.phase)-Math.sin(e.phase))*ax+(Math.sin(lt*fx*2.1+e.phase*1.7)-Math.sin(e.phase*1.7))*ax*w;
+  const dy=(Math.cos(lt*fy+e.phase*1.3)-Math.cos(e.phase*1.3))*ay+(Math.cos(lt*fy*2.3+e.phase*0.6)-Math.cos(e.phase*0.6))*ay*w;
+  return {x:dx,y:dy};
+}
+function stealthSetCloak(e,cloak){
+  const S=CONFIG.stealth;
+  e._cloak=!!cloak;
+  e._glint=S.glintTime||0.5;
+  e._cloakT=cloak?(S.cloakMin+Math.random()*(S.cloakMax-S.cloakMin)):(S.showMin+Math.random()*(S.showMax-S.showMin));
+}
+// 给飞蚊分配发声物：每波只让 1 只飞蚊与发声物发生关系，其他自由巡飞，避免一窝蜂挤在发声物旁
+function pickNoiseForBug(){
+  const noises=window.__noises||[];
+  if(!noises.length)return null;
+  const cur=(wi|0)+1;
+  if(cur!==flyByWave){flyByWave=cur;flyByCount=0;}
+  flyByCount++;
+  if(flyByCount!==1)return null;
+  const counts=noises.map(n=>enemies.reduce((c,o)=>c+(o&&!o.dead&&o._noise===n?1:0),0));
+  const min=Math.min(...counts);
+  if(min>=2)return null;
+  const pool=noises.filter((n,i)=>counts[i]===min);
+  return pool[Math.floor(Math.random()*pool.length)]||null;
+}
+// 自然飞过发声物：平时在房间各处巡飞，偶尔从远处斜穿发声物旁并继续飞远
+function flyByRoomPoint(n,minD,avoidX,avoidY){
+  for(let i=0;i<24;i++){
+    const x=90+Math.random()*780,y=140+Math.random()*280;
+    if(gunUiBlocked(x,y))continue;
+    if(Math.hypot(x-n.x,y-n.y)<minD)continue;
+    if(avoidX!=null&&Math.hypot(x-avoidX,y-avoidY)<90)continue;
+    return {x,y};
+  }
+  return gunSafePoint(240+Math.random()*320,200+Math.random()*150);
+}
+function flyByTarget(e,pass){
+  const n=e._noise,S=CONFIG.stealth,pad=CONFIG.blackout.noiseGuard??8;
+  const guard=n.r+pad;
+  if(pass){
+    // 沿当前位置→发声物的方向穿过去，越过保护圈一段距离才停，轨迹是斜穿而不是绕圈
+    const dx=n.x-e.x,dy=n.y-e.y,d=Math.hypot(dx,dy)||1;
+    const ux=dx/d,uy=dy/d;
+    const side=Math.random()<0.5?-1:1;
+    const lateral=side*n.r*(0.2+Math.random()*0.35);
+    const beyond=guard+70+Math.random()*110;
+    const px=Math.max(70,Math.min(890,n.x+ux*beyond-uy*lateral));
+    const py=Math.max(132,Math.min(432,n.y+uy*beyond+ux*lateral));
+    return gunSafePoint(px,py);
+  }
+  const minD=guard+60+Math.random()*50;
+  return flyByRoomPoint(n,minD,e.x,e.y);
+}
+function initFlyBy(e){
+  const S=CONFIG.stealth,n=e._noise,guard=n.r+(CONFIG.blackout.noiseGuard??8);
+  const lo=S.flyBySpeedMin??26,hi=S.flyBySpeedMax??40;
+  e._flySpeed=lo+Math.random()*(hi-lo);
+  e._flyWait=0.2+Math.random()*0.5;
+  e._flyCool=(S.flyByPassCoolMin??14)*(0.7+Math.random()*0.5);
+  e._flyT=0;
+  const p=flyByRoomPoint(n,guard+(S.flyByPad??18));
+  e.x=p.x;e.y=p.y;e.hideX=p.x;e.hideY=p.y;
+  const q=flyByRoomPoint(n,guard+70,e.x,e.y);
+  e._ftx=q.x;e._fty=q.y;
+}
+function updateFlyBy(e,dt){
+  const S=CONFIG.stealth;
+  e._flyCool=Math.max(0,(e._flyCool||0)-dt);
+  if(e._flyWait>0){
+    e._flyWait-=dt;
+    e.x=e.hideX+Math.sin(e.age*4.6+e.phase)*1.4;
+    e.y=e.hideY+Math.cos(e.age*3.9+e.phase)*1.1;
+    return;
+  }
+  const dx=(e._ftx??e.x)-e.x,dy=(e._fty??e.y)-e.y,d=Math.hypot(dx,dy);
+  e._flyT=(e._flyT||0)+dt;
+  if(d<10||e._flyT>18){
+    e.hideX=e.x;e.hideY=e.y;
+    e._flyWait=0.4+Math.random()*0.8;
+    const pass=(e._flyCool||0)<=0&&Math.random()<0.8;
+    if(pass)e._flyCool=(S.flyByPassCoolMin??14)+Math.random()*((S.flyByPassCoolMax??24)-(S.flyByPassCoolMin??14));
+    const p=flyByTarget(e,pass);
+    e._ftx=p.x;e._fty=p.y;e._flyT=0;
+    return;
+  }
+  const ux=dx/d,uy=dy/d;
+  const wig=Math.sin(e.age*5.4+e.phase)*0.22;
+  const spd=(e._flySpeed||32)+(d>80?6:0);
+  e.x+=(ux-uy*wig)*spd*dt;
+  e.y+=(uy+ux*wig)*spd*dt;
+  const sf=gunSafePoint(e.x,e.y);
+  e.x=sf.x;e.y=sf.y;
+  e.hideX=e.x;e.hideY=e.y;
+}
+// 家具障碍物旁自由巡飞：不是标准圆轨，半径/方向/速度会慢慢变化，逗留一阵后离开并进入冷却
+function attachObstacleRoam(e){
+  const obs=window.__roomObstacles||[];
+  if(!obs.length)return false;
+  const S=CONFIG.stealth;
+  const counts=obs.map(o=>enemies.reduce((c,q)=>c+(q&&!q.dead&&q._roamObs===o?1:0),0));
+  const min=Math.min(...counts);
+  if(min>=2)return false;
+  const pool=obs.filter((o,i)=>counts[i]===min);
+  const ob=pool[Math.floor(Math.random()*pool.length)];
+  if(!ob)return false;
+  e._roamObs=ob;
+  e._roamAng=Math.atan2(e.y-ob.y,e.x-ob.x);
+  e._roamDir=Math.random()<0.5?-1:1;
+  e._roamR=ob.r+24+Math.random()*42;
+  e._roamRPhase=Math.random()*6.2832;
+  e._roamT=S.roamTimeMin+Math.random()*(S.roamTimeMax-S.roamTimeMin);
+  e._roamSpd=S.roamSpeedMin+Math.random()*(S.roamSpeedMax-S.roamSpeedMin);
+  e._roamTurn=0.6+Math.random()*1.1;
+  e._roamCool=0;
+  e.phase=e.age;
+  return true;
+}
+function updateObstacleRoam(e,dt){
+  const ob=e._roamObs,S=CONFIG.stealth;
+  e._roamTurn=(e._roamTurn||0)-dt;
+  if(e._roamTurn<=0){
+    e._roamTurn=0.7+Math.random()*1.5;
+    if(Math.random()<0.42)e._roamDir=-(e._roamDir||1);
+    e._roamR=ob.r+20+Math.random()*46;
+    e._roamSpd=S.roamSpeedMin+Math.random()*(S.roamSpeedMax-S.roamSpeedMin);
+  }
+  const rr=e._roamR||ob.r+38;
+  e._roamAng=(e._roamAng||0)+(e._roamDir||1)*((e._roamSpd||32)/Math.max(30,rr))*dt;
+  const wob=Math.sin(e.age*1.7+(e._roamRPhase||0))*9;
+  const tx0=Math.max(62,Math.min(898,ob.x+Math.cos(e._roamAng)*(rr+wob)));
+  const ty0=Math.max(136,Math.min(438,ob.y+Math.sin(e._roamAng)*(rr+wob)*0.82));
+  const tp=gunSafePoint(tx0,ty0),tx=tp.x,ty=tp.y;
+  const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1;
+  const spd=Math.min((e._roamSpd||32)*1.3,d/Math.max(dt,1e-3));
+  e.x+=dx/d*spd*dt;e.y+=dy/d*spd*dt;
+  e.hideX=e.x;e.hideY=e.y;
+}
+
+// 停电夜暗处小蚊：复用家蚊(0)/花蚊(1)/装甲蚊(2)/炸弹蚊(3)/隐身蚊(8)。
+function spawnDarkBug(w,t,attacker){
+  const S=CONFIG.stealth;
+  const type=[0,1,2,3,8].includes(t)?t:0;
+  let hp=1,dAmp=0.82+Math.random()*0.42,dSpd=0.82+Math.random()*0.45;
+  let mvDur=0.85+Math.random()*0.35,firstMul=1;
+  if(type===0){dAmp=0.78+Math.random()*0.32;dSpd=0.9+Math.random()*0.28;}
+  else if(type===1){dAmp=1.42+Math.random()*0.58;dSpd=1.48+Math.random()*0.52;mvDur=0.5+Math.random()*0.22;firstMul=0.82;}
+  else if(type===2){hp=2;dAmp=0.58+Math.random()*0.24;dSpd=0.68+Math.random()*0.2;mvDur=1.08+Math.random()*0.32;firstMul=1.2;}
+  else if(type===3){dAmp=0.76+Math.random()*0.3;dSpd=0.92+Math.random()*0.26;}
+  let noise=null;
+  if(attacker)noise=null;
+  else if(type===8)noise=null;
+  else noise=pickNoiseForBug();
+  const h=stealthHideSpot();
+  const cloakT=1.4+Math.random()*1.2;
+  const e={x:h.x,y:h.y,type,hp,age:Math.random()*2.2,phase:Math.random()*6.2832,
+    state:'hide',clock:0,rest:0,sense:0,senseR:0,escDelay:99,escSpeed:0,evadeDist:0,br:w.biteR,speed:0,
+    hideX:h.x,hideY:h.y,_dark:true,
+    _localT:0,_dAmp:dAmp,_dSpd:dSpd,
+    _cloak:type===8,_cloakT:type===8?cloakT:S.showMin+Math.random()*(S.showMax-S.showMin),_glint:0,
+    moveT:(S.firstMoveMin+Math.random()*(S.firstMoveMax-S.firstMoveMin))*(type===8?2.6:firstMul),
+    _moving:false,_mv:0,_mvDur:mvDur,_mvFromX:h.x,_mvFromY:h.y,_mvToX:h.x,_mvToY:h.y,
+    _ripple:0,_rippleMax:CONFIG.gun.rippleTime,
+    _noise:noise,_roamObs:null,_roamCool:0,
+    jukeDir:1,jukeT:0,bite:false};
+  if(noise)initFlyBy(e);
+  else if(!attacker&&type!==8&&(window.__roomObstacles||[]).length){
+    if(Math.random()<0.72)attachObstacleRoam(e);
+    else e._roamCool=2.5+Math.random()*4.5;
+  }
+  if(attacker){
+    e._attacker=true;e._atkMode='idle';e._atkT=4.2+Math.random()*1.8;
+    e._atkWarn=0;e._atkWarnMax=1.25;
+  }
+  enemies.push(e);
+}
+function spawnStealth(w){spawnDarkBug(w,8);}
+
+// 有障碍物的关卡：部分普通蚊子会把障碍物当作中途落脚点，靠近并绕着它飞一会儿再去叮咬
+function attachObstacleTrip(e){
+  const obs=window.__obstacles||[];
+  if(!obs.length||Math.random()>0.7)return;
+  const ob=obs[Math.floor(Math.random()*obs.length)];
+  if(!ob||!isFinite(ob.x)||!isFinite(ob.y))return;
+  e._obs=ob;
+  e._obsR=(ob.r||24)+20+Math.random()*12;
+  e._obsA=Math.atan2(e.y-ob.y,e.x-ob.x);
+  e._obsDir=Math.random()<0.5?-1:1;
+  e._obsT=1.7+Math.random()*1.3;
+  e._obsNear=false;
+  e._obsPh=Math.random()*6.2832;
+}
+function updateObstacleTrip(e,dt,spd){
+  const ob=e._obs;
+  if(!ob||e.state!=='approach')return false;
+  const cx=v=>Math.max(56,Math.min(904,v)),cy=v=>Math.max(96,Math.min(460,v));
+  let tx,ty;
+  if(!e._obsNear){
+    const a=Math.atan2(e.y-ob.y,e.x-ob.x);
+    tx=cx(ob.x+Math.cos(a)*e._obsR);
+    ty=cy(ob.y+Math.sin(a)*e._obsR*0.85);
+    e._obsA=a;
+    const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1,st=Math.min(d,spd*1.7*dt);
+    e.x+=dx/d*st;e.y+=dy/d*st;
+    if(d<=16)e._obsNear=true;
+    return true;
+  }
+  e._obsT-=dt;
+  const a=(e._obsA||0)+e._obsDir*dt*(1.25+0.22*Math.sin(e.age*2.2+(e._obsPh||0)));
+  e._obsA=a;
+  tx=cx(ob.x+Math.cos(a)*e._obsR);
+  ty=cy(ob.y+Math.sin(a)*e._obsR*0.85);
+  const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1,st=Math.min(d,spd*1.45*dt);
+  e.x+=dx/d*st;e.y+=dy/d*st;
+  if(e._obsT<=0)e._obs=null;
+  return true;
+}
 function spawnMosquito(waveIdx,plan){
-  const w=plan[waveIdx];const t=pickType(w.mix);
+  const w=plan[waveIdx];
+  const rawT=(w.seq&&w.seq.length)?w.seq[Math.min(Math.max(0,waveSpawned-1),w.seq.length-1)]:pickType(w.mix);
+  const attacker=rawT===11;
+  const t=attacker?1:rawT;
+  if(t===6){spawnCluster(waveIdx,plan,w);return;}
+  if(t===8||(window.__gunMode&&(window.__noBiteLevel||window.__blackout))){spawnDarkBug(w,t,attacker);return;}
   let hp=1,speed=CFG.houseSpeed,senseR=CFG.senseRadius,escDelay=CFG.escapeDelay,escSpeed=CFG.escapeSpeed,evadeDist=CFG.evadeDistance,br=w.biteR;
-  if(t===1){speed=CFG.flowerSpeed;senseR=CFG.senseRadius*1.45;escDelay=CFG.escapeDelay*0.5;escSpeed=CFG.escapeSpeed*1.15;}
+  if(t===1){
+    speed=CFG.flowerSpeed;
+    senseR=CFG.senseRadius*1.65;
+    escDelay=CFG.escapeDelay*0.34;
+    escSpeed=CFG.escapeSpeed*1.48;
+    evadeDist=CFG.evadeDistance*1.5;
+  }
   else if(t===2){hp=2;speed=CFG.houseSpeed*0.78;senseR=CFG.senseRadius*0.62;escDelay=CFG.escapeDelay*2.4;escSpeed=CFG.escapeSpeed*0.72;evadeDist=CFG.evadeDistance*0.55;}
   else if(t===3){speed=CFG.houseSpeed*1.0;}
-  else if(t===4){hp=2;speed=CFG.houseSpeed*1.05;}
-  enemies.push({x:35+Math.random()*890,y:88,type:t,hp,age:0,phase:Math.random()*8,state:'approach',rest:0,sense:0,senseR,escDelay,escSpeed,evadeDist,br});
+  else if(t===5){hp=1;speed=CFG.houseSpeed*0.9;senseR=CFG.senseRadius;escDelay=9;escSpeed=CFG.houseSpeed;evadeDist=8;}
+  const start=edgePoint(56);
+  const e={x:start.x,y:start.y,type:t,hp,age:0,phase:Math.random()*8,state:'enter',rest:0,sense:0,senseR,escDelay,escSpeed,evadeDist,br,waveIdx,speed,jukeDir:Math.random()<0.5?-1:1,jukeT:0.2+Math.random()*0.35};
+
+  if(t===5){
+    // 吊钟蚊：从上方画面外飞入，之后悬在高处小幅轻晃；不飞向客户、不叮人，靠定时响铃放声波扣睡眠
+    const P=CONFIG.pendulum;
+    e.state='enter';
+    e._enterNext='swing';
+    const bdP=window.__sceneId==='bedroom';
+    e.baseX=bdP?210+Math.random()*570:185+Math.random()*590;   // 左右留出摆幅
+    e.baseY=bdP?152+Math.random()*110:112+Math.random()*120;   // 卧室避开顶部 HUD 遮挡区
+    if(bdP){e.x=start.x;e.y=start.y;}
+    else{e.x=start.side==='top'?start.x:e.baseX;e.y=start.side==='top'?start.y:-(56+Math.random()*24);}
+    e._enterToX=e.baseX;e._enterToY=e.baseY;
+    e._enterSpeed=195+Math.random()*35;
+    e.ringing=0;
+    e._ringStart=P.firstRing+Math.random()*2.2;
+    e.ringT=e._ringStart;
+    e.phase=0;
+  } else if(w.gapChance&&window.__gaps&&window.__gaps.length&&(t===0||t===1)&&Math.random()<w.gapChance){
+    // 窄缝埋伏：先从最近的画面外飞进缝里休息几秒，之后才飞出来
+    const gaps=window.__gaps;
+    const gi=((window.__gapSeq=(window.__gapSeq||0)+1)-1)%gaps.length;
+    const g=gaps[gi];
+    const rot=g.rot!=null?g.rot:Math.atan2(g.y-CONFIG.hook.anchorY,g.x-CONFIG.hook.anchorX)+Math.PI/2;
+    const off=(Math.random()*2-1)*g.w*0.24;
+    e._gap=g;e.state='enter';
+    e._enterNext='gap';
+    e._gapRest=3.4+Math.random()*2.8;
+    e._gapBaseX=g.x+Math.cos(rot)*off;
+    e._gapBaseY=g.y+Math.sin(rot)*off;
+    if(g.x<480&&window.__sceneId!=='river'){e.x=-56;e.y=Math.max(56,Math.min(380,e._gapBaseY+(Math.random()-.5)*60));}
+    else{e.x=1016;e.y=Math.max(56,Math.min(380,e._gapBaseY+(Math.random()-.5)*60));}
+    e._enterToX=e._gapBaseX;e._enterToY=e._gapBaseY;
+    e._enterSpeed=210+Math.random()*40;
+    e.phase=Math.random()*6.2832;
+  } else {
+    // 普通蚊：从四面任意边缘飞入，进入可活动区域后再开始正常飞向客户
+    e.state='enter';
+    e._enterToX=90+Math.random()*780;
+    e._enterToY=158+Math.random()*200;
+    e._enterSpeed=Math.min(230,Math.max(150,speed*2.2));
+    // 有障碍物的关卡：多数蚊子会先绕去障碍物附近停留一会儿，再飞向客户
+    attachObstacleTrip(e);
+  }
+  enemies.push(e);
 }
 
 // 黑白判定：白色区域=露肤区，既是蚊子目的地也是误伤范围。无蒙版时回退到圆形皮肤/手臂。
-function inSkin(px,py){const s=window.__skin;if(s&&s.ready){const r=s.hit(px,py);if(r!==null)return r;}return Math.hypot(px-skin.x,py-skin.y)<skin.r||Math.hypot(px-arm.x,py-arm.y)<arm.r;}
-function inSkinCircle(px,py,r){const s=window.__skin;if(s&&s.ready&&s.hit(px,py)!==null)return s.hitCircle(px,py,r);return Math.hypot(px-skin.x,py-skin.y)<skin.r+r||Math.hypot(px-arm.x,py-arm.y)<arm.r+r;}
-function skinSample(){const s=window.__skin;const p=s&&s.sample();return p||skin;}
+function maskOn(){return window.__maskActive!==false;}
+function inSkin(px,py){const s=window.__skin;if(maskOn()&&s&&s.ready){const r=s.hit(px,py);if(r!==null)return r;}return Math.hypot(px-skin.x,py-skin.y)<skin.r||Math.hypot(px-arm.x,py-arm.y)<arm.r;}
+function inSkinCircle(px,py,r){const s=window.__skin;if(maskOn()&&s&&s.ready&&s.hit(px,py)!==null)return s.hitCircle(px,py,r);return Math.hypot(px-skin.x,py-skin.y)<skin.r+r||Math.hypot(px-arm.x,py-arm.y)<arm.r+r;}
+function skinSample(){if(maskOn()){const s=window.__skin;const p=s&&s.sample();if(p)return p;}const a=Math.random()*6.2832,d=Math.random()*Math.max(4,skin.r*0.55);return {x:skin.x+Math.cos(a)*d,y:skin.y+Math.sin(a)*d};}
 
-// 波次间：清空后进入无蚊子的“商店倒计时”阶段，结束后才开始下一波
+// 群聚小蚊群体调度：中心在天上缓慢巡游绕飞；定时派 2 只俯冲攻击，有时整群一起下冲再拉升。
+function updateFlocks(dt){
+  let activeDivers=0;
+  for(const F of flocks)for(const m of F.members)if(!m.dead&&m._flockDive)activeDivers++;
+  for(let fi=flocks.length-1;fi>=0;fi--){
+    const F=flocks[fi];
+    F.members=F.members.filter(m=>!m.dead);
+    if(!F.members.length){flocks.splice(fi,1);continue;}
+    F.ang+=F.spin*dt*(F.mode==='swoop'?2.3:1);
+    if(F.mode==='enter'){
+      F.enterT+=dt;
+      const k=Math.min(1,F.enterT/F.enterDur);
+      const ease=k*k*(3-2*k);
+      F.cx=F.fromX+(F.toX-F.fromX)*ease;
+      F.cy=F.fromY+(F.toY-F.fromY)*ease;
+      if(k>=1){F.mode='orbit';F.tx=F.toX;F.ty=F.toY;F.wayT=1.4+Math.random()*1.4;F.diveT=2.6+Math.random()*2.0;}
+      continue;
+    }
+    if(F.mode==='swoop'){
+      F.swoopT+=dt;
+      const HALF=0.85,DUR=2.0;
+      const k=F.swoopT<HALF?F.swoopT/HALF:Math.max(0,1-(F.swoopT-HALF)/(DUR-HALF));
+      const ease=k*k*(3-2*k);
+      F.cx=F.fromX+(F.toX-F.fromX)*ease;
+      F.cy=F.fromY+(F.toY-F.fromY)*ease;
+      if(F.swoopT>=DUR){F.mode='orbit';F.tx=F.fromX;F.ty=F.fromY;F.wayT=1.2+Math.random()*1.6;}
+    }else{
+      F.wayT-=dt;
+      if(F.wayT<=0||Math.hypot(F.tx-F.cx,F.ty-F.cy)<12){
+        F.tx=window.__sceneId==='river'?380+Math.random()*460:150+Math.random()*660;
+        F.ty=window.__sceneId==='river'?168+Math.random()*72:112+Math.random()*100;
+        F.wayT=1.8+Math.random()*2.2;
+      }
+      const dx=F.tx-F.cx,dy=F.ty-F.cy,d=Math.hypot(dx,dy)||1,step=18*dt;
+      F.cx+=dx/d*Math.min(step,d);F.cy+=dy/d*Math.min(step,d);
+      F.diveT-=dt;
+      const orbiters=F.members.filter(m=>!m._hooked&&m.state==='flock');
+      if(F.diveT<=0){
+        if(activeDivers>0){F.diveT=0.7+Math.random()*0.6;}
+        else if(orbiters.length>=4){
+          F.diveT=3.2+Math.random()*2.0;
+          const divers=orbiters.slice().sort(()=>Math.random()-.5).slice(0,2);
+          for(const m of divers){
+            m.state='approach';m.clock=0;m.rest=0;m.sense=0;m._flockDive=true;
+            m.tgt=skinSample();m._tgtAge=0;
+          }
+          activeDivers+=divers.length;
+          if(Math.random()<0.5){
+            F.mode='swoop';F.swoopT=0;F.fromX=F.cx;F.fromY=F.cy;
+            const aim=(divers[0]&&divers[0].tgt)||skinSample();
+            F.toX=Math.max(140,Math.min(820,aim.x));
+            F.toY=Math.max(235,Math.min(335,aim.y-78));
+          }
+        }
+      }
+    }
+  }
+}
+
+// 波次切换：每波清空后固定休整 1.3 秒，不做任何暴怒期特殊补怪。
 function beginIntermission(finishedWi,plan){
   if(intermission)return;
   intermission=true;wave=finishedWi+1;
-  const go=()=>{
-    wi=finishedWi+1;waveSpawned=0;intermission=false;spawn=plan[wi].interval;wave=wi+1;saidWaveTag=false;
-  };
-  const enterShop=()=>{ if(window.__enterShopPhase) window.__enterShopPhase(8,go); else setTimeout(go,8000); };
-  if(finishedWi===2){ startTurnover(enterShop); }   // 第三波清空后先播翻身视频
-  else { say('第'+(finishedWi+1)+'波清空！补给一下，下一波即将到来'); enterShop(); }
+  say('第'+(finishedWi+1)+'波清空！稍作休整，下一波即将到来');
+  interTimer=setTimeout(()=>{
+    interTimer=null;
+    if(!running){intermission=false;return}
+    wi=finishedWi+1;waveSpawned=0;intermission=false;
+    spawn=plan[wi].interval;
+    wave=wi+1;saidWaveTag=false;
+  },1300);
 }
 
-function startTurnover(done){
-  if(turnoverPlaying)return;
-  turnoverPlaying=true;window.__turnover='play';
-  const host=document.querySelector('main');
-  videoEl=document.createElement('video');
-  videoEl.src='assets/art/scenes/01-bedroom/turnover.mp4';
-  videoEl.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:70;background:#000';
-  videoEl.playsInline=true;videoEl.muted=true;videoEl.preload='auto';videoEl.setAttribute('disablepictureinpicture','');
-  const finish=()=>{ if(!turnoverPlaying)return; turnoverDone=true;turnoverPlaying=false;window.__turnover='done';try{videoEl.remove()}catch(e){}videoEl=null;const im=new Image();im.src='assets/art/scenes/01-bedroom/background_after_turnover.webp';ART_IMAGES.background=im;if(window.__skinSetMode)window.__skinSetMode('leg');say('客户翻了个身，露出小腿，继续守夜！');if(typeof done==='function')done(); };
-  videoEl.onended=finish;
-  videoEl.onerror=finish;
-  host.appendChild(videoEl);
-  videoEl.play().catch(()=>{ setTimeout(finish,1500); });
-}
+const baseReset=reset;reset=function(){
+  baseReset();hitStop=0;impact=0;pid=null;stickOX=null;stickOY=null;spawned=0;toolMoving=false;prevHandX=null;prevHandY=null;
+  clearTimeout(interTimer);interTimer=null;
+  wi=0;wave=1;waveSpawned=0;intermission=false;saidWaveTag=false;flocks=[];flyByWave=-1;flyByCount=0;
+  window.__gapSeq=0;window.__gapCaught=0;window.__fragileBroken=0;window.__fragileComp=0;window.__waveHits=0;window.__bombsDefused=0;
+  window.__noiseHits=0;window.__noiseSleepLost=0;window.__rippleGateUntil=0;window.__atkGateUntil=0;
+  if(window.__fragiles)window.__fragiles.forEach(f=>{f.broken=false;});
+  if(window.__noises)window.__noises.forEach(n=>{n.lastHit=-99;n.flashUntil=0;});
+  if(window.__hiddenItems)window.__hiddenItems.forEach(h=>{h.found=false;h._t=0;});
+  if(window.__skinSetMode)window.__skinSetMode(window.__sceneMask||'init');
+  const knob=$('#knob');if(knob)knob.style.transform='';
+  const gunLimit=window.__levelTimeLimit||90;
+  const gunTotal=(window.__LEVEL_TOTALS&&window.__LEVEL_TOTALS[window.__currentChapter])||12;
+  const gunChapter=window.__currentChapter||window.__currentLevel;
+  const gunSay=(gunChapter===11)
+    ?'回访老卧室：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 放大找前几夜碰落的两件旧镜零件，炸弹闪光会照亮暗处'
+    :'停电夜：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 按「射」放大找蚊（耗电）· 书架暗格下沿有前夜拍落的旧镜圈反光，隐身蚊只剩微弱折射';
+  const beatSay='跟着节拍按「拍」· 自动锁定最近拍点 · 拍错或漏拍会吵醒音乐人';
+  say(window.__beatMode?beatSay:window.__gunMode?gunSay:window.__hookMode?'摇杆慢调捕蚊钩角度，按「钩」伸出；钩中自动拖回，别碰易碎品':'微推慢移，推满快移；红环预警后才会吸血');
+};
+const baseAttack=attack;attack=function(){
+  baseAttack();
+  if(running&&sleep<=0)end(false);
+  if(running&&!window.__hookMode&&!window.__gunMode&&!window.__beatMode){const r=radius();for(const e of enemies){if(!e.dead&&e.type===2&&Math.hypot(e.x-hand.x,e.y-hand.y)<r+8){e._flash=.55;}}}
+};
 
-const baseReset=reset;reset=function(){baseReset();hitStop=0;impact=0;pid=null;stickOX=null;stickOY=null;spawned=0;toolMoving=false;prevHandX=null;prevHandY=null;turnoverDone=false;turnoverPlaying=false;wi=0;waveSpawned=0;intermission=false;saidWaveTag=false;if(videoEl){try{videoEl.remove()}catch(e){}videoEl=null}if(window.__skinSetMode)window.__skinSetMode('init');$('#knob').style.transform='';say('微推慢移，推满快移；红环预警后才会吸血')};
-const baseAttack=attack;attack=function(){baseAttack();if(running&&sleep<=0)end(false);if(running){const r=radius();for(const e of enemies){if(!e.dead&&e.type===2&&Math.hypot(e.x-hand.x,e.y-hand.y)<r+8){e._flash=.55;}} }};
-
-update=function(dt){if(!running||paused||turnoverPlaying)return;const pdt=dt*(window.__playerDtScale||1);visualTime+=dt;impact=Math.max(0,impact-dt*5);let v=motion();hand.x=Math.max(24,Math.min(936,hand.x+v.x*CFG.speed*pdt));hand.y=Math.max(88,Math.min(470,hand.y+v.y*CFG.speed*pdt));
-if(prevHandX!==null){handSpeed=Math.hypot(hand.x-prevHandX,hand.y-prevHandY)/Math.max(dt,1e-4);toolMoving=handSpeed>CFG.evadeSpeed;}prevHandX=hand.x;prevHandY=hand.y;cool=Math.max(0,cool-pdt);flash=Math.max(0,flash-pdt);if(hitStop>0){hitStop=Math.max(0,hitStop-dt);return}t+=dt;
-if(lamp){lamp.life-=dt;if(lamp.life<=0){lamp=null;say('诱蚊灯熄灭了');}}
-const plan=planOf();
-if(plan&&CONFIG.waves.total!==PLAN_TOTAL)CONFIG.waves.total=PLAN_TOTAL;
-if(plan){
-  if(!saidWaveTag){saidWaveTag=true;say('第'+(wi+1)+'波：'+plan[wi].tag);}
-  if(!intermission){
-    if(waveSpawned<plan[wi].n){spawn-=dt;if(spawn<=0&&enemies.length<CONFIG.waves.maxAlive){spawn=plan[wi].interval;waveSpawned++;spawnMosquito(wi,plan);}}
-    else if(enemies.length===0){ if(wi>=plan.length-1){end(true);} else {beginIntermission(wi,plan);} }
+// 夜视蚊枪打偏：惊飞附近蚊子换位置躲藏
+window.__startleMosquito=function(e,sx,sy){
+  if(!e||e.dead||e._hooked)return false;
+  if(e.type===5||e.type===6)return false;
+  for(let i=0;i<16;i++){
+    const away=Math.atan2(e.y-sy,e.x-sx);
+    const a=away+(Math.random()-.5)*1.9, d=130+Math.random()*120;
+    let x=Math.max(78,Math.min(884,e.x+Math.cos(a)*d));
+    let y=Math.max(150,Math.min(408,e.y+Math.sin(a)*d*0.8));
+    if(gunUiBlocked(x,y))continue;
+    if(Math.hypot(x-sx,y-sy)<96)continue;
+    if(Math.hypot(x-skin.x,y-skin.y)<skin.r+46||Math.hypot(x-arm.x,y-arm.y)<arm.r+42)continue;
+    let bad=false;
+    for(const n of (window.__noises||[]))if(Math.hypot(x-n.x,y-n.y)<n.r+44){bad=true;break;}
+    if(bad)continue;
+    for(const o of enemies){if(o===e||o.dead||!(o._dark||o.type===8))continue;const ox=o.hideX!=null?o.hideX:o.x,oy=o.hideY!=null?o.hideY:o.y;if(Math.hypot(x-ox,y-oy)<84){bad=true;break;}}
+    if(bad)continue;
+    if(e.type===8||e._dark){
+      const S=CONFIG.stealth;
+      e.state='startled';e._st=0;e._stDur=CONFIG.gun.scareDuration+Math.random()*0.12;
+      e._stX=e.x;e._stY=e.y;e._stToX=x;e._stToY=y;
+      e.hideX=x;e.hideY=y;e.tgt=null;e.bite=false;e.clock=0;
+      e._moving=false;e._mv=0;e._cloak=false;e._glint=S.glintTime||0.5;
+      e._noise=null;e._roamObs=null;e._roamCool=S.roamCoolMin+Math.random()*(S.roamCoolMax-S.roamCoolMin);
+      if(e._attacker){e._atkMode='idle';e._atkT=5.2+Math.random()*2.2;e._atkWarn=0;}
+      e._cloakT=S.showMin+Math.random()*(S.showMax-S.showMin);
+      stealthPulse(e,Math.max(CONFIG.gun.rippleTime,e._stDur+0.12));
+    }else{
+      e.state='evade';e.clock=0;e.sense=0;e.evadeX=x;e.evadeY=y;e.tgt=null;e._gap=null;
+    }
+    return true;
   }
-}else{
-  // 其它章节：沿用按总量连续生成
-  const nw=Math.min(CONFIG.waves.count,1+Math.floor(spawned/CONFIG.waves.perWave));if(nw!==wave){wave=nw;say('第'+wave+'波');}
-  spawn-=dt;if(spawned<CONFIG.waves.total&&spawn<=0&&enemies.length<CONFIG.waves.maxAlive){spawn=CONFIG.waves.spawnInterval[wave-1];spawned++;let type=0,r=Math.random();if(wave===2){type=r<.35?1:0}else if(wave>=3){type=r<.16?4:r<.36?3:r<.56?2:r<.78?1:0}enemies.push({x:35+Math.random()*890,y:88,type,hp:type===2?2:1,age:0,phase:Math.random()*8,state:'approach'})}
-}
-const frozen=t<(window.__freezeUntil||0);const netted=t<(window.__netUntil||0);
-for(const e of enemies){if(frozen)continue;if(e._stuck>0){e._stuck-=dt;continue;}const __nets=window.__nets;if(__nets&&__nets.length){for(const n of __nets){const nd=Math.hypot(e.x-n.x,e.y-n.y);if(nd<n.r){const a=Math.atan2(e.y-n.y,e.x-n.x)||0;e.x=n.x+Math.cos(a)*(n.r+2);e.y=n.y+Math.sin(a)*(n.r+2);e.rest=Math.max(e.rest||0,0.6);}}}e.age+=dt;e.state??='approach';e.clock=(e.clock||0)+dt;e.rest=Math.max(0,(e.rest||0)-dt);e.bite=false;if(!lamp){if(!e.tgt||(e._tgtAge||0)>7){e.tgt=skinSample();e._tgtAge=0;}e._tgtAge=(e._tgtAge||0)+dt;}const target=lamp||e.tgt||skin;let dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy)||1;const fly=(tx,ty,speed)=>{let xx=tx-e.x,yy=ty-e.y,dd=Math.hypot(xx,yy)||1;e.x+=xx/dd*speed*dt;e.y+=yy/dd*speed*dt;};
-const spd=e.speed||(e.type===1?CFG.flowerSpeed:CFG.houseSpeed);const senseR=e.senseR||CFG.senseRadius;const escDelay=e.escDelay||CFG.escapeDelay;const escSpeed=e.escSpeed||CFG.escapeSpeed;const evd=e.evadeDist||CFG.evadeDistance;const br=(e.br==null?6:e.br);
-if(e.state==='leave'){fly(e.exitX,e.exitY,85);if(Math.hypot(e.exitX-e.x,e.exitY-e.y)<8||e.clock>2){e.state='approach';e.clock=0;e.rest=2}continue}
-if(lamp&&(e.state==='bite'||e.state==='warn')){e.state='approach';e.clock=0}
-if(e.state==='bite'){e.bite=true;if(!netted)sleep-=CFG.biteDamage*dt;if(e.clock>=CFG.biteSeconds){e.state='leave';e.clock=0;e.exitX=Math.max(35,Math.min(925,e.x-90+(Math.random()-.5)*110));e.exitY=Math.max(100,e.y-125)}continue}
-if(e.state==='warn'){if(!netted&&e.clock>=CFG.alertSeconds&&e.age>=1.2){e.state='bite';e.clock=0;window.__bites=(window.__bites||0)+1}continue}
-if(e.state==='evade'){fly(e.evadeX,e.evadeY,escSpeed);if(e.clock>=CFG.escapeSeconds){e.state='approach';e.clock=0;e.rest=2.2}continue}
-if(!lamp&&t<(window.__coilUntil||0)){const hd0=Math.hypot(e.x-hand.x,e.y-hand.y)||1;if(hd0<190){e.state='evade';e.clock=0;const ux=(e.x-hand.x)/hd0,uy=(e.y-hand.y)/hd0;e.evadeX=Math.max(24,Math.min(936,e.x+ux*160));e.evadeY=Math.max(88,Math.min(480,e.y+uy*160));continue;}}
-let hd=Math.hypot(e.x-hand.x,e.y-hand.y);if(!lamp&&toolMoving&&hd<senseR&&e.rest<=0){const rush=Math.min(3,Math.max(1,handSpeed/Math.max(1,CFG.evadeSpeed)));e.sense=(e.sense||0)+dt*rush;if(e.sense>=escDelay){e.state='evade';e.clock=0;e.sense=0;let ux=(e.x-hand.x)/(hd||1),uy=(e.y-hand.y)/(hd||1);e.evadeX=Math.max(24,Math.min(936,e.x+ux*evd));e.evadeY=Math.max(88,Math.min(480,e.y+uy*evd));continue}}else e.sense=0;
-if(!lamp&&!netted&&e.rest<=0&&inSkin(e.x,e.y)){e.state='warn';e.clock=0;continue}
-if(d>18)fly(target.x+(e.rest>0?-70:0),target.y+(e.rest>0?-80:0),spd);
-if(e.type===1){e.x=Math.max(20,Math.min(940,e.x+Math.sin(e.age*10+e.phase)*62*dt));e.y=Math.max(55,Math.min(470,e.y+Math.cos(e.age*9+e.phase)*16*dt));}}
-for(const f of fx){f.life-=dt;if(!f.line){f.x+=f.vx*dt;f.y+=f.vy*dt}}fx=fx.filter(f=>f.life>0);
-if(sleep<=0)end(false);
-$('#stats').textContent='第'+wave+'波 · 睡眠 '+Math.max(0,Math.ceil(sleep));const cn=document.querySelector('#coinNum');if(cn&&cn.textContent!==String(coins))cn.textContent=coins;$('#lure').disabled=coins<8;$('#upgrade').disabled=coins<12||extra>=16;window.__enemyN=enemies.length;window.__wave=wave;};
+  return false;
+};
+
+update=function(dt){
+  if(!running||paused)return;
+  const pdt=dt*(window.__playerDtScale||1);
+  const v=motion();
+  if(!window.__hookMode&&!window.__gunMode&&!window.__beatMode){
+    const moveMul=(window.__toolMods&&window.__toolMods.hand&&window.__toolMods.hand.moveMul)||1;
+    hand.x=Math.max(24,Math.min(936,hand.x+v.x*CFG.speed*moveMul*pdt));
+    hand.y=Math.max(112,Math.min(470,hand.y+v.y*CFG.speed*moveMul*pdt));
+    if(prevHandX!==null){handSpeed=Math.hypot(hand.x-prevHandX,hand.y-prevHandY)/Math.max(dt,1e-4);toolMoving=handSpeed>CFG.evadeSpeed;}
+    prevHandX=hand.x;prevHandY=hand.y;
+  }else{
+    toolMoving=false;handSpeed=0;prevHandX=null;prevHandY=null;
+  }
+  cool=Math.max(0,cool-pdt);flash=Math.max(0,flash-pdt);
+  t+=dt;
+  updateFlocks(dt);
+  const plan=window.__beatMode?null:planOf();
+  if(!window.__beatMode)window.__waveTotal=plan.length;
+  if(plan){
+    if(!saidWaveTag){saidWaveTag=true;say('第'+(wi+1)+'波：'+plan[wi].tag);}
+    if(!intermission){
+      const w=plan[wi];
+      const cap=w.maxAlive||CONFIG.waves.maxAlive;
+      if(waveSpawned<w.n){
+        spawn-=dt;
+        if(spawn<=0&&enemies.length<cap){spawn=w.interval;waveSpawned++;spawnMosquito(wi,plan);}
+      }else if(enemies.length===0){ if(wi>=plan.length-1){end(true);} else {beginIntermission(wi,plan);} }
+    }
+  }
+  const frozen=t<(window.__freezeUntil||0);const netted=t<(window.__netUntil||0);
+  for(const e of enemies){
+    if(frozen)continue;
+    if(e._hooked){e.bite=false;continue;}
+    if(e._stun>0){e._stun=Math.max(0,e._stun-dt);e.bite=false;if(e.state==='bite'){e.state='approach';e.clock=0;}continue;}
+    if(e._stuck>0){e._stuck-=dt;continue;}
+
+    // —— 群聚小蚊：群体绕飞状态；只有被派去俯冲的个体才走普通飞行/吸血流程 ——
+    if(e.type===6&&e.state==='flock'&&e._flock){
+      const F=e._flock;
+      e.age+=dt;e.bite=false;e.clock=0;e.rest=0;e.sense=0;
+      const ang=F.ang+e.slot+Math.sin(e.age*1.5+e.phase)*0.16;
+      const RR=F.orbitR*e.rad*(F.mode==='swoop'?0.6:1)+Math.sin(e.age*3.1+e.bob)*3.5;
+      const px=F.cx+Math.cos(ang)*RR+Math.sin(e.age*13+e.phase)*2.6;
+      const py=F.cy+Math.sin(ang)*RR*0.68+Math.cos(e.age*11+e.phase)*2.6;
+      if(F.mode==='enter'){e.x=px;e.y=py;}
+      else{e.x=Math.max(24,Math.min(936,px));e.y=Math.max(58,Math.min(420,py));}
+      continue;
+    }
+
+    // —— 进场：从画面外飞入，到达目标后再进入各自状态 ——
+    if(e.state==='enter'){
+      e.age+=dt;e.bite=false;e.clock=0;e.rest=0;e.sense=0;
+      const tx=e._enterToX??e.x, ty=e._enterToY??e.y;
+      const dx=tx-e.x,dy=ty-e.y,dd=Math.hypot(dx,dy)||1;
+      const step=Math.min(dd,(e._enterSpeed||180)*dt);
+      e.x+=dx/dd*step;e.y+=dy/dd*step;
+      const reached=dd<=16;
+      const inside=e.x>=24&&e.x<=936&&e.y>=126&&e.y<=462;
+      if(e._enterNext==='swing'){
+        if(reached){e.state='swing';e.age=0;e.ringT=e._ringStart??CONFIG.pendulum.firstRing;}
+      }else if(e._enterNext==='gap'){
+        if(reached){e.state='gap';e.age=0;}
+      }else if(reached||inside){
+        e.state='approach';e.clock=0;e.rest=0;e.sense=0;
+      }
+      continue;
+    }
+
+    // —— 吊钟蚊：只在高处摆荡 + 定时响铃，不索敌不叮咬 ——
+    if(e.type===5){
+      e.bite=false;
+      e.age+=dt;
+      const P=CONFIG.pendulum;
+      const sw=Math.sin(e.age*P.swayFreq+e.phase);
+      e.x=Math.max(50,Math.min(910,(e.baseX??e.x)+sw*P.swayRange));
+      e.y=(e.baseY??e.y)+Math.cos(e.age*P.swayFreq*0.8+e.phase)*12;
+      if(e.ringing>0){
+        e.ringing=Math.max(0,e.ringing-dt);
+        if(e.ringing<=0){
+          e.ringing=0;
+          e.ringT=P.ringInterval+Math.random()*1.5;
+          sleep=Math.max(0,sleep-P.waveSleep);
+          window.__waveHits=(window.__waveHits||0)+1;
+          say('吊钟蚊的铃声响了！客户被吵到：睡眠 -'+P.waveSleep);
+          fx.push({x:skin.x,y:skin.y,vx:0,vy:-20,life:.9,maxLife:.9,popup:'睡眠 -'+P.waveSleep,red:true});
+          fx.push({x:skin.x,y:skin.y,vx:0,vy:0,life:.55,maxLife:.55,warn:true});
+          try{ if(typeof tone==='function')tone(180); }catch(err){}
+        }
+      }else{
+        e.ringT=(e.ringT??P.firstRing)-dt;
+        if(e.ringT<=0){
+          e.ringing=P.ringWindup;
+          try{ if(window.__bellTone)window.__bellTone(); }catch(err){}
+          say('吊钟蚊开始晃铃！在声波扩散前钩中它可以打断');
+        }
+      }
+      continue;
+    }
+
+    // —— 窄缝里的蚊子：先在缝中休息，过几秒才飞出来 ——
+    if(e._gap&&e.state==='gap'){
+      e.age+=dt;e.bite=false;
+      e._gapRest=(e._gapRest??0)-dt;
+      e.x=e._gapBaseX+Math.sin(e.age*2.6+e.phase)*3;
+      e.y=e._gapBaseY+Math.cos(e.age*2.1+e.phase)*2;
+      if(e._gapRest<=0){e.state='approach';e._gap=null;e.sense=0;e.clock=0;}
+      continue;
+    }
+
+    // —— 被打偏的枪声惊飞：短促换位到新的躲藏点 ——
+    if(e.state==='startled'){
+      e.age+=dt;e.bite=false;e.clock=0;
+      if(e._ripple>0)e._ripple=Math.max(0,e._ripple-dt);
+      e._st=(e._st||0)+dt;
+      const k=Math.min(1,e._st/(e._stDur||CONFIG.gun.scareDuration));
+      const ease=k*k*(3-2*k);
+      e.x=e._stX+(e._stToX-e._stX)*ease;
+      e.y=e._stY+(e._stToY-e._stY)*ease;
+      if(k>=1){
+        if(e.type===8||e._dark){
+          const S=CONFIG.stealth;
+          e.hideX=e._stToX;e.hideY=e._stToY;e.x=e.hideX;e.y=e.hideY;
+          e.state='hide';e._localT=0;e.tgt=null;
+          e._moving=false;e._mv=0;e.moveT=S.moveMin+Math.random()*(S.moveMax-S.moveMin);
+          if(e.type===1)e.moveT*=0.72;else if(e.type===2)e.moveT*=1.25;
+          e._cloak=e.type===8;e._glint=S.glintTime||0.5;e._cloakT=e.type===8?1.4+Math.random()*1.2:S.showMin+Math.random()*(S.showMax-S.showMin);
+          if(e._attacker&&e._atkMode==='idle')e._atkT=5.4+Math.random()*2.0;
+        }else{
+          e.state='approach';e.clock=0;e.rest=1.2;e.tgt=null;
+        }
+      }
+      continue;
+    }
+
+    // —— 停电夜暗处小蚊：会飞的偶尔飞过发声物（出圈才可打）；隐身蚊静止拟态；攻击型花蚊预警后扑人 ——
+    if((e._dark||e.type===8)&&e.state==='hide'){
+      e.age+=dt;e.bite=false;e.clock=0;e.rest=0;e.sense=0;
+      const S=CONFIG.stealth;
+      if(e._ripple>0)e._ripple=Math.max(0,e._ripple-dt);
+      if(e._glint>0)e._glint=Math.max(0,e._glint-dt);
+      // 攻击型花蚊：warn 红环预警 → dive 冲向客户 → bite 吸血
+      if(e._attacker&&e._atkMode&&e._atkMode!=='idle'){
+        if(e._atkMode==='warn'){
+          e._atkWarn=(e._atkWarn==null?e._atkWarnMax||1.25:e._atkWarn)-dt;
+          if(e._atkWarn<=0){
+            e._atkMode='dive';
+            const a=Math.random()*6.2832,rr=Math.random()*skin.r*0.5;
+            e._atkTX=skin.x+Math.cos(a)*rr;e._atkTY=skin.y+Math.sin(a)*rr;
+            e._diveAng=Math.atan2(e._atkTY-e.y,e._atkTX-e.x);
+            stealthPulse(e,1.25);
+            say('攻击型花蚊冲向客户了！优先打掉');
+          }
+          continue;
+        }
+        if(e._atkMode==='dive'){
+          const dx=e._atkTX-e.x,dy=e._atkTY-e.y,d=Math.hypot(dx,dy)||1,st=Math.min(d,185*dt);
+          e.x+=dx/d*st;e.y+=dy/d*st;e._diveAng=Math.atan2(dy,dx);
+          if(d<=6){
+            e.x=e._atkTX;e.y=e._atkTY;e._atkMode='bite';e._atkBiteT=0;e.bite=true;
+            window.__bites=(window.__bites||0)+1;
+            stealthPulse(e,1.1);
+            say('它在吸血！快开枪！');
+          }
+          continue;
+        }
+        if(e._atkMode==='bite'){
+          e.bite=true;e._atkBiteT=(e._atkBiteT||0)+dt;
+          if(!netted&&!frozen)sleep-=CFG.biteDamage*dt;
+          if(e._atkBiteT>=CFG.biteSeconds||sleep<=0){
+            e._atkMode='idle';e._atkT=6.4+Math.random()*2.2;e.bite=false;e._glint=S.glintTime||0.5;
+            const h=stealthHideSpot(e.x,e.y);
+            e._mvFromX=e.x;e._mvFromY=e.y;e._mvToX=h.x;e._mvToY=h.y;e._mv=0;
+            e._mvDur=Math.min(1.7,Math.max(0.7,Math.hypot(h.x-e.x,h.y-e.y)/170));
+            e._moving=true;e._localT=0;
+            e.moveT=S.moveMin+Math.random()*(S.moveMax-S.moveMin);
+            stealthPulse(e,e._mvDur+0.12);
+          }
+          continue;
+        }
+      }
+      if(e.type===8&&!e._moving){
+        e._cloak=true;
+        e._cloakT=(e._cloakT??1)-dt;
+        if(e._cloakT<=0){e._glint=S.glintTime||0.5;e._cloakT=S.cloakMin+Math.random()*(S.cloakMax-S.cloakMin);}
+      }
+      if(e._moving){
+        e._mv=(e._mv||0)+dt;
+        const k=Math.min(1,e._mv/(e._mvDur||1));
+        const ease=k*k*(3-2*k);
+        e.x=e._mvFromX+(e._mvToX-e._mvFromX)*ease;
+        e.y=e._mvFromY+(e._mvToY-e._mvFromY)*ease;
+        if(k>=1){
+          e._moving=false;e._mv=0;e.x=e._mvToX;e.y=e._mvToY;
+          e.hideX=e._mvToX;e.hideY=e._mvToY;e._localT=0;
+          e.moveT=S.moveMin+Math.random()*(S.moveMax-S.moveMin);
+          if(e.type===1)e.moveT*=0.72;else if(e.type===2)e.moveT*=1.25;
+          if(e.type===8){e._cloak=true;e._glint=S.glintTime||0.5;e._cloakT=1.4+Math.random()*1.2;}
+        }
+      }else if(e.type===8){
+        // 静止拟态：不漂移也不换位，常规视角只靠极淡折射和偶发微光提示位置
+        e.x=e.hideX;e.y=e.hideY;
+      }else if(e._noise){
+        // 自然飞过发声物：平时房间各处巡飞，偶尔斜穿发声物旁并继续飞走
+        e._localT=(e._localT||0)+dt;
+        updateFlyBy(e,dt);
+      }else{
+        if(e._attacker){
+          e._atkT=(e._atkT==null?5:e._atkT)-dt;
+          if(e._atkT<=0&&!(t<(window.__atkGateUntil||0))){
+            e._atkMode='warn';e._atkWarn=1.25;e._atkWarnMax=1.25;e._glint=.8;e.bite=false;
+            window.__atkGateUntil=t+1.25+3.4;
+            if(window.__gunAlertTone)window.__gunAlertTone();
+            stealthPulse(e,1.4);
+            say('危险！攻击型花蚊要扑向客户——带红环，优先打掉');
+            continue;
+          }
+        }
+        e._localT=(e._localT||0)+dt;
+        e._roamCool=Math.max(0,(e._roamCool||0)-dt);
+        if(e._roamObs){
+          if(e._roamT==null)e._roamT=S.roamTimeMin;
+          e._roamT-=dt;
+          updateObstacleRoam(e,dt);
+          if(e._roamT<=0){
+            e._roamObs=null;
+            e._roamCool=S.roamCoolMin+Math.random()*(S.roamCoolMax-S.roamCoolMin);
+            e.hideX=e.x;e.hideY=e.y;e._localT=0;e.phase=e.age;
+          }
+          continue;
+        }
+        if(!e._attacker&&e._roamCool<=0&&(window.__roomObstacles||[]).length&&Math.random()<dt*1.1){
+          if(attachObstacleRoam(e))continue;
+        }
+        const off=stealthDrift(e,e._localT);
+        e.x=e.hideX+off.x;e.y=e.hideY+off.y;
+        e.moveT=(e.moveT??S.moveMin)-dt;
+        if(e.moveT<=0){
+          const busy=enemies.some(o=>o!==e&&o._ripple>0)||t<(window.__rippleGateUntil||0);
+          if(busy){
+            e.moveT=0.8+Math.random()*1.4;
+          }else{
+            const np=stealthMoveTarget(e);
+            const dist=Math.hypot(np.x-e.x,np.y-e.y);
+            if(dist<S.moveDistMin*0.72){
+              e.moveT=1.4+Math.random()*2.0;
+            }else{
+              e._mvFromX=e.x;e._mvFromY=e.y;e._mvToX=np.x;e._mvToY=np.y;
+              e._mv=0;
+              e._mvDur=e.type===1?0.5+Math.random()*0.22:e.type===2?1.08+Math.random()*0.32:0.85+Math.random()*0.35;
+              e._moving=true;
+              stealthPulse(e,Math.max(CONFIG.gun.rippleTime,e._mvDur+0.12));
+              window.__rippleGateUntil=t+e._mvDur+(S.rippleGap||3.2);
+            }
+          }
+        }
+      }
+      continue;
+    }
+
+    e.age+=dt;e.state??='approach';e.clock=(e.clock||0)+dt;e.rest=Math.max(0,(e.rest||0)-dt);e.bite=false;
+    if(!e.tgt||(e._tgtAge||0)>7){e.tgt=skinSample();e._tgtAge=0;}
+    e._tgtAge=(e._tgtAge||0)+dt;
+    const target=e.tgt||skin;let dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy)||1;
+    const fly=(tx,ty,speed)=>{let xx=tx-e.x,yy=ty-e.y,dd=Math.hypot(xx,yy)||1;e.x+=xx/dd*speed*dt;e.y+=yy/dd*speed*dt;};
+    const spd=e.speed||(e.type===1?CFG.flowerSpeed:CFG.houseSpeed);
+    const senseR=e.senseR||CFG.senseRadius;const escDelay=e.escDelay||CFG.escapeDelay;const escSpeed=e.escSpeed||CFG.escapeSpeed;const evd=e.evadeDist||CFG.evadeDistance;
+    if(e.state==='leave'){fly(e.exitX,e.exitY,85);if(Math.hypot(e.exitX-e.x,e.exitY-e.y)<8||e.clock>2){if(e.type===6&&e._flock){e.state='flock';e.clock=0;e.rest=0;e.sense=0;e._flockDive=false;e.tgt=null;e._tgtAge=99;}else if(e.type===8){const S=CONFIG.stealth;const h=stealthHideSpot(e.hideX,e.hideY);e.hideX=h.x;e.hideY=h.y;e.x=h.x;e.y=h.y;e.state='hide';e.clock=0;e.rest=0;e.tgt=null;e._tgtAge=99;e._localT=0;e._moving=false;e._mv=0;e._cloak=false;e._cloakT=S.showMin+Math.random()*(S.showMax-S.showMin);e._glint=0;e.moveT=S.moveMin+Math.random()*(S.moveMax-S.moveMin);}else{e.state='approach';e.clock=0;e.rest=2}}continue}
+    if(e.state==='bite'){e.bite=true;if(!netted)sleep-=CFG.biteDamage*dt;if(e.clock>=CFG.biteSeconds){e.state='leave';e.clock=0;e.exitX=Math.max(35,Math.min(925,e.x-90+(Math.random()-.5)*110));e.exitY=Math.max(100,e.y-125)}continue}
+    if(e.state==='warn'){if(!netted&&e.clock>=CFG.alertSeconds&&e.age>=1.2){e.state='bite';e.clock=0;window.__bites=(window.__bites||0)+1}continue}
+    if(e.state==='evade'){fly(e.evadeX,e.evadeY,escSpeed);if(e.clock>=CFG.escapeSeconds){e.state='approach';e.clock=0;e.rest=e.type===1?0.95:2.2}continue}
+    let hd=Math.hypot(e.x-hand.x,e.y-hand.y);
+    const reacts=!window.__gunMode&&!e._dark&&e.type!==8&&(e.type===1?handSpeed>CFG.evadeSpeed*0.5:toolMoving);
+    if(!window.__hookMode&&!window.__gunMode&&reacts&&hd<senseR&&e.rest<=0){const rush=Math.min(3,Math.max(1,handSpeed/Math.max(1,CFG.evadeSpeed)));e.sense=(e.sense||0)+dt*rush;if(e.sense>=escDelay){e.state='evade';e.clock=0;e.sense=0;e._obs=null;let ux=(e.x-hand.x)/(hd||1),uy=(e.y-hand.y)/(hd||1);e.evadeX=Math.max(24,Math.min(936,e.x+ux*evd));e.evadeY=Math.max(88,Math.min(480,e.y+uy*evd));
+      if(e.type===1){const perp=(Math.random()<0.5?-1:1)*(22+Math.random()*24);e.evadeX=Math.max(24,Math.min(936,e.evadeX-uy*perp));e.evadeY=Math.max(88,Math.min(480,e.evadeY+ux*perp));}
+      continue}}else e.sense=0;
+    if(!netted&&e.rest<=0&&inSkin(e.x,e.y)){e.state='warn';e.clock=0;e._obs=null;continue}
+    if(updateObstacleTrip(e,dt,spd))continue;
+    if(d>18)fly(target.x+(e.rest>0?-70:0),target.y+(e.rest>0?-80:0),spd);
+    if(e.type===1){
+      // 花蚊：随机时间切换左右，折线乱窜（不是固定正弦），叠加小幅高频摆动
+      e.jukeT=(e.jukeT??0)-dt;
+      if(e.jukeT<=0){e.jukeDir=Math.random()<0.5?-1:1;e.jukeT=CFG.flowerJukeMin+Math.random()*(CFG.flowerJukeMax-CFG.flowerJukeMin);}
+      const nx=-dy/d,ny=dx/d;
+      e.x+=(nx*e.jukeDir*CFG.flowerJuke+Math.sin(e.age*11+e.phase)*24)*dt;
+      e.y+=(ny*e.jukeDir*CFG.flowerJuke+Math.cos(e.age*9+e.phase)*13)*dt;
+      e.x=Math.max(20,Math.min(940,e.x));e.y=Math.max(55,Math.min(470,e.y));
+    }
+    if(e.type===6){e._flockDive=true;}
+  }
+  for(const f of fx){f.life-=dt;if(!f.line){f.x+=f.vx*dt;f.y+=f.vy*dt}}fx=fx.filter(f=>f.life>0);
+  if(sleep<=0)end(false);
+  if(!window.__beatMode){const st=$('#stats');if(st)st.textContent='第'+wave+'波 · 睡眠 '+Math.max(0,Math.ceil(sleep));}
+  const cn=document.querySelector('#coinNum');if(cn&&cn.textContent!==String(coins))cn.textContent=coins;
+  window.__enemyN=enemies.length;window.__wave=wave;
+};
 
 const paint=draw;draw=function(){paint();for(const e of enemies){if(e.state==='warn'){x.strokeStyle='#ffbe78';x.lineWidth=2;x.beginPath();x.arc(e.x,e.y,19,0,Math.PI*2*Math.min(1,e.clock/CFG.alertSeconds));x.stroke()}if(e.state==='leave'){x.fillStyle='#edcf8c';x.font='10px system-ui';x.fillText('吃饱溜走',e.x-22,e.y-19)}}};
-const help=document.createElement('div');help.style.cssText='padding:7px 12px;background:#193438;color:#c9d6bd;font-size:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap';help.innerHTML='<span>灵敏度</span><input aria-label="操作灵敏度" type="range" min="'+CONFIG.joystick.min+'" max="'+CONFIG.joystick.max+'" value="'+CONFIG.joystick.speed+'" style="width:92px;touch-action:pan-x"><span>标准</span><button id="handBtn" style="padding:4px 9px;font-size:11px;border-radius:6px;border-bottom-width:2px">右手：摇杆在右</button>';document.querySelector('nav').after(help);help.querySelector('input').oninput=e=>{CFG.speed=Number(e.target.value);try{const p=JSON.parse(localStorage.getItem('mosq.settings')||'{}');p.sensitivity=CFG.speed;localStorage.setItem('mosq.settings',JSON.stringify(p))}catch(err){}help.querySelector('span').textContent=CFG.speed<350?'精细':CFG.speed>540?'快速':'标准'};
-(function(){const btn=help.querySelector('#handBtn'),mn=document.querySelector('main');const apply=(lefty)=>{mn.classList.toggle('lefty',lefty);btn.textContent=lefty?'左手：摇杆在左':'右手：摇杆在右'};let init=false;try{init=localStorage.getItem('mosq.lefty')==='1'}catch(e){}apply(init);btn.onclick=()=>{const lefty=!mn.classList.contains('lefty');apply(lefty);try{localStorage.setItem('mosq.lefty',lefty?'1':'0')}catch(e){}}})();

@@ -25,7 +25,7 @@
   attack = function () {
     const before = wrong;
     _attack();
-    if (wrong > before) {
+    if (wrong > before && !window.__beatMode) {
       // 巴掌印就显示在拍下去的那个位置（手的位置）
       marks.push({
         x: hand.x,

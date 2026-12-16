@@ -2,8 +2,8 @@
 // 事务所/开场：office_theme 循环；点「接受委托」进入守夜后切到 night_loop。
 // 与主脚本的 sound 开关联动；并处理浏览器“首次手势后才能播放”的限制。
 (function () {
-  const OFFICE = 'assets/audio/bgm/office_theme.mp3';
-  const NIGHT = 'assets/audio/bgm/night_loop.mp3';
+  const OFFICE = (window.BGM_DATA && window.BGM_DATA.office) || 'assets/audio/bgm/office_theme.mp3';
+  const NIGHT = (window.BGM_DATA && window.BGM_DATA.night) || 'assets/audio/bgm/night_loop.mp3';
   let BASE = 0.5;                   // 目标音量（可在设置里调，持久化）
   try { const v = parseFloat(localStorage.getItem('mosq.bgmVol')); if (isFinite(v)) BASE = Math.max(0, Math.min(1, v)); } catch (e) {}
 
@@ -28,6 +28,7 @@
   const fadeTok = new WeakMap();
   let cur = 'office';
   let enabled = true;
+  let suppressed = false;
 
   function fadeTo(el, to, ms) {
     if (!el) return;
@@ -51,6 +52,7 @@
   function play(which) {
     if (which !== 'office' && which !== 'night') return;
     cur = which;
+    if (suppressed) return;
     const on = loadTrack(which);
     const off = tracks[which === 'night' ? 'office' : 'night'];
     if (!enabled) { try { if (on.src) on.pause(); } catch (e) {} return; }
@@ -91,7 +93,21 @@
     window.addEventListener(ev, unlock, { once: true, passive: true }));
 
   window.__bgm = play;
-  window.__bgmSetEnabled = function (v) { enabled = !!v; syncEnabled(); };
+  // 节拍关播放真实曲目时压掉环境 BGM，避免叠音
+  window.__bgmSuppress = function (v) {
+    suppressed = !!v;
+    if (suppressed) {
+      fadeTo(tracks.office, 0, 160);
+      fadeTo(tracks.night, 0, 160);
+      setTimeout(() => {
+        if (!suppressed) return;
+        try { if (tracks.office.src) tracks.office.pause(); if (tracks.night.src) tracks.night.pause(); } catch (e) {}
+      }, 190);
+    } else if (enabled) {
+      play(cur);
+    }
+  };
+  window.__bgmSetEnabled = function (v) { enabled = !!v; if (suppressed) return; syncEnabled(); };
   window.__bgmResetOffice = function () { play('office'); };
   window.__bgmSetVolume = function (v) {
     BASE = Math.max(0, Math.min(1, Number(v) || 0));

@@ -66,11 +66,12 @@
     if (valEl.textContent !== kt) valEl.textContent = kt;
     if (hsKill.textContent !== String(kills)) hsKill.textContent = kills;
     if (hsWrong.textContent !== String(wrong)) hsWrong.textContent = wrong;
-    const ct = 'x' + combo;
+    const ri = window.__rageInfo;
+    const ct = (ri && !ri.active && ri.cooldown > 0) ? ('冷却 ' + Math.ceil(ri.cooldown) + 's') : ('x' + combo);
     if (hsCombo.textContent !== ct) hsCombo.textContent = ct;
 
     dotEls.forEach((d, i) => d.classList.toggle('on', i < wave));
-    if (toolEl.dataset.tool !== String(tool)) toolEl.dataset.tool = String(tool);
+    if (toolEl && toolEl.dataset.tool !== String(tool)) toolEl.dataset.tool = String(tool);
   };
 
   // ---------- 4. 皮肤 ----------

@@ -12,10 +12,11 @@
   if (!cfg.prefVersion) { cfg.side = 'left'; cfg.prefVersion = 2; }
   if (cfg.side !== 'left' && cfg.side !== 'right') cfg.side = 'left';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
-  // 旧版默认灵敏度偏高，统一迁移到当前基准
-  if (cfg.sensV !== 7) {
-    if (cfg.sensitivity === 470 || cfg.sensitivity === 400 || cfg.sensitivity === 300 || cfg.sensitivity === 220 || cfg.sensitivity === 200 || cfg.sensitivity === 180 || cfg.sensitivity === 160) cfg.sensitivity = CONFIG.joystick.speed;
-    cfg.sensV = 7;
+  // 旧版默认灵敏度统一迁移到当前基准（含旧默认 145，新基准 170）
+  if (cfg.sensV !== 8) {
+    const oldDefaults = [470, 400, 300, 220, 200, 180, 160, 145];
+    if (oldDefaults.includes(cfg.sensitivity)) cfg.sensitivity = CONFIG.joystick.speed;
+    cfg.sensV = 8;
     save();
   }
 

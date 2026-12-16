@@ -7,7 +7,7 @@
 
 const SFX_BASE = 'assets/audio/sfx/';
 const SFX_NAMES = ['hit', 'whiff', 'buzz_near', 'wrong', 'bite', 'coin',
-                   'combo', 'clear', 'exhale', 'win', 'lose', 'lamp', 'pan_hit', 'hand_hit', 'pinch_squish'];
+                   'combo', 'clear', 'exhale', 'win', 'lose', 'hand_hit'];
 
 // 单文件分享版会把音频以 data URI 注入到 window.SFX_DATA，这里优先用它
 function sfxSrc(name) {
@@ -280,15 +280,7 @@ update = function (dt) {
     };
   }
 
-  const lureBtn = document.querySelector('#lure');
-  if (lureBtn) {
-    const base = lureBtn.onclick;
-    lureBtn.onclick = (ev) => {
-      const before = coins;
-      base && base.call(lureBtn, ev);
-      if (coins < before) sfx('lamp', { vol: 0.7 });
-    };
-  }
+  // 声音开关与音量由 ui-settings.js 接管
 
   // 任意首次点击都尝试解锁音频
   window.addEventListener('pointerdown', () => sfxUnlock(), { once: true });

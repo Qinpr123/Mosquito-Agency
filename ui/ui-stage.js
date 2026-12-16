@@ -51,9 +51,9 @@
   main.playing #sleeprow .lbl{font-size:15px!important}
   main.playing #killcnt{font-size:15px!important}
   main.playing #coinhud em{font-size:var(--fs-md)!important}
-  main.playing #serviceGoals>b{font-size:var(--fs-md)!important}
-  main.playing #serviceGoals .goal-lines{font-size:var(--fs-cap)!important;line-height:1.55}
-  main.playing #serviceGoals .goal-stars img{width:18px!important}
+  main.playing #serviceGoals>b{font-size:11px!important}
+  main.playing #serviceGoals .goal-lines{font-size:9.5px!important;line-height:1.35}
+  main.playing #serviceGoals .goal-stars img{width:11px!important}
   main.playing #slots .slotbtn{font-size:var(--fs-cap)!important}
   main.playing #slots .slotbtn em{font-size:12px!important}
   main.playing #msg{font-size:var(--fs-sm)!important}
@@ -157,7 +157,7 @@
     border-color:rgba(202,169,107,.6)!important;background:rgba(255,255,255,.2)!important}
   main.playing .wavebar i.fill{background:linear-gradient(180deg,#ffe6ab,#e7b555)!important;border-color:rgba(255,230,171,.85)!important}
   main.playing .wavelabel{font-size:12px!important;margin:0!important;color:#ffe6ab!important;line-height:1!important}
-  main.playing #sleeprow{grid-area:sl;position:relative!important;transform:none!important;
+  main.playing #sleeprow{grid-area:sl;position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;
     display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;
     height:42px!important;box-sizing:border-box!important;padding:0 12px 0 26px!important;
     border-radius:999px!important;background:rgba(7,14,26,.72)!important;border:1px solid rgba(202,169,107,.45)!important}
@@ -191,6 +191,10 @@
   main.playing.lefty #stick{left:48px!important;right:auto!important;bottom:48px!important}
   main.playing:not(.lefty) #stick{right:48px!important;left:auto!important;bottom:48px!important}
   main.playing #knob{width:calc(54px * var(--stick-scale,1))!important;height:calc(54px * var(--stick-scale,1))!important}
+  /* 拍/钩键与摇杆同一水平线（中心对齐：摇杆 bottom 48 + 116/2 = 106；按键 bottom 54 + 104/2 = 106） */
+  main.playing #hit{width:104px!important;height:104px!important;bottom:54px!important;top:auto!important;font-size:34px!important}
+  main.playing.lefty #hit{left:auto!important;right:48px!important}
+  main.playing:not(.lefty) #hit{right:auto!important;left:48px!important}
 
   /* 道具槽：固定方块，图标在上、名称/特性在下，长字截断不重叠；空槽虚线占位 */
   main.playing #slots{flex-direction:row!important;align-items:flex-end!important;gap:8px!important;width:auto!important;min-width:0!important;pointer-events:auto!important}
@@ -262,12 +266,15 @@
   .result2 .rs-v{font-size:20px!important}
   .result2 .rs-max{font-size:11px!important}
 
-  /* 战斗服务目标：宽度随文字自适应，内容不越出底框 */
-  main.playing #serviceGoals{top:84px!important;left:14px!important;width:max-content!important;max-width:260px!important;
-    box-sizing:border-box!important;padding:10px 12px!important;white-space:nowrap!important;overflow:hidden!important}
-  main.playing #serviceGoals>b{display:block!important;font-size:15px!important;margin-bottom:4px!important}
-  main.playing #serviceGoals .goal-lines{font-size:12.5px!important;line-height:1.5!important;
-    white-space:pre!important;overflow-wrap:normal!important}
+  /* 战斗服务目标：小号半透明紧凑面板，不挡画面 */
+  main.playing #serviceGoals{top:78px!important;left:10px!important;width:max-content!important;max-width:190px!important;
+    box-sizing:border-box!important;padding:5px 7px!important;border-radius:8px!important;background:rgba(10,18,30,.42)!important;
+    white-space:nowrap!important;overflow:hidden!important}
+  main.playing #serviceGoals>b{display:block!important;font-size:11px!important;line-height:1.2!important;margin-bottom:2px!important;opacity:.92}
+  main.playing #serviceGoals .goal-stars{display:flex!important;gap:0!important;margin:1px 0 2px!important}
+  main.playing #serviceGoals .goal-stars img{width:11px!important;height:11px!important}
+  main.playing #serviceGoals .goal-lines{font-size:9.5px!important;line-height:1.35!important;
+    white-space:pre!important;overflow-wrap:normal!important;opacity:.92}
 
   /* 夜色暂停蒙版：盖住战斗画面，但顶栏与服务目标保持可见 */
   main.playing header{z-index:36!important}
@@ -337,26 +344,31 @@
   // ---------- 首屏遮罩：字体与首屏关键图就绪后再揭开，避免旧结构闪一下 ----------
   const boot = document.getElementById('bootVeil');
   if (boot) {
-    const A = (typeof ART !== 'undefined') ? ART : 'assets/art';
     const BOOT_ART = [
-      A + '/ui/logo/logo.webp',
-      A + '/scenes/01-bedroom/background_light.webp',
-      A + '/scenes/01-bedroom/background_final.webp',
-      A + '/ui/home/office_skyline.webp',
-      A + '/ui/home/icon_fund.webp',
-      A + '/ui/home/icon_rep.webp',
-      A + '/ui/home/btn_gear.webp',
-      A + '/ui/home/btn_sign.webp',
-      A + '/ui/home/btn_go.webp',
-      A + '/ui/home/mech_skin.webp',
-      A + '/ui/home/fn_tool.webp',
-      A + '/ui/home/fn_shop.webp',
-      A + '/ui/home/fn_moss.webp',
-      A + '/ui/home/fn_file.webp',
-      A + '/ui/star/star_on.webp',
-      A + '/ui/star/star_off.webp',
-      A + '/props/coin/coin.webp',
-      A + '/ui/combat/ic_kill.webp',
+      'assets/art/ui/logo/logo.webp',
+      'assets/art/scenes/01-bedroom/background_final.webp',
+      'assets/art/scenes/01-bedroom/background_after_turnover.webp',
+      'assets/art/scenes/01-bedroom/skin_mask_leg.webp',
+      'assets/art/scenes/scene5_river/background_final.webp',
+      'assets/art/ui/home/office_skyline.webp',
+      'assets/art/ui/star/star_on.webp',
+      'assets/art/ui/star/star_off.webp',
+      'assets/art/props/coin/coin.webp',
+      'assets/art/ui/combat/ic_kill.webp',
+      'assets/art/ui/combat/ic_sleep.webp',
+      'assets/art/ui/combat/ic_wrong.webp',
+      'assets/art/ui/combat/ic_combo.webp',
+      'assets/art/ui/combat/hand.webp',
+      'assets/art/ui/result/state_win.webp',
+      'assets/art/ui/result/state_low.webp',
+      'assets/art/ui/result/state_lose.webp',
+      'assets/art/ui/result/win_c.webp',
+      'assets/art/ui/result/lose_c.webp',
+      'assets/art/ui/result/ic_home.webp',
+      'assets/art/ui/card/card_panel_wide.webp',
+      'assets/art/scenes/01-bedroom/skin_mask_init.webp',
+      'local-assets/music-scene.webp',
+      'local-assets/music-customer.webp',
     ];
     let loaded = 0;
     const count = () => {

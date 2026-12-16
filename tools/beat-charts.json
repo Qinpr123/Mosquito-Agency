@@ -1,0 +1,909 @@
+{
+ "12": {
+  "no": 12,
+  "title": "节拍初夜",
+  "beatData": {
+   "waves": [
+    {
+     "name": "单拍 · 装甲",
+     "theme": "intro",
+     "devices": 1,
+     "bpm": 80,
+     "energy": 0.4,
+     "phrases": [
+      {
+       "t": "single",
+       "b": 2,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 4,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 6,
+       "d": 0
+      },
+      {
+       "t": "armor",
+       "b": 8,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 11,
+       "d": 0
+      },
+      {
+       "t": "cluster",
+       "b": 13,
+       "d": 0,
+       "n": 4
+      },
+      {
+       "t": "single",
+       "b": 16,
+       "d": 0
+      },
+      {
+       "t": "armor",
+       "b": 18,
+       "d": 0
+      },
+      {
+       "t": "cluster",
+       "b": 21,
+       "d": 0,
+       "n": 4
+      },
+      {
+       "t": "split",
+       "b": 24,
+       "d": 0,
+       "to": 0
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "13": {
+  "no": 13,
+  "title": "双轨换位",
+  "beatData": {
+   "waves": [
+    {
+     "name": "双轨 · 分裂",
+     "theme": "verse",
+     "devices": 2,
+     "bpm": 86,
+     "energy": 0.55,
+     "phrases": [
+      {
+       "t": "single",
+       "b": 2,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 4,
+       "d": 1
+      },
+      {
+       "t": "cluster",
+       "b": 6,
+       "d": 0,
+       "n": 4
+      },
+      {
+       "t": "split",
+       "b": 9,
+       "d": 1,
+       "to": 0
+      },
+      {
+       "t": "single",
+       "b": 13,
+       "d": 0
+      },
+      {
+       "t": "armor",
+       "b": 15,
+       "d": 1
+      },
+      {
+       "t": "split",
+       "b": 18,
+       "d": 0,
+       "to": 1
+      },
+      {
+       "t": "single",
+       "b": 22,
+       "d": 1
+      },
+      {
+       "t": "cluster",
+       "b": 24,
+       "d": 0,
+       "n": 4
+      },
+      {
+       "t": "single",
+       "b": 27,
+       "d": 1
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "14": {
+  "no": 14,
+  "title": "连线合奏",
+  "beatData": {
+   "waves": [
+    {
+     "name": "连线 · 双轨",
+     "theme": "verse",
+     "devices": 2,
+     "bpm": 86,
+     "energy": 0.55,
+     "phrases": [
+      {
+       "t": "line",
+       "b": 2,
+       "d": 0,
+       "n": 4
+      },
+      {
+       "t": "single",
+       "b": 7,
+       "d": 1
+      },
+      {
+       "t": "armor",
+       "b": 9,
+       "d": 0
+      },
+      {
+       "t": "cluster",
+       "b": 12,
+       "d": 1,
+       "n": 4
+      },
+      {
+       "t": "line",
+       "b": 15,
+       "d": 0,
+       "n": 4
+      },
+      {
+       "t": "single",
+       "b": 20,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "name": "四轨 · 合奏",
+     "theme": "drop",
+     "devices": 4,
+     "bpm": 92,
+     "energy": 0.8,
+     "phrases": [
+      {
+       "t": "single",
+       "b": 2,
+       "d": 0
+      },
+      {
+       "t": "armor",
+       "b": 4,
+       "d": 1
+      },
+      {
+       "t": "cluster",
+       "b": 7,
+       "d": 2,
+       "n": 4
+      },
+      {
+       "t": "split",
+       "b": 10,
+       "d": 3,
+       "to": 1
+      },
+      {
+       "t": "line",
+       "b": 14,
+       "d": 0,
+       "n": 4
+      },
+      {
+       "t": "single",
+       "b": 19,
+       "d": 2
+      },
+      {
+       "t": "armor",
+       "b": 21,
+       "d": 3
+      },
+      {
+       "t": "cluster",
+       "b": 24,
+       "d": 1,
+       "n": 4
+      },
+      {
+       "t": "split",
+       "b": 27,
+       "d": 2,
+       "to": 0
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "15": {
+  "no": 15,
+  "title": "引信长按",
+  "beatData": {
+   "waves": [
+    {
+     "name": "长按 · 动机",
+     "theme": "break",
+     "devices": 2,
+     "bpm": 90,
+     "energy": 0.45,
+     "phrases": [
+      {
+       "t": "hold",
+       "b": 2,
+       "d": 0,
+       "hold": 2
+      },
+      {
+       "t": "single",
+       "b": 6,
+       "d": 1
+      },
+      {
+       "t": "armor",
+       "b": 8,
+       "d": 0
+      },
+      {
+       "t": "cluster",
+       "b": 11,
+       "d": 1,
+       "n": 4
+      },
+      {
+       "t": "hold",
+       "b": 14,
+       "d": 0,
+       "hold": 2
+      },
+      {
+       "t": "single",
+       "b": 18,
+       "d": 1
+      },
+      {
+       "t": "split",
+       "b": 20,
+       "d": 0,
+       "to": 1
+      },
+      {
+       "t": "single",
+       "b": 24,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "name": "长按 · 四轨",
+     "theme": "drop2",
+     "devices": 4,
+     "bpm": 94,
+     "energy": 0.8,
+     "phrases": [
+      {
+       "t": "hold",
+       "b": 2,
+       "d": 1,
+       "hold": 2
+      },
+      {
+       "t": "single",
+       "b": 6,
+       "d": 0
+      },
+      {
+       "t": "cluster",
+       "b": 8,
+       "d": 3,
+       "n": 4
+      },
+      {
+       "t": "split",
+       "b": 11,
+       "d": 1,
+       "to": 2
+      },
+      {
+       "t": "armor",
+       "b": 14,
+       "d": 0
+      },
+      {
+       "t": "line",
+       "b": 17,
+       "d": 3,
+       "n": 4
+      },
+      {
+       "t": "hold",
+       "b": 22,
+       "d": 2,
+       "hold": 2
+      },
+      {
+       "t": "cluster",
+       "b": 26,
+       "d": 1,
+       "n": 4
+      },
+      {
+       "t": "single",
+       "b": 29,
+       "d": 3
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "16": {
+  "no": 16,
+  "title": "安眠终章",
+  "beatData": {
+   "audio": "The_Arcade_Swat.mp3",
+   "audioOffset": 0,
+   "waves": [
+    {
+     "name": "前奏 · 入夜",
+     "theme": "intro",
+     "devices": 1,
+     "bpm": 120,
+     "startBeat": 0.1,
+     "beats": 16,
+     "energy": 0.22,
+     "phrases": []
+    },
+    {
+     "name": "引子 · 底鼓登场",
+     "theme": "verse",
+     "devices": 2,
+     "bpm": 120,
+     "startBeat": 16.1,
+     "beats": 16,
+     "energy": 0.5,
+     "phrases": [
+      {
+       "t": "line",
+       "b": 0,
+       "d": 0,
+       "n": 4
+      },
+      {
+       "t": "line",
+       "b": 4,
+       "d": 1,
+       "n": 4
+      },
+      {
+       "t": "armor",
+       "b": 8,
+       "d": 0
+      },
+      {
+       "t": "split",
+       "b": 10,
+       "d": 1,
+       "to": 0
+      },
+      {
+       "t": "cluster",
+       "b": 12,
+       "d": 1
+      },
+      {
+       "t": "armor",
+       "b": 14,
+       "d": 0
+      }
+     ]
+    },
+    {
+     "name": "霓虹 · 拍点降下",
+     "theme": "drop",
+     "devices": 4,
+     "bpm": 120,
+     "startBeat": 32.1,
+     "beats": 32,
+     "energy": 0.86,
+     "phrases": [
+      {
+       "t": "line",
+       "b": 0,
+       "d": 0,
+       "n": 3
+      },
+      {
+       "t": "cluster",
+       "b": 5,
+       "d": 1
+      },
+      {
+       "t": "cluster",
+       "b": 9,
+       "d": 2
+      },
+      {
+       "t": "cluster",
+       "b": 14,
+       "d": 3
+      },
+      {
+       "t": "line",
+       "b": 16,
+       "d": 2,
+       "n": 3
+      },
+      {
+       "t": "cluster",
+       "b": 21,
+       "d": 0
+      },
+      {
+       "t": "cluster",
+       "b": 25,
+       "d": 1
+      },
+      {
+       "t": "armor",
+       "b": 30,
+       "d": 3
+      }
+     ]
+    },
+    {
+     "name": "月光 · 断拍",
+     "theme": "break",
+     "devices": 2,
+     "bpm": 120,
+     "startBeat": 64.1,
+     "beats": 16,
+     "energy": 0.32,
+     "phrases": [
+      {
+       "t": "single",
+       "b": 0,
+       "d": 0
+      },
+      {
+       "t": "line",
+       "b": 8,
+       "d": 1,
+       "n": 4
+      },
+      {
+       "t": "cluster",
+       "b": 12,
+       "d": 0
+      },
+      {
+       "t": "cluster",
+       "b": 13.5,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "name": "星浪 · 主歌",
+     "theme": "drop2",
+     "devices": 4,
+     "bpm": 120,
+     "startBeat": 80.1,
+     "beats": 32,
+     "energy": 0.88,
+     "phrases": [
+      {
+       "t": "armor",
+       "b": 0,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 3,
+       "d": 2
+      },
+      {
+       "t": "line",
+       "b": 4,
+       "d": 1,
+       "n": 3
+      },
+      {
+       "t": "single",
+       "b": 8,
+       "d": 3
+      },
+      {
+       "t": "armor",
+       "b": 13,
+       "d": 0
+      },
+      {
+       "t": "armor",
+       "b": 16,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 19,
+       "d": 3
+      },
+      {
+       "t": "line",
+       "b": 20,
+       "d": 2,
+       "n": 3
+      },
+      {
+       "t": "single",
+       "b": 24,
+       "d": 0
+      }
+     ]
+    },
+    {
+     "name": "星浪 · 变奏",
+     "theme": "drop2",
+     "devices": 4,
+     "bpm": 120,
+     "startBeat": 112.1,
+     "beats": 32,
+     "energy": 0.9,
+     "phrases": [
+      {
+       "t": "armor",
+       "b": 0,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 3,
+       "d": 2
+      },
+      {
+       "t": "single",
+       "b": 4,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 6,
+       "d": 3
+      },
+      {
+       "t": "armor",
+       "b": 8,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 11,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 12,
+       "d": 2
+      },
+      {
+       "t": "single",
+       "b": 14,
+       "d": 3
+      },
+      {
+       "t": "armor",
+       "b": 16,
+       "d": 2
+      },
+      {
+       "t": "single",
+       "b": 19,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 20,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 22,
+       "d": 3
+      },
+      {
+       "t": "armor",
+       "b": 24,
+       "d": 3
+      },
+      {
+       "t": "single",
+       "b": 27,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 28,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 30,
+       "d": 2
+      }
+     ]
+    },
+    {
+     "name": "云隙 · 呼吸",
+     "theme": "break",
+     "devices": 2,
+     "bpm": 120,
+     "startBeat": 144.1,
+     "beats": 32,
+     "energy": 0.32,
+     "phrases": [
+      {
+       "t": "single",
+       "b": 0,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 5.5,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 6.5,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 8,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 11.5,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 12.5,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 13.5,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 16,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 21.5,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 22.5,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 24,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 27.5,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 28.5,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 29.5,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 31,
+       "d": 0
+      }
+     ]
+    },
+    {
+     "name": "静夜 · 留白",
+     "theme": "intro",
+     "devices": 2,
+     "bpm": 120,
+     "startBeat": 176.1,
+     "beats": 32,
+     "energy": 0.2,
+     "phrases": [
+      {
+       "t": "single",
+       "b": 0,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 2.5,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 3,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 10.5,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 11,
+       "d": 1
+      },
+      {
+       "t": "single",
+       "b": 18.5,
+       "d": 0
+      }
+     ]
+    },
+    {
+     "name": "蓄势 · 过门",
+     "theme": "build",
+     "devices": 4,
+     "bpm": 120,
+     "startBeat": 208.1,
+     "beats": 16,
+     "energy": 0.82,
+     "phrases": [
+      {
+       "t": "armor",
+       "b": 2.5,
+       "d": 0
+      },
+      {
+       "t": "hold",
+       "b": 4,
+       "d": 3,
+       "hold": 2.5
+      },
+      {
+       "t": "armor",
+       "b": 8,
+       "d": 1
+      },
+      {
+       "t": "cluster",
+       "b": 10,
+       "d": 2
+      },
+      {
+       "t": "cluster",
+       "b": 12,
+       "d": 0
+      },
+      {
+       "t": "cluster",
+       "b": 13.5,
+       "d": 3
+      }
+     ]
+    },
+    {
+     "name": "终曲 · 安眠",
+     "theme": "finale",
+     "devices": 4,
+     "bpm": 120,
+     "startBeat": 224.1,
+     "beats": 24,
+     "energy": 0.98,
+     "phrases": [
+      {
+       "t": "armor",
+       "b": 0,
+       "d": 0
+      },
+      {
+       "t": "single",
+       "b": 3,
+       "d": 2
+      },
+      {
+       "t": "line",
+       "b": 4,
+       "d": 1,
+       "n": 3
+      },
+      {
+       "t": "single",
+       "b": 8,
+       "d": 3
+      },
+      {
+       "t": "armor",
+       "b": 13,
+       "d": 2
+      },
+      {
+       "t": "armor",
+       "b": 16,
+       "d": 3
+      },
+      {
+       "t": "single",
+       "b": 19,
+       "d": 1
+      },
+      {
+       "t": "line",
+       "b": 20,
+       "d": 0,
+       "n": 3
+      }
+     ]
+    },
+    {
+     "name": "尾奏 · 晚安",
+     "theme": "outro",
+     "devices": 2,
+     "bpm": 120,
+     "startBeat": 248.1,
+     "beats": 6,
+     "energy": 0.2,
+     "phrases": [
+      {
+       "t": "single",
+       "b": 0,
+       "d": 0
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

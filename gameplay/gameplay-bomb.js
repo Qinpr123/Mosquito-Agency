@@ -1,6 +1,6 @@
-// 炸弹蚊（type 3）：击杀后原地爆炸。
-//   - 在蚊堆里引爆 → 连锁炸死周围，清一片（爽）
-//   - 在客户身边引爆 → 误伤（睡眠 -8），逼玩家判断"现在爆合不合适"
+// 炸弹蚊（type 3）：
+//   - 手拍/点按击杀 → 原地爆炸：在蚊堆里引爆会连锁清场；离客户露肤区域太近 → 误伤扣睡眠
+//   - 被钩爪钩中（标记 _defused）→ 拖回绞盘安全拆弹，不爆炸、不连锁、不伤客户
 // 必须在 polish-frame.js 之后加载（它要包最外层的 die / draw）。
 (function () {
   const B = CONFIG.bomb;
@@ -9,10 +9,11 @@
   die = function (e) {
     if (e.dead) return;
     const isBomb = e.type === 3;
+    const defused = !!e._defused;
     const bx = e.x, by = e.y;
 
     _bombDieBase(e);          // 正常死亡：尸体 + 金币音
-    if (!isBomb) return;
+    if (!isBomb || defused) return;
 
     // 爆炸视觉 + 爆炸音
     fx.push({ x: bx, y: by, vx: 0, vy: 0, life: .5, maxLife: .5, explode: true });
@@ -24,10 +25,15 @@
       .slice(0, B.maxChain);
     for (const v of victims) die(v);
 
-    // 离客户太近 → 误伤
-    const nearSkin = Math.hypot(bx - skin.x, by - skin.y) < B.radius + skin.r;
-    const nearArm = Math.hypot(bx - arm.x, by - arm.y) < B.radius + arm.r;
-    if (nearSkin || nearArm) {
+    // 离客户太近 → 误伤（优先使用当前关卡的露肤蒙版，无蒙版/第三关回退到圆）
+    let nearSkin;
+    if (window.__maskActive !== false && window.__skin && window.__skin.ready) {
+      nearSkin = window.__skin.hitCircle(bx, by, B.radius);
+    } else {
+      nearSkin = Math.hypot(bx - skin.x, by - skin.y) < B.radius + skin.r ||
+        Math.hypot(bx - arm.x, by - arm.y) < B.radius + arm.r;
+    }
+    if (nearSkin) {
       sleep = Math.max(0, sleep - B.hurtSleep);
       wrong++; combo = 0;
       say('炸弹蚊在客户旁边炸了！睡眠 -' + B.hurtSleep);
