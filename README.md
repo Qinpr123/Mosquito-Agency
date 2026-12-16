@@ -2,6 +2,14 @@
 
 12 月 15 日交接版的 4 位委托人、16 关、4 套工具，沿用仓库根目录结构与第一版开场。逻辑画布 960×540。测试模式默认全开，委托簿上可切换为正常解锁。游戏存档在当前浏览器内，域名、端口或文件位置改变时存档可能不同。
 
+## 直接试玩
+
+[下载单文件 Demo](https://github.com/Qinpr123/Mosquito-Agency/raw/refs/heads/art/v2-integration/dist/灭蚊事务所-V2-美术整合.html)。保存后用浏览器打开，无需安装 Python。已克隆项目时双击 `dist/灭蚊事务所-V2-美术整合.html` 即可。
+
+## 两台电脑接续开发
+
+首次拉取使用 `git clone --branch art/v2-integration https://github.com/Qinpr123/Mosquito-Agency.git`。换回已有仓库的电脑时，先确认工作区干净，执行 `git switch art/v2-integration` 和 `git pull --ff-only origin art/v2-integration`。修改源码后重新打包，把代码、素材和新版 HTML 一起提交并推送到同一分支。
+
 ## 本地运行
 
 在仓库根目录用 Python 3.10 或以上版本执行以下命令。第一条打包，第二条预览源码。
@@ -11,7 +19,7 @@ python tools/build_demo.py
 python -m http.server 8767 --bind 127.0.0.1
 ```
 
-打开 <http://127.0.0.1:8767/>，调界面时用 <http://127.0.0.1:8767/?skipIntro> 跳过片头。改源码后刷新预览，交付前重新打包。直接双击 `dist/灭蚊事务所-V2-美术整合.html` 即可试玩。dist 为生成物，未纳入版本管理。
+打开 <http://127.0.0.1:8767/>，调界面时用 <http://127.0.0.1:8767/?skipIntro> 跳过片头。改源码后刷新预览，交付前重新打包。直接双击 `dist/灭蚊事务所-V2-美术整合.html` 即可试玩。仅该单文件 Demo 纳入版本管理。
 
 全开模式访问 <http://127.0.0.1:8767/tools/smoke.html>，自动检查源码和单文件的首页、接单、各关工具、返回及离线资源。此检查不覆盖每关胜负、触屏手感或节拍同步。
 
@@ -51,7 +59,7 @@ assets/fonts/       中文显示字体
 
 ## 12 月 17 日跨设备交接
 
-分支为 `art/v2-integration`。克隆后按上面的本地运行步骤重新打包即可，运行游戏不需要方舟密钥。浏览器存档不会随 Git 同步。
+分支为 `art/v2-integration`。克隆后可直接打开已打包的 HTML，运行游戏不需要方舟密钥。浏览器存档不会随 Git 同步。
 
 - 已接入天台、来电、活页簿、三个入口的打开状态和装修预览。首页样式在 `ui/art.css`，装修在 `ui/estate.js`，接单和翻页在 `gameplay/gameplay-levels.js`。
 - 待用户选稿后再接入。查看 `assets/sources/jimeng/` 中 C1 铜环相册、C2 索引册、D1 翻盖木匣、D2 抽屉木匣、E1 样品柜、E2 脚手架。保留天台和导航，逐个面板确认。[即梦画布](https://jimeng.jianying.com/ai-tool/ai-canvas/388874d3-2d5d-4fd2-8b53-2e657f1b8b46)
