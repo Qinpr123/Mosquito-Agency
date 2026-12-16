@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>灭蚊事务所 · 入口与关卡检查</title>
+<style>body{background:#172334;color:#ffe6ab;font:16px system-ui}iframe{border:none}pre{white-space:pre-wrap}</style>
+<pre id="log">正在检查源码与离线包</pre>
+<iframe width="960" height="540" title="关卡检查"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const log = text => document.querySelector('#log').textContent += '\n' + text;
+function check(ok, message) { if (!ok) throw new Error(message); }
+async function run(path, offline) {
+  const loaded = new Promise(resolve => frame.onload = resolve);
+  frame.src = path;
+  await loaded;
+  const w = frame.contentWindow;
+  const d = w.document;
+  const errors = [];
+  w.addEventListener('error', e => errors.push(e.message || e.target.src?.slice(0, 100)), true);
+  const click = selector => {
+    const node = d.querySelector(selector);
+    check(node && !node.disabled && node.offsetWidth, '找不到可用按钮 ' + selector);
+    node.click();
+  };
+  const nextFrame = () => new Promise(resolve => w.requestAnimationFrame(() => w.requestAnimationFrame(resolve)));
+  check(w.__ALL_LEVELS?.length === 16, '关卡配置未就绪，请先运行打包脚本');
+  check(w.__getTestAll(), '请用全关卡测试模式运行，建议使用独立端口');
+  await w.__bootReady;
+  click('#skipIntro');
+  await new Promise(resolve => setTimeout(resolve, 520));
+  check(!d.querySelector('#intro'), '片头未关闭');
+  check(d.querySelectorAll('[data-client]').length === 4, '委托簿数量不符');
+  const rect = selector => d.querySelector(selector).getBoundingClientRect();
+  check(rect('.dh-dispatch').right < rect('.dh-workshop').left, '工具间挡住了委托簿');
+  check(Array.from(d.images).every(im => im.naturalWidth), '首页存在加载失败的图片');
+  if (offline) {
+    check(w.SFX_DATA?.hit && w.BGM_DATA?.night && w.FONT_CN_DATA, '缺少内嵌资源');
+    check(!d.querySelector('script[src],link[rel=stylesheet]'), '仍有外链脚本或样式');
+  }
+  const done = new Set();
+  for (const {id, nights} of w.__COMMISSIONS) {
+    click('[data-client="' + id + '"]');
+    const list = d.querySelector('.dh-cnights');
+    check(list.scrollHeight <= list.clientHeight + 1, id + ' 委托单被裁切');
+    for (const no of nights) {
+      click('[data-lv="' + no + '"]');
+      click('.dh-brief-go');
+      await nextFrame();
+      const tool = w.__ALL_LEVELS.find(lv => lv.no === no).defaultTool;
+      check(w.__currentLevel === no && w.__currentTool === tool && !w.__homeShowing, '进入关卡失败 L' + no);
+      check(d.querySelector('#hit').offsetWidth, '缺少操作键 L' + no);
+      if (offline && no === 16) check(w.__beatData.audio.startsWith('data:audio/mpeg'), '缺少终章曲目');
+      click('header b');
+      check(w.__homeShowing, '返回失败 L' + no);
+      check(!errors.length, 'L' + no + ' ' + errors.join(', '));
+      done.add(no);
+    }
+    click('.dh-cback');
+  }
+  check(done.size === 16, '有遗漏关卡');
+  if (offline) check(!w.performance.getEntriesByType('resource').some(r => /^https?:/.test(r.name)), '离线包请求外部文件');
+  log((offline ? '单文件' : '源码') + '通过 · 4 个委托人、16 关接单与返回');
+}
+(async () => {
+  await run('../index.html', false);
+  await run('../dist/灭蚊事务所-V2-美术整合.html', true);
+  log('全部通过');
+})().catch(e => log('失败 · ' + e.message));
+</script>

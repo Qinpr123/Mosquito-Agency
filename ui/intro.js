@@ -2,6 +2,8 @@
 // 覆盖在出诊准备面板之上；播完自动移除。
 (function () {
   const main = document.querySelector('main');
+  // 迭代美术时可以直接刷新到委托簿，不改存档或解锁状态。
+  if (new URLSearchParams(location.search).has('skipIntro')) return;
   const LINES = [
     '六月的雨下不透，闷得人睡不着。',
     '老陈把开了二十年的「灭蚊事务所」留给了你。',
@@ -70,6 +72,7 @@
   const fallback = new Promise((r) => setTimeout(r, 9000));
   Promise.race([ready, fallback]).then(() => {
     requestAnimationFrame(() => {
+      if (done) return;
       bar.style.width = '100%';
       next();
     });
