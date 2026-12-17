@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "2",
+  "ok": true,
+  "data": {
+    "consumptionSubject": {
+      "kind": "personal"
+    },
+    "node": {
+      "projectId": "388874d3-2d5d-4fd2-8b53-2e657f1b8b46",
+      "nodeId": "node_e285zkr327",
+      "type": "image",
+      "title": "D1a 工具间｜去蓝卡",
+      "tags": [],
+      "status": "empty",
+      "upstreamNodeIds": [
+        "node_8hcn1hcm7y"
+      ],
+      "downstreamNodeIds": [],
+      "executionDependencyNodeIds": [
+        "node_8hcn1hcm7y"
+      ],
+      "resources": [],
+      "generation": {
+        "mode": "i2i",
+        "prompt": "原图局部修图，输出同构图完整横屏游戏截图。仅移除右下角斜放在翻盖木匣上的蓝色盾徽卡片和它的投影。自然补全遮挡处的深色内衬、右下角节拍盒完整金边方格和木箱边框。保留四件工具和等级，四格完整等大，右下角干净无遮挡。除此以外严格保持原图天台、猫、左侧导航、顶部栏、全部文字、图标、色调、比例和视角不变，不裁切。",
+        "model": "seedream_5.5",
+        "ratio": "16:9",
+        "resolution": "2K",
+        "outputCount": 1,
+        "references": [
+          {
+            "kind": "node",
+            "id": "node_8hcn1hcm7y",
+            "type": "image",
+            "title": "D1 工具间｜翻盖木匣",
+            "writebackSupported": true
+          }
+        ],
+        "promptParts": [
+          {
+            "kind": "text",
+            "text": "原图局部修图，输出同构图完整横屏游戏截图。仅移除右下角斜放在翻盖木匣上的蓝色盾徽卡片和它的投影。自然补全遮挡处的深色内衬、右下角节拍盒完整金边方格和木箱边框。保留四件工具和等级，四格完整等大，右下角干净无遮挡。除此以外严格保持原图天台、猫、左侧导航、顶部栏、全部文字、图标、色调、比例和视角不变，不裁切。"
+          }
+        ],
+        "writebackSupported": true,
+        "writebackBlockers": []
+      },
+      "layout": {
+        "x": 2186.667,
+        "y": 3631.6609779750925,
+        "width": 568.889,
+        "height": 320
+      },
+      "resourceObservedAtMs": 1797476797832
+    },
+    "mutation": {
+      "action": "create",
+      "savedDraftVersion": 81,
+      "effectiveGeneration": {
+        "mode": "i2i",
+        "model": "5.5",
+        "ratio": "16:9",
+        "resolution": "2K",
+        "outputCount": 1
+      }
+    },
+    "quote": {
+      "maxCredits": 6,
+      "draftVersion": 81,
+      "confirmable": true,
+      "confirmationRequired": false
+    },
+    "submission": {
+      "submitId": "77137db9-cd10-49fa-b4f5-edee9b166e0d",
+      "state": "accepted",
+      "resources": [
+        {
+          "resourceId": "a05a2358-d464-41ac-8aca-6c9ccabb5030"
+        }
+      ]
+    }
+  },
+  "meta": {
+    "requestId": "20261217110638FCB8E741EBEB778D725D"
+  }
+}

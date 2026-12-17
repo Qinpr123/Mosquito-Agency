@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "2",
+  "ok": true,
+  "data": {
+    "consumptionSubject": {
+      "kind": "personal"
+    },
+    "node": {
+      "projectId": "388874d3-2d5d-4fd2-8b53-2e657f1b8b46",
+      "nodeId": "node_n9pwbwwk9s",
+      "type": "image",
+      "title": "H3 烟蓝半透匣",
+      "tags": [],
+      "status": "empty",
+      "upstreamNodeIds": [],
+      "downstreamNodeIds": [],
+      "executionDependencyNodeIds": [],
+      "resources": [],
+      "generation": {
+        "mode": "i2i",
+        "prompt": "依据参考图做《灭蚊事务所》完整16:9游戏界面设计稿。保留图中夜色南方老街屋顶、招牌、左侧入口、顶栏和暖灯，背景略暗。重点改造中央UI：一个完整的横向工具匣，居中宽约画面的72%，高度约70%，四周清楚留出天台。左侧演示、右侧技能升级和底部四项技能必须全部置于同一个匣内，消除浮在外面的卡片。仅极细包边和零星铜角，轻盈留白，非厚重木桌，非工业科技。左上写“手拍”、已升级0/12、回工具间。左中只画一只和参考图相同的卡通人类手掌，五指张开、浅蓝袖口，追拍一只小蚊子，带轻巧弧线。禁止苍蝇拍、球拍、网拍和其他武器。右侧移动速度，三档+10%、+22%、+35%，资金升级按钮。下方内嵌四个小技能位：移动速度、攻击范围、防误伤、震荡，各三个小点。上世纪九十年代南方小城，温暖手绘插画，字大清晰。最轻盈的烟蓝色半透明工具匣，能透见背后温暖屋影，边框仅由四角磨旧的小铜片和极细虚线暗示，暖色侧光，右侧浅金字，底部四个半透皮革浅凹位，整体疏朗。",
+        "model": "seedream_5.5",
+        "ratio": "16:9",
+        "resolution": "2K",
+        "outputCount": 1,
+        "references": [
+          {
+            "kind": "resource",
+            "id": "8ddeafd5-463b-4714-b7ff-a7220a7dfc8c",
+            "type": "image",
+            "writebackSupported": true
+          }
+        ],
+        "promptParts": [
+          {
+            "kind": "text",
+            "text": "依据参考图做《灭蚊事务所》完整16:9游戏界面设计稿。保留图中夜色南方老街屋顶、招牌、左侧入口、顶栏和暖灯，背景略暗。重点改造中央UI：一个完整的横向工具匣，居中宽约画面的72%，高度约70%，四周清楚留出天台。左侧演示、右侧技能升级和底部四项技能必须全部置于同一个匣内，消除浮在外面的卡片。仅极细包边和零星铜角，轻盈留白，非厚重木桌，非工业科技。左上写“手拍”、已升级0/12、回工具间。左中只画一只和参考图相同的卡通人类手掌，五指张开、浅蓝袖口，追拍一只小蚊子，带轻巧弧线。禁止苍蝇拍、球拍、网拍和其他武器。右侧移动速度，三档+10%、+22%、+35%，资金升级按钮。下方内嵌四个小技能位：移动速度、攻击范围、防误伤、震荡，各三个小点。上世纪九十年代南方小城，温暖手绘插画，字大清晰。最轻盈的烟蓝色半透明工具匣，能透见背后温暖屋影，边框仅由四角磨旧的小铜片和极细虚线暗示，暖色侧光，右侧浅金字，底部四个半透皮革浅凹位，整体疏朗。"
+          }
+        ],
+        "writebackSupported": true,
+        "writebackBlockers": []
+      },
+      "layout": {
+        "x": 3644.445,
+        "y": 0,
+        "width": 568.889,
+        "height": 320
+      },
+      "resourceObservedAtMs": 1797494002838
+    },
+    "mutation": {
+      "action": "create",
+      "savedDraftVersion": 97,
+      "effectiveGeneration": {
+        "mode": "i2i",
+        "model": "5.5",
+        "ratio": "16:9",
+        "resolution": "2K",
+        "outputCount": 1
+      }
+    },
+    "quote": {
+      "maxCredits": 6,
+      "draftVersion": 97,
+      "confirmable": true,
+      "confirmationRequired": false
+    },
+    "submission": {
+      "submitId": "67b9896d-75b1-4c88-9bf0-58b9b91b8292",
+      "state": "accepted",
+      "resources": [
+        {
+          "resourceId": "1e10dfa2-7348-42f9-b1e5-c689cd498fe0"
+        }
+      ]
+    }
+  },
+  "meta": {
+    "requestId": "2026121715532321951A0A3B1CBC9D85F2"
+  }
+}

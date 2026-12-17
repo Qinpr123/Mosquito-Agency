@@ -4,6 +4,8 @@
 
 ## 直接试玩
 
+换电脑后可双击根目录的「双击试玩灭蚊事务所.html」跳过片头。打开「review/index.html」浏览本地素材。review 还保存了 12 月 17 日的试玩快照、选稿、反馈截图、即梦回执与分阶段调试脚本。历史脚本中有一次性源码修改操作，请勿批量运行。验收以 tools/smoke.html 为准，后续构建以 dist 为准。
+
 [下载单文件 Demo](https://github.com/Qinpr123/Mosquito-Agency/raw/refs/heads/art/v2-integration/dist/灭蚊事务所-V2-美术整合.html)。保存后用浏览器打开，无需安装 Python。已克隆项目时双击 `dist/灭蚊事务所-V2-美术整合.html` 即可。
 
 ## 两台电脑接续开发

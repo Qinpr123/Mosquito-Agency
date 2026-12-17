@@ -1,0 +1,19 @@
+{
+  "operationRef": "e5f232a6-f083-4e26-9f74-b951b589bf73",
+  "state": "succeeded",
+  "resources": [
+    {
+      "sourceProjectId": "388874d3-2d5d-4fd2-8b53-2e657f1b8b46",
+      "resourceId": "2f009e81-2dff-446e-a21f-a8e872b0c7b7",
+      "state": "succeeded",
+      "width": 2560,
+      "height": 1440,
+      "format": "png"
+    }
+  ],
+  "submissionOutcome": "accepted",
+  "submission": {
+    "state": "completed",
+    "resubmittable": false
+  }
+}

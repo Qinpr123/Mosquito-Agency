@@ -1,0 +1,12 @@
+const fs=require('fs'),f='gameplay/gameplay-levels.js';
+let s=fs.readFileSync(f,'utf8');
+const parts={hand:[12,0,9,13],hook:[1,2,3,14],gun:[4,5,6,7],beat:[8,9,10,11]};
+const map=Object.entries(parts).map(([k,a])=>'    '+k+': ['+a.map(i=>"'assets/art/ui/home/part-"+i+".webp'").join(', ')+']').join(',\n');
+s=s.replace('  function toolTreeHtml(key) {','  const partArt = {\n'+map+'\n  };\n  function toolTreeHtml(key) {');
+let a=s.indexOf('        ${b.short}<small>'),b=s.indexOf('    }).join',a);
+s=s.slice(0,a)+'        <img alt="" src="${partArt[key][i]}"><span>${b.short}<small>${!owned?"未解锁":n===3?"已满级":n?"已改装 "+n+"/3":"未改装"}</small></span></button>`;\n'+s.slice(b);
+a=s.indexOf('    const rack=TOOL_KEYS');b=s.indexOf('    return `<div class="dh-veil sk-veil"',a);
+s=s.slice(0,a)+s.slice(b);
+s=s.replace('<img class="display-tool" alt="${T.name}" src="${shelfArt[key]}">','<div class="preview-action demo-${key}" aria-hidden="true"><img class="demo-bug" alt="" src="assets/art/ui/book/bug-stamp.webp"><img class="display-tool" alt="" src="${shelfArt[key]}"><i></i></div>').replace('<span class="bench-stamp">灭蚊事务所</span>','').replace('<strong>改装工单</strong>','<strong>${br.short}</strong>').replace('      <div class="tracks">${diagram}</div>','').replace('aria-label="工具解锁状态">${rack}','aria-label="当前工具的改装路线">${diagram}').replace("next?'仅提升所选能力'","next?'下一阶 · '+(count+1)+'/3'");
+a=s.indexOf("    root.querySelectorAll('[data-pick]");b=s.indexOf("    root.querySelectorAll('.branch')",a);s=s.slice(0,a)+s.slice(b);
+fs.writeFileSync(f,s);
