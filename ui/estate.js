@@ -17,14 +17,15 @@
     ['发光灯箱','铝框玻璃门','双屏工作台','石阶钢扶手','石材立面'],
     ['鎏金大字','全景落地窗','大理石前台','灯带玻璃梯','玻璃幕墙']
   ];
-  const drafts=[
-    'M3 7H29V23H3Z M7 11H25V19H7Z M9 4V7 M23 4V7 M9 23V28 M23 23V28',
-    'M5 28V4H27V28Z M16 4V28 M5 14H27 M11 4V14 M21 4V14 M12 19V21 M20 19V21',
-    'M3 13H29V16H3Z M5 16V28 M27 16V28 M17 16V25H27 M17 20H27 M8 13V8L14 4L18 8 M15 10L20 6 M22 13V9H26V13',
-    'M3 28V23H10V18H17V13H24V8H30 M3 18L25 2 M5 18V22 M14 11V17 M23 5V12',
-    'M3 6H29V26H3Z M3 13H29 M3 20H29 M11 6V13 M21 6V13 M16 13V20 M11 20V26 M21 20V26'
-  ].map(d=>'<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>');
-  const costs = [[4,7,5,8,10],[8,12,10,14,16],[12,18,14,20,24],[18,26,22,30,36]];
+  const models = [
+    ['assets/art/ui/home/mini-1-0.webp', 'assets/art/ui/home/mini-1-1.webp', 'assets/art/ui/home/mini-1-2.webp', 'assets/art/ui/home/mini-1-3.webp', 'assets/art/ui/home/mini-1-4.webp'],
+    ['assets/art/ui/home/mini-2-0.webp', 'assets/art/ui/home/mini-2-1.webp', 'assets/art/ui/home/mini-2-2.webp', 'assets/art/ui/home/mini-2-3.webp', 'assets/art/ui/home/mini-2-4.webp'],
+    ['assets/art/ui/home/mini-3-0.webp', 'assets/art/ui/home/mini-3-1.webp', 'assets/art/ui/home/mini-3-2.webp', 'assets/art/ui/home/mini-3-3.webp', 'assets/art/ui/home/mini-3-4.webp'],
+    ['assets/art/ui/home/mini-4-0.webp', 'assets/art/ui/home/mini-4-1.webp', 'assets/art/ui/home/mini-4-2.webp', 'assets/art/ui/home/mini-4-3.webp', 'assets/art/ui/home/mini-4-4.webp']
+  ];
+  // Full renovations cost 160 / 200 / 240 / 300. A 66-fund start buys at most two parts.
+  const costs = [[24,32,28,36,40],[30,40,35,45,50],[36,48,42,54,60],[45,60,50,65,80]];
+  const cash = amount => '<span class="fund-price"><img src="assets/art/ui/home/icon_fund.webp" alt="资金">'+amount+'</span>';
   const key = 'mosq.estate.v1';
   const rects = [
     [[240,101,88,34],[165,137,145,88],[256,182,42,34],[180,229,189,165]],
@@ -47,10 +48,16 @@
     let html='<i style="background-image:url('+art[wall]+')"></i>';
     if(sign!==wall) html+=patch(sign,rects[sign][0],dst[0]);
     if(door!==wall) {
-      html+=patch(door,rects[door][1],dst[1]);
+      if(door===1 && wall===0){
+        // Keep the railing and its checked cloth outside the doorway.
+        html+=patch(1,[180,120,110,65],[256,137,43,82],
+          '0 0,100% 2%,98% 36%,86% 39%,86% 51%,98% 49%,95% 97%,0 100%,0 78%,18% 78%,18% 66%,0 64%,0 44%,30% 39%,30% 27%,0 32%');
+      }else html+=patch(door,rects[door][1],dst[1],'2% 1%,98% 1%,99% 94%,3% 99%');
       html+=patch(door,windows[door],windows[wall]);
     }
-    if(desk!==door) {
+    if(wall===0 && door===1 && desk===0){
+      html+=patch(0,[257,181,39,36],[256,182,42,35],'0 12%,58% 0,100% 7%,100% 89%,58% 100%,0 83%');
+    }else if(desk!==door) {
       const [x,y,w,h]=rects[door][1], [sx,sy,sw,sh]=rects[door][2], [a,b,c,d]=dst[1];
       html+=patch(desk,rects[desk][2],[a+(sx-x)*c/w,b+(sy-y)*d/h,sw*c/w,sh*d/h]);
     }
@@ -60,11 +67,16 @@
   }
   function read() {
     try {
-      const v=JSON.parse(localStorage.getItem(key));
+      const v=JSON.parse(window.gameSave.getItem(key));
       if(Array.isArray(v)&&v.length===5&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=4)&&Math.max(...v)-Math.min(...v)<=1) return v;
     } catch {}
     return [0,0,0,0,0];
   }
+  const reputation = cost => Math.max(1,Math.round(cost/20));
+  const requests = [
+    '招牌都褪色啦，换块新的好招揽生意！','风从门缝钻进来啦，换扇门吧！',
+    '账本快摞不下了，添张新桌吧！','楼梯又吱呀响了，修一修吧！','雨季快到了，给外墙挡挡雨吧！'
+  ];
   function purchase(levels,i,funds) {
     const t=Math.min(...levels);
     if(t>=4 || levels[i]!==t || !Number.isInteger(i) || i<0 || i>=5) return false;
@@ -72,10 +84,11 @@
     if(funds<price || read().join()!==levels.join()) return false;
     const next=levels.slice(); next[i]++;
     try {
-      if((Number(localStorage.getItem('mosq.coins'))||0)!==funds) return false;
-      localStorage.setItem(key,JSON.stringify(next));
-      try { localStorage.setItem('mosq.coins',String(funds-price)); }
-      catch(e) { localStorage.setItem(key,JSON.stringify(levels)); throw e; }
+      if((Number(window.gameSave.getItem('mosq.coins'))||0)!==funds) return false;
+      const rep=Number(window.gameSave.getItem('mosq.rep'))||0;
+      window.gameSave.setItem(key,JSON.stringify(next));
+      try { window.gameSave.setItem('mosq.coins',String(funds-price));window.gameSave.setItem('mosq.rep',String(rep+reputation(price))); }
+      catch(e) { window.gameSave.setItem(key,JSON.stringify(levels));window.gameSave.setItem("mosq.coins",String(funds)); throw e; }
       return true;
     } catch { return false; }
   }
@@ -87,7 +100,7 @@
     home.append(layer,panel);
     const entry=document.createElement('button');
     entry.className='estate-open';
-    entry.innerHTML='<i class="art-cut"></i>';
+    entry.innerHTML='<i class="art-cut"></i><span>装修</span>';
     (home.querySelector('.roof-nav') || home).appendChild(entry);
     entry.onclick=()=>{
       const root=home.parentNode;
@@ -100,6 +113,7 @@
       (open ? panel.querySelector('.estate-close') : entry).focus({preventScroll:true});
     };
     const menu=home.querySelector('.roof-menu');
+    home.querySelector('.office-cat').addEventListener('click',e=>{if(!panel.hidden){e.stopImmediatePropagation();const first=panel.querySelector('[data-part]:not(:disabled)');if(first)first.click()}},true);
     function draw(open=false,selected=-1,msg='') {
       const levels=read(), t=Math.min(...levels), max=t===4;
       const remaining=levels.filter(x=>x===t).length;
@@ -121,23 +135,33 @@
       }
       const options=parts.map((name,i)=>{
         const owned=max||levels[i]>t;
-        return '<button data-part="'+i+'" '+(owned?'disabled':'')+' class="'+(selected===i?'chosen':'')+'">'+drafts[i]+'<span>'+name+'</span><b>'+
-          catalog[Math.min(4,t+1)][i]+'</b><em>'+(owned?'已装':costs[t][i]+' 金')+'</em></button>';
+        return '<button data-part="'+i+'" '+(owned?'disabled':'')+' class="'+(selected===i?'chosen':'')+'"><img alt="'+name+'" src="'+models[Math.min(t,3)][i]+'"><b>'+
+          catalog[Math.min(4,t+1)][i]+'</b><em>'+(owned?'已装':cash(costs[t][i]))+'</em></button>';
       }).join('');
       const price=selected>=0 ? costs[t][selected] : 0;
-      panel.innerHTML='<div class="estate-head"><strong>'+title+'</strong><button class="estate-close">返回</button></div>'+
-        '<div class="estate-goal">'+(max?'已完成全部翻新':'再换 '+remaining+' 件 → '+titles[t+1])+'</div>'+
-        '<div class="estate-list">'+options+'<div class="plan-mark"><b>'+(max?5:5-remaining)+'/5</b>已翻新</div></div><div class="estate-note" role="status">'+
-        (msg||(max?'五项均已满级':selected<0?'任选一项预览，确认后扣款':'预览中 · '+catalog[t+1][selected]))+'</div>'+
+      const cat=home.querySelector('.office-cat span');
+      const suggest=max?-1:levels.findIndex(v=>v===t);
+      const hint=max?'全都修好啦，辛苦喵！':t===0?requests[suggest]:'再添个'+catalog[t+1][suggest]+'，街坊一定喜欢！';
+      cat.textContent=msg||(selected<0?hint+(funds<(costs[t]?.[suggest]||0)?' 去接单攒钱吧！':''):
+        '花 '+price+' 资金，声誉 +'+reputation(price)+(funds<price?'。先去接单吧！':'。'));
+      panel.innerHTML='<div class="stage-sign"><small>Lv.'+(t+1)+'</small><strong>'+titles[t]+'</strong><b>'+(max?5:5-remaining)+'/5</b></div>'+
+        '<button class="estate-close">↶ 返回事务所</button>'+
+        '<div class="estate-list">'+options+'</div>'+
         '<button class="estate-pay seal" '+(selected<0||funds<price?'disabled':'')+'>'+
-        (max?'已满级':selected<0?'选择装修项目':funds<price?'还差 '+(price-funds)+' 资金':'确认兑换 · '+price+' 资金')+'</button>';
+        '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ece0c4" stroke="#653715" stroke-width="2" d="M28 11a8 8 0 0 1-10 8L8 29a4 4 0 0 1-5-5l11-10A8 8 0 0 1 24 4l-6 6 4 5 6-6Z"/></svg>'+
+        (max?'已满级':selected<0?'确认':funds<price?'请支付 '+cash(price):'确认 '+cash(price))+'</button>';
+      if(msg)panel.querySelector('.estate-pay').classList.add('turned');
       panel.querySelector('.estate-close').onclick=()=>{draw();entry.focus({preventScroll:true});};
       panel.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>draw(true,Number(b.dataset.part)===selected?-1:Number(b.dataset.part)));
       panel.querySelector('.estate-pay').onclick=()=>{
         if(selected<0) return;
         const ok=purchase(levels,selected,funds);
         home.parentNode.querySelector('.dw-pill em').textContent=fundNow();
-        draw(true,-1,ok?(remaining===1?'升级完成 · '+titles[t+1]:'已换装 · '+catalog[t+1][selected]):'未扣款，请检查存档和余额');
+        home.parentNode.querySelector('.dw-pill.rep em').textContent=Number(window.gameSave.getItem('mosq.rep'))||0;
+        draw(true,-1,ok?'花了 '+price+' 资金，声誉 +'+reputation(price)+'！':'未扣款，请检查余额。');
+        const receipt=home.querySelector('.office-cat span');
+        const text=receipt.textContent;
+        setTimeout(()=>{if(panel.isConnected&&!panel.hidden&&receipt.textContent===text&&!panel.querySelector('.chosen'))draw(true)},2400);
       };
     }
     draw();

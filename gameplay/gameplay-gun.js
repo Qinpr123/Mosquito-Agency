@@ -224,7 +224,7 @@
     fx.push({ x: h.x, y: h.y - 18, vx: 0, vy: -26, life: justDone ? 1.25 : .95, maxLife: justDone ? 1.25 : .95, popup: justDone ? '旧物集齐！拼成「节拍诱蚊盒」' : '旧物 · ' + h.short + ' +' + val + ' 金币', cyan: justDone });
     fx.push({ x: h.x, y: h.y, vx: 0, vy: 0, life: .55, maxLife: .55, ring: true, ringColor: '#ffe3a0' });
     gunTone('treasure');
-    if (justDone) say('三件旧物集齐，已拼成新工具「节拍诱蚊盒」！新委托人 · 音乐人「天台录音棚」已可接单');
+    if (justDone) say('三件旧物集齐，已拼成新工具「节拍诱蚊盒」！天台录音棚的音乐人发来了委托');
     else if (rc && rc.first) say('找回' + h.name + '！金币 +' + val + ' · 旧镜零件 ' + rc.count + '/3 已入库');
     else say('找回' + h.name + '！金币 +' + val + (rc ? ' · 旧物 ' + rc.count + '/3' : ''));
   }

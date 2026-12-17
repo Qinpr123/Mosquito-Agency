@@ -44,10 +44,14 @@ async function run(path, offline) {
   const done = new Set();
   for (const {id, nights} of w.__COMMISSIONS) {
     click('[data-client="' + id + '"]');
-    const list = d.querySelector('.dh-cnights');
-    check(list.scrollHeight <= list.clientHeight + 1, id + ' 委托单被裁切');
+    check(visible('.call-veil .brief-agent') && visible('.brief-next'), id + ' 缺少经纪人或玩法页');
+    click('.dh-brief-back');
     for (const no of nights) {
-      click('[data-lv="' + no + '"]');
+      const jump = d.querySelector('.mode-bar select');
+      jump.value = no;
+      jump.dispatchEvent(new w.Event('change'));
+      click('[data-tab=goals]');click('[data-tab=route]');
+      check(d.querySelector('.job-tool img').src === d.querySelector('.dh-brief-go i img:last-child').src, '出发武器不一致 L' + no);
       click('.dh-brief-go');
       await nextFrame();
       const tool = w.__ALL_LEVELS.find(lv => lv.no === no).defaultTool;
@@ -58,10 +62,8 @@ async function run(path, offline) {
       check(w.__homeShowing, '返回失败 L' + no);
       check(!errors.length, 'L' + no + ' ' + errors.join(', '));
       click('.roof-book');
-      click('[data-client=' + id + ']');
       done.add(no);
     }
-    click('.dh-cback');
   }
   check(done.size === 16, '有遗漏关卡');
   if (offline) check(!w.performance.getEntriesByType('resource').some(r => /^https?:/.test(r.name)), '离线包请求外部文件');

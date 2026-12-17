@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 365 410">
+<defs>
+ <linearGradient id="iron">
+  <stop stop-color="#222931"/><stop offset=".18" stop-color="#626561"/><stop offset=".32" stop-color="#9a9381"/><stop offset=".46" stop-color="#5a6060"/><stop offset=".84" stop-color="#34383b"/><stop offset="1" stop-color="#171e23"/>
+ </linearGradient>
+ <linearGradient id="oak" x2="0" y2="1">
+  <stop stop-color="#65402a"/><stop offset=".32" stop-color="#b37342"/><stop offset=".94" stop-color="#e0a660"/><stop offset="1" stop-color="#ffce86"/>
+ </linearGradient>
+ <pattern id="wood" width="52" height="162" patternUnits="userSpaceOnUse">
+  <rect width="52" height="162" fill="#633d29"/>
+  <path d="M1 0v162M50 0v162" stroke="#301d17" stroke-width="2"/>
+  <path d="M3 0v162M8 0q-4 87 0 162M37 0c8 45-10 94 0 162M19 0q-9 51 0 87t0 75" fill="none" stroke="#ebae69" opacity=".17"/>
+  <path d="M31 0c6 56-15 85 0 162M45 0q-7 72 0 162" fill="none" stroke="#341d14" opacity=".5"/>
+  <ellipse cx="26" cy="92" rx="3" ry="10" fill="#48291d"/>
+ </pattern>
+ <g id="post" stroke="#261d19">
+  <rect width="17" height="389" x="9" y="10" rx="5" fill="url(#iron)"/>
+  <path d="M5 25h25v19H5zM5 146h25v21H5zM5 289h25v21H5zM3 390h29v9H3z" fill="url(#iron)"/>
+  <path d="M6 26h23M6 147h23M6 290h23M4 391h26" stroke="#d6b887"/>
+  <path d="M12 34h7m-7 121h7m-7 143h7" stroke="#c58950" stroke-width="5"/>
+ </g>
+ <g id="shelf" stroke-linejoin="round">
+  <path d="M24 15h317v19H24z" opacity=".44"/>
+  <path d="M23 12v32l37-32zm319 0v32l-37-32z" fill="#393638" stroke="#1a1717" stroke-width="3"/>
+  <path d="M33 -23H332L350 0H15Z" fill="url(#oak)" stroke="#432316" stroke-width="2"/>
+  <path d="M26 -14H339M20 -6H345M130 -22l-6 22m114-22 7 22" stroke="#693719" opacity=".7"/>
+  <path d="M22 -5H344M27 -13H337M16 0H349" stroke="#ffcf8b"/>
+  <rect x="15" y="1" width="335" height="15" rx="2" fill="#8e4e28" stroke="#391e13" stroke-width="2"/>
+  <path d="M17 3H348M20 7q83-5 159 1t166-1" stroke="#ecab62" fill="none"/>
+  <path d="M17 14H348" stroke="#512813" stroke-width="3"/>
+  <circle cx="25" cy="8" r="3" fill="#2e2421"/><circle cx="340" cy="8" r="3" fill="#2e2421"/>
+ </g>
+</defs>
+<rect x="18" y="32" width="329" height="326" fill="url(#wood)" stroke="#352218" stroke-width="5"/>
+<rect width="15" height="360" rx="4" fill="url(#iron)" transform="translate(362 26) rotate(90)"/>
+<use xlink:href="#post"/><use xlink:href="#post" x="330"/>
+<use xlink:href="#shelf" y="160"/><use xlink:href="#shelf" y="303"/>
+</svg>

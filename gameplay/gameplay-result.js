@@ -95,10 +95,10 @@
   };
   const REP_TABLE = [0, 2, 5, 8, 12, 18];
   function readNum(key) {
-    try { return parseInt(localStorage.getItem(key) || '0', 10) || 0; } catch (e) { return 0; }
+    try { return parseInt(window.gameSave.getItem(key) || '0', 10) || 0; } catch (e) { return 0; }
   }
   function writeNum(key, v) {
-    try { localStorage.setItem(key, String(v)); } catch (e) {}
+    try { window.gameSave.setItem(key, String(v)); } catch (e) {}
   }
 
   function statCell(icon, label, value, cls, wide) {
@@ -247,7 +247,7 @@
         const relicAll = typeof window.__relicAll === 'function' && window.__relicAll();
         const relicN = typeof window.__relicCount === 'function' ? window.__relicCount() : hiddenFound;
         unlockTxt = relicAll
-          ? '回访委托完成 · 旧物 3/3 拼成新工具「节拍诱蚊盒」，新委托人 · 音乐人「天台录音棚」已可接单'
+          ? '回访委托完成 · 旧物 3/3 拼成新工具「节拍诱蚊盒」，天台录音棚的音乐人发来了委托'
           : '回访委托完成 · 本局旧物 ' + hiddenFound + '/' + hiddenTotal + ' · 永久旧物 ' + relicN + '/3（停电夜与回访夜集齐拼成「节拍诱蚊盒」）';
       } else if (isMusic) {
         unlockTxt = '音乐人委托完结 · 天台录音棚的安眠夜告一段落，可回事务所工具间点亮「节拍诱蚊盒」技能树或复玩任意夜晚';
@@ -264,7 +264,7 @@
           unlockTxt = '旧地回访已解锁 · ' + nextLabel + '，指定工具：' + nextTool;
           nextTxt = '回访委托 · ' + nextLabel + ' →';
         } else if (nextLv.no === 12) {
-          unlockTxt = '新委托人 · 音乐人已送达 · ' + nextLabel + '，指定工具：' + nextTool + '（跟节拍按「拍」，错了会吵醒音乐人）';
+          unlockTxt = '天台音乐人的委托已送达 · ' + nextLabel + '，指定工具：' + nextTool + '（跟节拍按「拍」，错了会吵醒音乐人）';
           nextTxt = '新委托 · ' + nextLabel + ' →';
         } else {
           unlockTxt = (sameComm

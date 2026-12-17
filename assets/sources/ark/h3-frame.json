@@ -1,0 +1,10 @@
+{
+  "model": "doubao-seedream-5-5-261028",
+  "size": "2048x1024",
+  "prompt": "从参考图提取中央烟蓝透明工具匣面板的边框，游戏UI拆件，透明背景PNG。只保留一个超薄横向矩形边框和四个旧黄铜L形护角，每角两颗小铆钉，细窄烟蓝色边缘和断续金色缝线，手绘质感。正视图宽高2:1，外框占满画面，四周留2%透明边距。整个中心完全镂空透明，内外全部透明。无填充、无底板、无场景、无图案文字、无工具按钮，不要任何隔断。",
+  "response_format": "url",
+  "output_format": "png",
+  "background": "transparent",
+  "stream": false,
+  "watermark": true
+}

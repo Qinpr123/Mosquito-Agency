@@ -35,9 +35,9 @@
   }
 
   const HAND_ICON = '<img src="assets/art/ui/combat/hand.webp" alt="">';
-  const HOOK_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v15" stroke="#ffe6ab" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M9 13c0 8 3.4 12 7 13 3.6-1 7-5 7-13" stroke="#ffe6ab" stroke-width="3.2" stroke-linecap="round" fill="none"/><circle cx="16" cy="4.5" r="2.6" fill="#ffe6ab"/></svg>';
-  const GUN_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="#ffe6ab" stroke-width="2.4"/><circle cx="16" cy="16" r="2.2" fill="#ffe6ab"/><path d="M16 3v6M16 23v6M3 16h6M23 16h6" stroke="#ffe6ab" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  const BEAT_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="9" width="18" height="16" rx="4" fill="none" stroke="#ffe6ab" stroke-width="2.4"/><circle cx="12.5" cy="17" r="2.2" fill="#ffe6ab"/><circle cx="19.5" cy="17" r="2.2" fill="#ffe6ab"/><path d="M15 19v-8l6-1.6v4.2" fill="none" stroke="#ffe6ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 4l1.4 3.1L20.5 8.5l-3.1 1.4L16 13l-1.4-3.1L11.5 8.5l3.1-1.4z" fill="#ffe6ab"/></svg>';
+  const HOOK_ICON = '<img alt="" src="assets/art/ui/home/kit-hook.webp">';
+  const GUN_ICON = '<img alt="" src="assets/art/ui/home/kit-gun.webp">';
+  const BEAT_ICON = '<img alt="" src="assets/art/ui/home/kit-beat.webp">';
   const TOOLS = {
     hand: {
       key: 'hand', name: '手拍', short: '手拍', icon: HAND_ICON,
@@ -434,7 +434,7 @@
       key: 'riverBell',
       sceneId: 'river',
       defaultTool: 'hook',
-      client: '新委托人 · 河边老钓客',
+      client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
       title: '钓鱼棚初夜',
       short: '初夜',
@@ -468,7 +468,7 @@
       key: 'riverFish',
       sceneId: 'river',
       defaultTool: 'hook',
-      client: '新委托人 · 河边老钓客',
+      client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
       title: '鱼跃之夜',
       short: '跳鱼夜',
@@ -503,7 +503,7 @@
       key: 'riverFlock',
       sceneId: 'river',
       defaultTool: 'hook',
-      client: '新委托人 · 河边老钓客',
+      client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
       title: '群蚊夜袭',
       short: '群聚夜',
@@ -543,7 +543,7 @@
       key: 'riverHand',
       sceneId: 'river',
       defaultTool: 'hand',
-      client: '新委托人 · 河边老钓客',
+      client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
       title: '手拍收尾夜',
       short: '手拍夜',
@@ -622,7 +622,7 @@
       key: 'musicA',
       sceneId: 'music',
       defaultTool: 'beat',
-      client: '新委托人 · 音乐人',
+      client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
       title: '节拍初夜',
       short: '节拍初夜',
@@ -666,7 +666,7 @@
       key: 'musicB',
       sceneId: 'music',
       defaultTool: 'beat',
-      client: '新委托人 · 音乐人',
+      client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
       title: '双轨换位',
       short: '双轨换位',
@@ -710,7 +710,7 @@
       key: 'musicC',
       sceneId: 'music',
       defaultTool: 'beat',
-      client: '新委托人 · 音乐人',
+      client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
       title: '连线合奏',
       short: '连线合奏',
@@ -760,7 +760,7 @@
       key: 'musicD',
       sceneId: 'music',
       defaultTool: 'beat',
-      client: '新委托人 · 音乐人',
+      client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
       title: '引信长按',
       short: '引信长按',
@@ -811,7 +811,7 @@
       key: 'musicE',
       sceneId: 'music',
       defaultTool: 'beat',
-      client: '新委托人 · 音乐人',
+      client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
       title: '安眠终章',
       short: '安眠终章',
@@ -1001,7 +1001,7 @@
     {
       id: 'river',
       sceneId: 'river',
-      client: '新委托人 · 河边老钓客',
+      client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
       title: '河边老钓客的守夜委托',
       bgKey: 'river',
@@ -1011,7 +1011,7 @@
     {
       id: 'music',
       sceneId: 'music',
-      client: '新委托人 · 音乐人',
+      client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
       title: '天台音乐人的节拍委托',
       bgKey: 'music',
@@ -1023,9 +1023,9 @@
   // ---------- 进度：{ stars, clears, tools:[...], lastTool }；兼容旧的纯数字星级 ----------
   const PROGRESS_KEY = 'mosq.demo3.progress';
   let progress = {};
-  try { progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}') || {}; } catch (e) { progress = {}; }
+  try { progress = JSON.parse(window.gameSave.getItem(PROGRESS_KEY) || '{}') || {}; } catch (e) { progress = {}; }
   if (!progress || typeof progress !== 'object') progress = {};
-  const saveProgress = () => { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) {} };
+  const saveProgress = () => { try { window.gameSave.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) {} };
   // 旧版存档迁移：旧三关的 3=河边，旧五关的 5=河边 → 河边初夜（新 7）；新 5、6 是客厅，不继承旧河边记录
   if (progress._v !== 3) {
     const legRiver = progress._v === 2 ? progress[5] : progress[3];
@@ -1051,9 +1051,9 @@
     progress[no] = { stars: p.stars || 0, clears: p.clears || 0, tools: p.tools || [], lastTool: p.lastTool || '' };
     saveProgress();
   }
-  function fundNow() { try { return parseInt(localStorage.getItem('mosq.coins') || '0', 10) || 0; } catch (e) { return 0; } }
-  function repNow() { try { return parseInt(localStorage.getItem('mosq.rep') || '0', 10) || 0; } catch (e) { return 0; } }
-  function writeNum(key, v) { try { localStorage.setItem(key, String(v)); } catch (e) {} }
+  function fundNow() { try { return parseInt(window.gameSave.getItem('mosq.coins') || '0', 10) || 0; } catch (e) { return 0; } }
+  function repNow() { try { return parseInt(window.gameSave.getItem('mosq.rep') || '0', 10) || 0; } catch (e) { return 0; } }
+  function writeNum(key, v) { try { window.gameSave.setItem(key, String(v)); } catch (e) {} }
 
   // ---------- 工具持有 / 技能树进度 ----------
   const TOOLS_KEY = 'mosq.demo3.tools';
@@ -1063,12 +1063,12 @@
   const RELIC_IDS = ['ring', 'key', 'lens'];
   const relicState = { ring: false, key: false, lens: false };
   try {
-    const rawR = JSON.parse(localStorage.getItem(RELICS_KEY) || 'null');
+    const rawR = JSON.parse(window.gameSave.getItem(RELICS_KEY) || 'null');
     if (rawR && typeof rawR === 'object') RELIC_IDS.forEach((id) => { relicState[id] = !!rawR[id]; });
   } catch (e) {}
   function relicCount() { return RELIC_IDS.filter((id) => relicState[id]).length; }
   function relicAll() { return relicCount() === RELIC_IDS.length; }
-  function saveRelics() { try { localStorage.setItem(RELICS_KEY, JSON.stringify(relicState)); } catch (e) {} }
+  function saveRelics() { try { window.gameSave.setItem(RELICS_KEY, JSON.stringify(relicState)); } catch (e) {} }
   window.__relicState = relicState;
   window.__relicCount = relicCount;
   window.__relicAll = relicAll;
@@ -1082,9 +1082,7 @@
     return { first: true, all: relicAll(), count: relicCount(), unlocked: toolOwned('beat') && !wasOwned };
   };
   // 测试开关：默认全关卡开放，方便直接体验每个夜晚；可在首页左上角手动关掉
-  const TEST_KEY = 'mosq.demo3.testAll';
-  let testAll = true;
-  try { testAll = localStorage.getItem(TEST_KEY) !== '0'; } catch (e) { testAll = true; }
+  const testAll = window.gameSave.test;
   function normSkills(key, raw) {
     const out = {};
     for (const br of SKILL_TREE[key].branches) {
@@ -1094,7 +1092,7 @@
     return out;
   }
   try {
-    const rawT = JSON.parse(localStorage.getItem(TOOLS_KEY) || 'null');
+    const rawT = JSON.parse(window.gameSave.getItem(TOOLS_KEY) || 'null');
     if (rawT && typeof rawT === 'object') {
       if (Array.isArray(rawT.owned)) {
         toolState.owned = TOOL_KEYS.filter((k) => k === 'hand' || rawT.owned.includes(k));
@@ -1129,7 +1127,7 @@
     } catch (e) {}
     if (hadHook) toolState.owned.push('hook');
   }
-  const saveTools = () => { try { localStorage.setItem(TOOLS_KEY, JSON.stringify(toolState)); } catch (e) {} };
+  const saveTools = () => { try { window.gameSave.setItem(TOOLS_KEY, JSON.stringify(toolState)); } catch (e) {} };
   function unlockBeatTool() {
     if (!toolOwned('beat')) {
       toolState.owned.push('beat');
@@ -1375,10 +1373,7 @@
     }, ms || 3200);
   }
   function setTestAll(v) {
-    testAll = !!v;
-    try { localStorage.setItem(TEST_KEY, testAll ? '1' : '0'); } catch (e) {}
-    refreshToolMods();
-    showHome(null, true);
+    window.gameSave.switchMode(!!v);
   }
   // 关卡开始时的居中短提示：只留 2~3 行关键操作，自动淡出，不依赖底部小字
   function showCenterBrief(lv) {
@@ -1620,14 +1615,18 @@
   }
   // 委托簿以客户为入口，关卡编号按实际路线显示。
   function progressLocked(no) {
-    return !getProg(no).clears && !levelUnlock(no,{ignoreTest:true}).ok;
+    return !getProg(no).clears && !levelUnlock(no).ok;
   }
   function clientCardHtml(c) {
     const done = c.nights.filter(n => getProg(n).clears).length;
     const ready = c.nights.some(n => !getProg(n).clears && levelUnlock(n).ok);
     const label = done === c.nights.length ? '结案' : ready ? '待接' : '待解锁';
+    const mark = label==='结案' ? '<path d="M5 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>'
+      : `<path d="${ready?'M13 11V6a4.5 4.5 0 0 1 9 0v1':'M7 11V7a5 5 0 0 1 10 0v4'}" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+         <rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/>
+         <path d="M12 14v4" stroke="#392819" stroke-width="3" stroke-linecap="round"/>`;
     return `<button class="dh-client ${c.nights.every(progressLocked)?'dim':''}" data-client="${c.id}">
-      <img alt="" src="${IMG[c.bgKey]}"><i class="${ready?'hot':''}">${label}</i>
+      <img alt="" src="${IMG[c.bgKey]}"><i class="${ready?'hot':''}" role="img" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${mark}</svg></i>
       <b>${c.name}</b><small>已守 ${done} / ${c.nights.length} 夜</small></button>`;
   }
   // 顺序沿用实际守夜路线（含跨客户、回访），不要把内部关卡 id 当作顺序。
@@ -1638,12 +1637,50 @@
     9:'一大群蚊子正往棚里飞！',10:'最后一夜，守好钓鱼棚。',11:'再回老巷，找回失落的零件。',12:'录音棚开灯了，跟着节拍拍。',
     13:'两个声道，两个方向。',14:'听好连拍，别漏了下一只。',15:'听到长音，记得按住。',16:'最后一曲，守到天亮！'
   };
+  const nightArt=[null,
+    'assets/art/ui/home/night-1.webp',
+    'assets/art/ui/home/night-2.webp',
+    'assets/art/ui/home/night-3.webp',
+    'assets/art/ui/home/night-4.webp',
+    'assets/art/ui/home/night-5.webp',
+    'assets/art/ui/home/night-6.webp',
+    'assets/art/ui/home/night-7.webp',
+    'assets/art/ui/home/night-8.webp',
+    'assets/art/ui/home/night-9.webp',
+    'assets/art/ui/home/night-10.webp',
+    'assets/art/ui/home/night-11.webp',
+    'assets/art/ui/home/night-12.webp',
+    'assets/art/ui/home/night-13.webp',
+    'assets/art/ui/home/night-14.webp',
+    'assets/art/ui/home/night-15.webp',
+    'assets/art/ui/home/night-16.webp'
+  ];
   function nightRowHtml(lv) {
     const p=getProg(lv.no), u=levelUnlock(lv.no);
-    return `<button class="dh-oc ${progressLocked(lv.no)?'dim':''} ${p.clears?'done':u.ok?'ready':'locked'}" data-lv="${lv.no}">
-      <i>关卡 ${jobNumber(lv.no)}　·　第 ${lv.night} 夜</i><b>${lv.title}</b>
-      <small>${p.clears ? starsHtml(p.stars) : u.ok ? '可接单  ›' : '查看条件'}</small></button>`;
+    const state=p.clears?'已完成':u.ok?'已解锁':'未解锁';
+    return `<button class="dh-oc ${p.clears?'done':u.ok?'ready':'locked'}" data-lv="${lv.no}">
+      <img class="night-print" alt="" src="${nightArt[lv.no]}"><i><em>${jobNumber(lv.no)}</em>第 ${lv.night} 夜</i><b>${lv.title}</b>
+      <small aria-label="${state}">${p.clears?starsHtml(p.stars):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="'+(u.ok?'M13 11V6a4 4 0 0 1 8 0v1':'M7 11V7a5 5 0 0 1 10 0v4')+'"/><rect x="4" y="11" width="15" height="11" rx="3"/><path d="M11.5 15v4"/></svg>'}</small></button>`;
   }
+  // Indexed by internal level number, not the order shown in the book.
+  const agentHints = {
+    1:['孩子刚睡着，下手轻点喵！','摇杆移手，按「拍」打蚊子。','花蚊跑得快，瞄准它的前方！','红圈一冒，蚊子就要吸血啦！','小心，别拍到孩子的皮肤。'],
+    2:['装甲蚊皮厚，得拍两下！','炸弹蚊一拍就炸。','等它飞远再拍，别吵醒孩子！'],
+    3:['慢慢转摇杆，对准了再出钩。','钩住炸弹蚊，就能安全拆弹！','收线有点慢，先挑最危险的。'],
+    4:['听，床头有吊钟蚊！','铃声传开前，快出钩打断它。','钩住后连按「钩」，稳住再收线！'],
+    5:['邻居刚下班，别吵醒他喵。','小熊、兔子和小鸭都拍不得！','沙发旁的遥控器也会响哦。'],
+    6:['90 秒内找出 12 只蚊子！','按「射」放大，注意剩余电量。','哪里有折射，就把准星停在哪儿。','看到红环声纹，先拦住花蚊！','用镜片瞧瞧书架暗格的下沿。','集齐三件旧物，能拼出新工具！'],
+    7:['吊钟蚊刚晃铃就出钩！','小心桌上的马灯。','碰倒了不扣睡眠，但要赔钱喵。'],
+    8:['水花冒出来了，先瞄准虚线。','等鱼跃出水面，再对准鱼身出钩！','拖回跳鱼有额外报酬。','马灯和水瓶碰倒了都要赔哦。'],
+    9:['一钩抓不完，分几次清掉蚊群。','木棚有两处窄缝，正对缝口出钩。','别让吊钟蚊响起来！','当心马灯、水瓶和收音机。'],
+    10:['今晚换手拍，一拍能扫掉好几只！','等小蚊子聚在一起再拍。','避开马灯、水瓶和收音机喵。'],
+    11:['70 秒，找齐 7 只蚊子！','窗台缝和衣柜角都有反光。','用镜片找回两件旧零件吧。','等炸弹蚊远离孩子，再引爆照明。','三件旧物能拼成节拍诱蚊盒！'],
+    12:['盯住盒口，目标圈亮了就按「拍」。','单蚊拍一下，装甲蚊拍两下！','群聚蚊跟着鼓点连拍三下。','拍点会自动锁定，不用摇杆。'],
+    13:['两台盒子轮流亮，跟着拍就好！','分裂蚊先拍一下，等它飞到对面。','到位后，再跟拍两下！'],
+    14:['连线蚊排成一列，准备好喵！','沿着连线，跟节奏连拍四下。','四台盒子自动切换，不用选位置。'],
+    15:['看到引信，按住「拍」两拍！','青色环走满一圈再松手。','松得太早，会扣睡眠哦。','分裂蚊先一后二，连线蚊拍四下。'],
+    16:['最后一首，跟着原曲的鼓点走！','不用摇杆，听准节拍再出手。','装甲拍两下，群聚拍三下。','分裂先一后二，连线拍四下。','看到引信就按住，等青环走满！']
+  };
   function openBrief(lvNo) {
     const root=overlay.querySelector('.demoHome');
     if (!root) return;
@@ -1652,7 +1689,53 @@
     const veil=document.createElement('div');
     veil.className='dh-veil call-veil';
     root.appendChild(veil);
-    function close(){veil.remove();prev?.focus({preventScroll:true});}
+    let hintTimer, hintLevel, hintIndex=0;
+    function stopHints(){clearTimeout(hintTimer);veil.remove();}
+    function close(){stopHints();prev?.focus({preventScroll:true});}
+    function showHints(no){
+      clearTimeout(hintTimer);
+      if(hintLevel!==no){hintLevel=no;hintIndex=0;}
+      const lines=agentHints[no];
+      const bubble=veil.querySelector('.agent-line');
+      function speak(){
+        if(!bubble.isConnected)return;
+        const line=lines[hintIndex];
+        const chars=Array.from(line);
+        bubble.setAttribute('aria-label',line);
+        bubble.replaceChildren(...chars.map(ch=>{
+          const el=document.createElement('b');
+          el.textContent=ch;
+          el.style.visibility='hidden';
+          return el;
+        }));
+        // Measure the final wrapped lines once so the bubble stays still as text appears.
+        bubble.style.width='';
+        const range=document.createRange();
+        range.selectNodeContents(bubble);
+        const rows=new Map();
+        for(const r of range.getClientRects()){
+          const y=Math.round(r.top);
+          const bounds=rows.get(y)||[r.left,r.right];
+          rows.set(y,[Math.min(bounds[0],r.left),Math.max(bounds[1],r.right)]);
+        }
+        const scale=bubble.getBoundingClientRect().width/bubble.offsetWidth;
+        const width=Math.max(...Array.from(rows.values(),([l,r])=>r-l));
+        if(scale && width)bubble.style.width=Math.ceil(width/scale+34)+'px';
+        const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let n=0;
+        function type(){
+          if(!bubble.isConnected)return;
+          do {bubble.children[n++].style.visibility='visible';} while(reduced && n<chars.length);
+          if(n<chars.length)hintTimer=setTimeout(type,72);
+          else hintTimer=setTimeout(()=>{
+            hintIndex=(hintIndex+1)%lines.length;
+            speak();
+          },Math.max(1600,chars.length*125));
+        }
+        type();
+      }
+      speak();
+    }
     const tabs=[
       ['info','玩法','assets/art/ui/book/lens.png'],
       ['goals','目标','assets/art/ui/book/star.png'],
@@ -1671,10 +1754,23 @@
       next:'<path d="M4 12h16m-7-7 7 7-7 7"/>'
     };
     const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${symbols[k]}</svg>`;
-    const bug='<img alt="" src="assets/art/mosquitoes/house/house.webp">';
+    const stamps = {
+      moon: 'assets/art/ui/book/moon-stamp.webp',
+      bug: 'assets/art/ui/book/bug-stamp.webp',
+      sleep: 'assets/art/ui/book/sleep-stamp.webp',
+      patch: 'assets/art/ui/book/patch-stamp.webp',
+      bite: 'assets/art/ui/book/bite-stamp.webp',
+      warn: 'assets/art/ui/book/warn-stamp.webp',
+      bell: 'assets/art/ui/book/bell-stamp.webp',
+      music: 'assets/art/ui/book/music-stamp.webp',
+      lens:'assets/art/ui/book/lens.png'
+    };
+    const stamp=k=>'<img class="stamp" alt="" src="'+stamps[k]+'">';
     function goalArt(label){
-      if(/击杀/.test(label))return bug;
-      return icon(/睡眠|守夜/.test(label)?'moon':/噪音|铃声/.test(label)?'noise':/拍|连击/.test(label)?'note':/旧物/.test(label)?'lens':'safe');
+      return stamp(/被咬|叮咬/.test(label)?'bite':/误伤|赔偿|易碎/.test(label)?'patch':
+        /睡眠/.test(label)?'sleep':/守夜/.test(label)?'moon':/噪音|铃声/.test(label)?'bell':
+        /拍|连击|节奏/.test(label)?'music':/旧物|收集/.test(label)?'lens':
+        /击杀|蚊/.test(label)?'bug':'warn');
     }
     function display(no,view='info'){
       const lv=levelOf(no), comm=commissionOf(lv.no), p=getProg(lv.no);
@@ -1685,14 +1781,32 @@
         const item=levelOf(n),locked=progressLocked(n) && !(testAll && n===lv.no),done=getProg(n).clears;
         const state=locked?'未解锁':done?'已完成':'可接单';
         return `<button class="route-stop ${locked?'dim':''}" data-route="${n}" aria-pressed="${n===lv.no}" aria-label="第${jobNumber(n)}关 ${item.title} ${state}">
-          <img src="${IMG[item.bgKey]||IMG[commissionOf(n).bgKey]}" alt=""><i>${jobNumber(n)}</i><b>${item.title}</b>${icon(locked?'lock':done?'check':'next')}</button>`;
+          <img src="${nightArt[n]}" alt=""><i>${jobNumber(n)}</i><b>${item.title}</b>${icon(locked?'lock':done?'check':'next')}</button>`;
       }).join('');
-      const tips=lv.no===6?['按「射」放大找蚊，电量耗尽后需冷却。','远离客人再引爆照明，留意折射和声纹。']:lv.no===5?['手拍清蚊，别碰熟睡的客人','别拍玩偶和遥控器，噪音会扣睡眠值。']:lv.brief||[lv.desc];
+      const tips = {
+        1:['摇杆移手，按「拍」打蚊子','红环预警吸血，避开孩子的皮肤'],
+        2:['装甲蚊要连拍两下','炸弹蚊远离孩子后再拍'],
+        3:['摇杆瞄准，按「钩」抓回','钩住炸弹蚊可安全拆弹'],
+        4:['铃声扩散前钩住吊钟蚊','连按「钩」拉满进度，稳住收线'],
+        5:['摇杆移手，按「拍」清蚊','避开玩偶和遥控器，以免吵醒客人'],
+        6:['按「射」放大，90 秒内清掉 12 只','放大耗电，远离客人再引爆照明'],
+        7:['摇杆瞄准，按「钩」抓回','打断铃声，别碰倒马灯'],
+        8:['瞄准虚线，鱼出水后出钩','钩鱼有奖金，碰倒易碎品要赔钱'],
+        9:['群聚蚊分批钩，藏蚊要对准缝口','打断铃声，避开易碎品'],
+        10:['等蚊群聚拢，一拍打掉多只','别拍到马灯、水瓶和收音机'],
+        11:['70 秒内清掉 7 只蚊子','用镜片搜寻窗台缝和衣柜角'],
+        12:['收缩环落到目标圈时按「拍」','单蚊拍一下，装甲两下，群聚三下'],
+        13:['跟着两台盒子的亮圈按「拍」','分裂蚊先拍一下，到对面再拍两下'],
+        14:['跟着拍点走，自动切换装置','连线蚊排成一列，按节奏连拍四下'],
+        15:['引信蚊出现时，按住「拍」两拍','等青色蓄力环走满再松手'],
+        16:['听原曲鼓点按「拍」，自动锁定','看清蚊型，分辨单拍、连拍和长按']
+      }[no];
       const pages={
         route:'<div class="route-line">'+route+'</div>',
         goals:'<div class="targets">'+lv.goals.map(g=>`<div>${goalArt(g.label)}<span>${g.label}</span>${icon('star')}</div>`).join('')+'</div>',
-        info:'<div class="job-scroll" tabindex="0">'+tips.map((text,i)=>`<div class="book-tip">${i?icon('safe'):badge(lv.defaultTool)}<span>${text}</span></div>`).join('')+`<details><summary>完整说明</summary>${lv.desc}</details></div>`
+        info:'<div class="job-scroll">'+tips.map((text,i)=>`<div class="book-tip">${i?stamp('warn'):badge(lv.defaultTool)}<span>${text}</span></div>`).join('')+'</div>'
       };
+      const speaking=veil.querySelector(".brief-agent");
       veil.innerHTML=`<div class="job-sheet" data-page="${view}" role="dialog" aria-modal="true" aria-label="委托详情">
         <div class="job-tabs">${tabs.map(([key,label,src])=>`<button data-tab="${key}" aria-pressed="${key===view}"><img alt="" src="${src}"><span>${label}</span></button>`).join('')}</div>
         <div class="book-leaf">
@@ -1703,13 +1817,23 @@
           </div>
           <div class="book-content">${pages[view]}</div>
         <div class="job-actions"><div class="job-tool">${badge(lv.defaultTool)}<div>${tool.name}<small>${toolOwned(lv.defaultTool)?toolBuildText(lv.defaultTool):testAll?'测试借用':'未购入'}</small></div></div>
-        <button class="dh-brief-go seal" ${u.ok?'':'disabled'}>${!u.ok?'未解锁':p.clears?'再守一夜':'出发'} ›</button></div>
-        ${u.ok?'':'<div class="job-lock" tabindex="0">'+u.reqText+'</div>'}
+        ${view==="route"?`<button class="dh-brief-go seal" ${u.ok?"":"disabled"}><i aria-hidden="true" data-tool="${lv.defaultTool}">${stamp("bug")}${badge(lv.defaultTool)}</i>${!u.ok?"未解锁":p.clears?"再守一夜":"出发"}</button>`:`<button class="brief-next seal" aria-label="${view==="info"?"查看目标":"查看详情"}"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M4 12h30M24 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}</div>
+        ${u.ok?"":'<div class="job-lock" tabindex="0">'+u.reqText+'</div>'}
         </div>
         <div class="book-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>`;
+      if(speaking && hintLevel===no)veil.appendChild(speaking);
+      else{
+        const agent=document.createElement('div');
+        agent.className='office-cat brief-agent';
+        agent.innerHTML='<i class="art-cut"></i><span class="agent-line"></span>';
+        veil.appendChild(agent);
+        showHints(no);
+      }
       veil.querySelector('.dh-brief-back').onclick=close;
-      veil.querySelector('.dh-brief-go').onclick=()=>{if(u.ok){veil.remove();startLevel(lv.no);}};
+      const nextPage=veil.querySelector('.brief-next');
+      if(nextPage)nextPage.onclick=()=>flip(no,view==='info'?'goals':'route');
+      else veil.querySelector('.dh-brief-go').onclick=()=>{if(u.ok){stopHints();startLevel(lv.no);}};
       function flip(next,key){
         if(next===no && key===view)return;
         const previous=veil.querySelector('.book-leaf:not([inert])');
@@ -1718,6 +1842,7 @@
         if(!leaf.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
         const forward=key===view ? ORDER_CHAIN.indexOf(next)>idx
           : tabs.findIndex(t=>t[0]===key)>tabs.findIndex(t=>t[0]===view);
+        previous.querySelectorAll('button').forEach(b=>b.disabled=true);
         previous.setAttribute('inert','');
         previous.setAttribute('aria-hidden','true');
         previous.querySelectorAll('[data-route]').forEach(el=>el.removeAttribute('data-route'));
@@ -1732,7 +1857,7 @@
         const anim=turning.animate(frames,{duration:440,direction:forward?'normal':'reverse',easing:'ease-in-out'});
         anim.onfinish=anim.oncancel=()=>{previous.remove();turning.style.zIndex='';};
       }
-      veil.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>flip(lv.no,b.dataset.tab));
+      veil.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(view!==b.dataset.tab)display(lv.no,b.dataset.tab)});
       veil.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>flip(Number(b.dataset.route),'route'));
       focusDialog(veil);
       veil.querySelector(view==='route'?'.route-stop[aria-pressed=true]':'[data-tab][aria-pressed=true]').focus({preventScroll:true});
@@ -1754,21 +1879,46 @@
 
   // 挂板只负责选工具。购买或升级在打开的手册中单独确认。
   // 工具挂板的彩绘徽章；战斗 HUD 仍用原有的单色符号。
-  function badge(key) {
-    if(key==='hand')return HAND_ICON;
-    const art={
-      hook:'<path d="M26 9C3 10 5 38 25 35S45 13 56 9" fill="none" stroke="#f8e7ae"/><circle cx="22" cy="21" r="14" fill="#d68849"/><circle cx="22" cy="21" r="10" fill="#ffe297"/><circle cx="22" cy="21" r="5" fill="#74412a"/><path d="M43 16V42Q42 58 31 49L26 43L34 45M43 42Q44 57 54 47L57 41L51 44" stroke="#fff4d3" fill="none" stroke-width="4"/><circle cx="43" cy="16" r="5" fill="#e58d40"/>',
-      gun:'<path d="M5 22L17 12H45L58 24V43L49 51H17L5 40Z" fill="#2d4850"/><path d="M15 13H43L54 22H6Z" fill="#93b2a0"/><circle cx="30" cy="34" r="21" fill="#dfac62"/><circle cx="30" cy="34" r="16" fill="#174446"/><circle cx="30" cy="34" r="11" fill="#78e7b4"/><path d="M20 34H40M30 24V44" fill="none"/><path d="M19 29Q21 23 27 22" stroke="#edffdb" fill="none"/>',
-      beat:'<g transform="rotate(-10 32 32)"><rect x="6" y="13" width="52" height="40" rx="6" fill="#e59962"/><rect x="9" y="15" width="46" height="28" rx="4" fill="#fff1cc"/><rect x="13" y="24" width="38" height="15" rx="7" fill="#50374a"/><circle cx="21" cy="31" r="5" fill="#fbb85e"/><circle cx="44" cy="31" r="5" fill="#fbb85e"/><path d="M17 19H44M18 53L21 46H43L46 53" fill="#d68562"/></g>'
-    };
-    return '<svg aria-hidden="true" viewBox="0 0 64 64" stroke="#342c2c" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.3">'+art[key]+'</svg>';
-  }
+  function badge(key){return TOOLS[key].icon;}
   let branchIndex=0;
+  const shelfArt = {
+    hand: 'assets/art/ui/combat/hand.webp',
+    hook: 'assets/art/ui/home/kit-hook.webp',
+    gun: 'assets/art/ui/home/kit-gun.webp',
+    beat: 'assets/art/ui/home/kit-beat.webp'
+  };
+  const toolPrice = amount => '<span class="fund-price"><img src="assets/art/ui/home/icon_fund.webp" alt="资金">'+amount+'</span>';
   function toolShelfCard(key) {
     const T=TOOLS[key], owned=toolOwned(key);
-    const note=owned?'升级 '+toolLv(key)+' / '+skillTotal(key):key==='beat'?'零件 '+relicCount()+' / 3':'购入 · '+SKILL_TREE[key].purchase+' 金';
+    const note=owned?'升级 '+toolLv(key)+' / '+skillTotal(key):key==='beat'?'零件 '+relicCount()+' / 3':'购入 '+toolPrice(SKILL_TREE[key].purchase);
     return `<button class="ws-btn ${key} ${owned?'open':''}" data-tool="${key}">
-      <i>${badge(key)}</i><b>${T.name}</b><small>${note}</small></button>`;
+      <i><img alt="" src="${shelfArt[key]}"></i><b>${T.name}</b><small>${note}</small></button>`;
+  }
+  // Pictograms: motion, spread, protection, impact; swivel, reel, cluster, reach;
+  // aim, night sight, crosshair, quiet; beat window, rest, hold, sound income.
+  const skillMarks={
+    hand:['M3 7h8M2 12h7M4 17h7M12 5l7 7-7 7M17 5l6 7-6 7','M5 19L2 8Q12 0 22 8L19 19Q12 14 5 19Z M12 18v-7M9 14l3-3 3 3','M12 2L3 6v6q1 7 9 10 8-3 9-10V6Z M8 12l3 3 5-6','M9 6Q2 12 9 18M15 6q7 6 0 12M6 3Q-2 12 6 21M18 3q8 9 0 18M12 11v2'],
+    hook:['M3 12a9 9 0 1 1 9 9M3 6v6h6M12 8v6q4 5 5 0','M2 6h20M2 18h20M6 6v12M18 6v12M7 10h10M7 14h10M10 3h4','M12 2v12q-2 7-7 1l-2-4m18 0-2 4q-5 6-7-1M5 5h1m12 0h1','M2 8V4h5M17 4h5v4M2 16v4h5M17 20h5v-4M12 5v8q-5 8-6 0'],
+    gun:['M2 6h9M2 12h6M3 18h8M21 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M16 3v5M16 16v5','M2 12Q12-2 22 12Q12 26 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v7M12 16v7M1 12h7M16 12h7M12 12h.1','M3 9h4l6-5v16l-6-5H3ZM16 9l6 6M22 9l-6 6'],
+    beat:['M2 12h4l3-9 5 18 4-9h4','M14 3Q3 15 21 16A10 10 0 1 1 14 3ZM17 4v5M15 6h5','M12 2a10 10 0 1 1-9 6M12 7v6l4 3M2 3l1 5 5-1','M8 16V5l12-3v10M8 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M14 19h8M18 16v6']
+  };
+  function palmPreview(){
+    const m=computeToolMods('hand');
+    const style=[
+      '--cycle:'+ (3/m.moveMul)+'s',
+      '--reach:'+(68+m.radiusAdd*2)+'px',
+      '--guard:'+(1-m.wrongMul),
+      '--safe-zone:'+(72*m.accMul)+'px',
+      '--pulse:'+m.shockRadius*2+'px',
+      '--stun:'+m.shockSeconds+'s'
+    ].join(';');
+    return `<div class="preview-action demo-hand" aria-hidden="true" style="${style}">
+      <div class="palm-radius"></div>
+      ${m.wrongMul<1?'<div class="palm-guard">✚</div>':''}
+      ${m.shockRadius?'<div class="palm-pulse"></div><img alt="" class="stunned-bug" src="assets/art/ui/book/bug-stamp.webp">':''}
+      <img class="demo-bug" alt="" src="assets/art/ui/book/bug-stamp.webp">
+      <img class="display-tool" alt="" src="${shelfArt.hand}">
+    </div>`;
   }
   function toolTreeHtml(key) {
     const T=TOOLS[key],def=SKILL_TREE[key],owned=toolOwned(key);
@@ -1776,39 +1926,34 @@
     const diagram=def.branches.map((b,i)=>{
       const n=skillLv(key,b.id);
       return `<button class="branch" data-index="${i}" aria-pressed="${i===branchIndex}">
-        ${b.short}<small>${b.levels.map((_,j)=>j<n?'●':'○').join(' ')}</small></button>`;
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="${skillMarks[key][i]}"/></svg><span>${b.short}<small>${!owned?"未解锁":n===3?"已满级":n?"已改装":"未改装"}</small><span class="grade" aria-label="${n}级">${b.levels.map((_,j)=>j<n?"<b></b>":"<i></i>").join("")}</span></span></button>`;
     }).join('');
     const price=owned?next?.cost:def.purchase;
     const locked=!owned&&key==='beat';
     const action=locked?'收集零件 '+relicCount()+'/3':owned&&!next?'已达最高级':
-      fundNow()<price?'还差 '+(price-fundNow())+' 金':(owned?'升级':'购入')+' · '+price+' 金';
-    return `<div class="dh-veil sk-veil"><div class="manual plank" role="dialog" aria-modal="true" aria-label="工具升级">
-      <div class="blueprint">
-        <div class="manual-title">${T.name} <small>${owned?'已升级 '+toolLv(key)+' / '+skillTotal(key):'未持有'}</small></div>
-        <div class="wheel">${diagram}<i>${badge(key)}</i></div>
-        <div class="manual-tip">${T.how}</div>
+      fundNow()<price?'请支付 '+toolPrice(price):(owned?'升级 ':'购入 ')+toolPrice(price);
+    return `<div class="dh-veil sk-veil"><div class="bench" role="dialog" aria-modal="false" aria-label="工具改装">
+      <div class="felt"><div class="bench-top"><strong>${T.name}</strong><button class="sk-close">↶ 返回工具间</button><small>${owned?'已升级 '+toolLv(key)+' / '+skillTotal(key):'未解锁'}</small></div>
+      <div class="bench-how">${T.how}</div>
+      ${key==="hand"?palmPreview():`<div class="preview-action demo-${key}" aria-hidden="true"><img class="demo-bug" alt="" src="assets/art/ui/book/bug-stamp.webp"><img class="display-tool" alt="" src="${shelfArt[key]}"><i></i></div>`}
       </div>
-      <div class="manual-info">
-        <div class="kicker">工具手册　/　资金 ${fundNow()}</div>
-        <strong>${br.short}</strong><div>${br.desc}</div>
-        <ol>${br.levels.map((n,i)=>`<li class="${i<count?'lit':i===count?'upcoming':''}"><i>${i<count?'✓':i+1}</i>${n.text}</li>`).join('')}</ol>
-        <small>${locked?'在停电夜和回访拾遗夜找齐三件旧镜零件。':!owned?'购买后可逐级提升四项能力。':next?'本次升级只提升所选能力。':'可切换左侧分支继续升级。'}</small>
-        <div class="job-actions"><button class="sk-close">回工具间</button>
-        <button class="sk-node next seal" data-tool="${key}" data-branch="${br.id}" ${locked||!price||price>fundNow()?'disabled':''}>${action}</button></div>
-      </div></div></div>`;
+      <div class="repair"><div class="bench-top"><strong>${br.short}</strong></div>
+
+      <div class="skill-copy">${br.desc}</div>
+      <ol>${br.levels.map((n,i)=>`<li class="${i<count?'lit':i===count?'upcoming':''}"><i>${i<count?'✓':''}</i>${n.text}</li>`).join('')}</ol>
+      <div class="bench-top bench-pay"><small>${locked?'停电夜、回访夜收集旧镜零件':!owned?'购入后可改装':next?'下一阶 · '+(count+1)+'/3':'此项已满级'}</small><button class="sk-node next seal" data-tool="${key}" data-branch="${br.id}" ${locked||!price||price>fundNow()?'disabled':''}>${action}</button></div>
+      </div><div class="bench-rack" aria-label="当前工具的改装路线">${diagram}</div></div></div>`;
   }
 
   let selectedComm = '';
   let openToolPanel = null;
   function mountExterior(root) {
-    const done = ORDER_CHAIN.filter(no => getProg(no).clears > 0).length;
-    const task = ORDER_CHAIN.map(levelOf).find(l => !l.hidden && !getProg(l.no).clears &&
-      levelUnlock(l.no,{ignoreTest:true}).ok && toolOwned(l.defaultTool));
-    const client = commissionOf(task ? task.no : 1);
-    const complete = done === ORDER_CHAIN.length;
+    const nights = ORDER_CHAIN.filter(no => !levelOf(no).hidden);
+    const pending = nights.map(levelOf).filter(l => !getProg(l.no).clears);
+    const task = pending.find(l => levelUnlock(l.no,{ignoreTest:true}).ok && toolOwned(l.defaultTool));
     const home = document.createElement('div');
     home.className = 'roof';
-    let current = task || levelOf(client.nights[0]);
+    let current = task || pending[0] || levelOf(nights[nights.length-1]);
     home.innerHTML = `
       <img class="agency-mark" src="assets/art/ui/logo/logo.webp" alt="灭蚊事务所">
       <div class="roof-menu">
@@ -1816,33 +1961,37 @@
         <div class="night-strip"></div>
       </div>
       <div class="roof-nav">
-        <button class="roof-book"><i class="art-cut"></i><span>委托簿</span></button>
-        <button class="roof-tools"><i class="art-cut"></i><span>工具间</span></button>
+        <button class="roof-book"><i class="art-cut"></i><span>委托</span></button>
+        <button class="roof-tools"><i class="art-cut"></i><span>工具</span></button>
       </div>
       <button class="office-cat"><i class="art-cut"></i><span>可以翻新啦！</span></button>
       <aside class="news-slip"><div class="news-head"><b>小城晚报</b><small>夜班快讯</small></div><div class="news-lead"></div></aside>`;
     function renderNight() {
-      const lv = current, nights = client.nights, index = nights.indexOf(lv.no);
+      const lv = current, client = commissionOf(lv.no), index = nights.indexOf(lv.no);
+      const first = Math.max(0, Math.min(index - 2, nights.length - 5));
       const [place,who] = client.client.split(' · ');
       const card = home.querySelector('.night-card');
       const strip = home.querySelector('.night-strip');
       const allowed = levelUnlock(lv.no).ok;
-      const label = !allowed ? '查看解锁条件' : !task && !complete ? '查看工具' : '向右滑动接听';
+      const needsTool = !testAll && allowed && !toolOwned(lv.defaultTool);
+      const label = !allowed ? '查看解锁条件' : needsTool ? '查看工具' : '向右滑动接听';
       const arrow = '<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M22 4L8 18l14 14" fill="none" stroke="#643e23" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 3L8 17l14 14" fill="none" stroke="#ffcf66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 1L7 16" stroke="#fff1b6" stroke-width="2.5" stroke-linecap="round"/></svg>';
-      const neighbor = dir => nights[(index+dir+nights.length)%nights.length];
+      const neighbor = dir => nights[index+dir];
       function preview(dir) {
-        const no = neighbor(dir), item = levelOf(no);
+        const no = neighbor(dir);
+        if (no == null) return '';
+        const item = levelOf(no);
         return `<button class="paper-side ${dir<0?'left':'right'} ${progressLocked(no)?'dim':''}"
           data-step="${dir}" aria-label="${dir<0?'上一夜':'下一夜'} · ${item.title}">
-          <b>第${nights.indexOf(no)+1}夜</b>
-          <img alt="" draggable="false" src="${IMG[item.bgKey]||IMG[client.bgKey]}">
+          <b>第${item.night}夜</b>
+          <img alt="" draggable="false" src="${nightArt[no]}">
           <span>${item.title}</span></button>`;
       }
       card.innerHTML = `
         ${preview(-1)}${preview(1)}
         <div class="paper-front">
         <div class="night-title">${place}<b>${who || client.name}</b></div>
-        <div class="night-art ${progressLocked(lv.no)?'dim':''}" style="background-image:linear-gradient(0deg,#07131f50,#07131f99 21%,transparent 54%),url(${IMG[lv.bgKey]||IMG[client.bgKey]})">
+        <div class="night-art ${progressLocked(lv.no)?'dim':''}" style="background-image:linear-gradient(0deg,#07131f50,#07131f99 21%,transparent 54%),url(${nightArt[lv.no]})">
           <div class="call-status">
             <svg width="17" height="16" viewBox="0 0 18 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
               <circle cx="3" cy="8" r="1" fill="currentColor"/><path d="M7 5q3 3 0 6M10 3q5 5 0 10M13 1q7 7 0 14"/>
@@ -1854,21 +2003,20 @@
               <rect x="53" y="3" width="19" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="55" y="5" width="12" height="6.5" rx="1"/><rect x="74" y="6" width="2" height="4.5" rx="1"/>
             </svg>
           </div>
-          <strong>第${index+1}夜</strong><div class="night-stars">${starsHtml(getProg(lv.no).stars)}</div>
+          <strong>第${lv.night}夜</strong><div class="night-stars">${starsHtml(getProg(lv.no).stars)}</div>
           <div class="night-meta"><b>${lv.tool}</b>　${lv.metaL}</div>
           <button class="roof-call" aria-label="${label}"><i aria-hidden="true"><img alt="" src="assets/art/ui/home/phone.webp"></i>${label}<b>»</b></button>
         </div>
         </div>
-        <button class="night-prev" aria-label="上一夜">${arrow}</button><button class="night-next" aria-label="下一夜">${arrow}</button>`;
-      strip.innerHTML = nights.map(no=>{
-        const item=levelOf(no);
-        const thumb = client.id==='bedroom' ? '--thumb:'+ [59.2,68.5,77.8,87.1,96.4][nights.indexOf(no)]+'%' : '';
-        return `<button data-night="${no}" aria-pressed="${no===lv.no}" class="${progressLocked(no)?'dim':''}" style="--scene:url(${IMG[item.bgKey]||IMG[client.bgKey]});${thumb}"><span>${item.title}</span></button>`;
+        <button class="night-prev" aria-label="上一关" ${index===0?'disabled':''}>${arrow}</button><button class="night-next" aria-label="下一关" ${index===nights.length-1?'disabled':''}>${arrow}</button>`;
+      strip.innerHTML = nights.slice(first,first+5).map(no=>{
+        const item=levelOf(no), locked=progressLocked(no);
+        return `<button data-night="${no}" aria-label="第${jobNumber(no)}关 ${item.title}${locked?' 未解锁':''}" aria-pressed="${no===lv.no}" class="${locked?'dim':''}" style="--scene:url(${nightArt[no]})">${locked?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>':''}<span>${item.title}</span></button>`;
       }).join('');
       const front=card.querySelector('.paper-front');
       const motion=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       function choose(no,dir=Math.sign(nights.indexOf(no)-index)){
-        if(no===current.no)return;
+        if(no==null || no===current.no)return;
         const old=front.style.transform || 'none';
         current=levelOf(no);
         renderNight();
@@ -1911,10 +2059,12 @@
         const dx=(e.clientX-swipe.x)/swipe.w;
         if(Math.abs(dx)<.13)return resetSwipe();
         swipe=null;
-        turn(dx<0?1:-1);
+        const dir=dx<0?1:-1;
+        if(neighbor(dir)==null)return resetSwipe();
+        turn(dir);
       };
       const call=card.querySelector('.roof-call');
-      const accept=()=>!task && !complete && allowed ? desk('tools') : openBrief(lv.no);
+      const accept=()=>needsTool ? desk('tools') : openBrief(lv.no);
       let start=null, dragged=false;
       call.onpointerdown=e=>{
         if(!e.isPrimary || e.button!==0)return;
@@ -1940,9 +2090,20 @@
     renderNight();
     root.appendChild(home);
     window.OfficeEstate.mount(home, fundNow);
+    const guide = document.createElement('div');
+    guide.className = 'office-cat brief-agent book-agent';
+    const lead = selectedComm ? commissionOf(selectedComm) : commissionOf(current.no);
+    const suggestion = lead.nights.find(n => !getProg(n).clears && levelUnlock(n).ok);
+    const tip = selectedComm
+      ? suggestion ? '选「'+levelOf(suggestion).title+'」，我来讲讲怎么玩！' : '挑一夜看看吧，喵！'
+      : !pending.length ? '每家都守过啦，想回访哪一家？'
+      : '先去「'+lead.name+'」吧！';
+    guide.innerHTML = '<i class="art-cut"></i><span class="agent-line"></span>';
+    guide.querySelector('span').textContent = tip;
+    root.appendChild(guide);
     const back = document.createElement('button');
     back.className = 'roof-back';
-    back.textContent = '← 返回天台';
+    back.innerHTML = '<svg aria-hidden="true" viewBox="0 0 28 24"><path fill="currentColor" d="M13 1 1 11l12 10v-6c7 0 11 3 14 8 0-11-5-15-14-16Z"/></svg><span>返回事务所</span>';
     root.appendChild(back);
     function desk(page) {
       if (!root.classList.contains('outside') || home.querySelector('.renovating')) {
@@ -1991,8 +2152,13 @@
       : '<div class="dh-clients">' + COMMISSIONS.map(clientCardHtml).join('') + '</div>';
     const dispatchHead = curComm
       ? '<button class="dh-cback">‹ 委托簿</button><strong>'+curComm.name+'</strong>'
-      : '<strong>委托簿</strong><button id="dhTest">'+(testAll?'测试 · 全开':'按进度解锁')+'</button>';
+      : '<strong>委托簿</strong><span>'+(testAll?'全关开放':'按进度解锁')+'</span>';
     overlay.innerHTML = `<div class="demoHome ${testAll?'test-all':''}">
+      <div class="mode-bar" role="group" aria-label="游戏模式，存档独立">
+        <button data-mode="normal" aria-pressed="${!testAll}">正常体验</button>
+        <button data-mode="test" aria-pressed="${testAll}">测试全开</button>
+        ${testAll?`<select aria-label="全关卡直达"><option value="">16 关直达</option>${ORDER_CHAIN.map((no,i)=>`<option value="${no}">${i+1} · ${commissionOf(no).name} · ${levelOf(no).title}</option>`).join('')}</select>`:''}
+      </div>
       <div class="dh-wallet">
         <span class="dw-pill" title="事务所资金"><img src="assets/art/ui/home/icon_fund.webp" alt="资金"><em>${fundNow()}</em></span>
         <span class="dw-pill rep" title="声望"><img src="assets/art/ui/home/icon_rep.webp" alt="声望"><em>${repNow()}</em></span>
@@ -2014,12 +2180,26 @@
     else if (desk === 'tools') root.classList.add('tool-focus');
     const gear = overlay.querySelector('#dhGear');
     if (gear) gear.onclick = () => { if (window.__showSettings) window.__showSettings(); };
-    const testBtn = overlay.querySelector('#dhTest');
-    if (testBtn) testBtn.onclick = (e) => { e.stopPropagation(); setTestAll(!testAll); };
+    root.querySelectorAll('[data-mode]').forEach(btn=>{
+      btn.onclick=()=>setTestAll(btn.dataset.mode==='test');
+    });
+    const jump=root.querySelector('.mode-bar select');
+    if(jump) jump.onchange=()=>{
+      const no=Number(jump.value);
+      jump.value='';
+      if(testAll && ORDER_CHAIN.includes(no)) openBrief(no);
+    };
     const backBtn = overlay.querySelector('.dh-cback');
     if (backBtn) backBtn.onclick = (e) => { e.stopPropagation(); selectedComm = ''; showHome(null, true); };
     overlay.querySelectorAll('.dh-client').forEach((btn) => {
-      btn.onclick = (e) => { e.stopPropagation(); selectedComm = btn.dataset.client; showHome(null, true); };
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const scene = commissionOf(btn.dataset.client);
+        const next = scene.nights.find(n => !getProg(n).clears && levelUnlock(n).ok)
+          ?? scene.nights.find(n => !getProg(n).clears)
+          ?? scene.nights[0];
+        openBrief(next);
+      };
     });
     overlay.querySelectorAll('.ws-btn').forEach(btn => {
       btn.onclick = () => {
@@ -2054,9 +2234,19 @@
         showHome(null,'tools');
         overlay.querySelector('.ws-btn.'+key)?.focus({preventScroll:true});
       }
+      const officeBack=root.querySelector('.roof-back');
+      officeBack.hidden=true;
+      officeBack.onclick=closeManual;
       skVeil.onclick = e => { if (e.target === skVeil) closeManual(); };
       skVeil.querySelector('.sk-close').onclick = closeManual;
-      focusDialog(skVeil);
+      root.querySelector('.roof-tools').onclick=closeManual;
+      root.querySelector('.roof-book').onclick=()=>{selectedComm='';showHome(null,true);};
+      root.querySelector('.estate-open').onclick=()=>{
+        showHome();
+        overlay.querySelector('.estate-open').click();
+      };
+      root.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeManual();}};
+      skVeil.querySelector('.sk-close').focus({preventScroll:true});
     }
   }
 

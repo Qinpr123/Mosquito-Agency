@@ -1394,6 +1394,8 @@
   }
 
   // ---------- 绘制：融合场景的复古木盒 ----------
+  const boxArt = new Image();
+  boxArt.src = 'assets/art/ui/home/kit-beat.webp';
   function drawDevice(i, t) {
     const p = layout[i]; if (!p) return;
     if (devShow[i] != null && devShow[i] <= 0.01) return;
@@ -1447,6 +1449,15 @@
     x.save();
     x.translate(cx, cy);
     x.scale(sc, sc);
+    const ringCol = sel ? '#ffd98a' : '#d9a45a';
+    if (boxArt.naturalWidth) {
+      // The speaker cone is offset within the three-quarter view of the box.
+      x.drawImage(boxArt, -29, -33, 63, 58);
+      x.fillStyle = sel ? '#fff3bc' : '#ffb6dc';
+      x.globalAlpha *= Math.min(1, .35 + pulse + fb);
+      x.beginPath(); x.arc(-10, -3, 3 + pulse * 2, 0, Math.PI * 2); x.fill();
+      x.restore();
+    } else {
     // 木箱
     const wood = x.createLinearGradient(0, -25, 0, 25);
     wood.addColorStop(0, '#70432b');
@@ -1471,7 +1482,6 @@
     x.fillStyle = 'rgba(255,214,156,.12)';
     rr(x, -23, -22.5, 46, 6.5, 3.5); x.fill();
     // 黄铜喇叭圈
-    const ringCol = sel ? '#ffd98a' : '#d9a45a';
     x.fillStyle = '#1d100b';
     x.beginPath(); x.arc(0, 0, 17.2, 0, 6.2832); x.fill();
     const cone = x.createRadialGradient(-2, -2, 1.5, 0, 0, 15);
@@ -1520,6 +1530,7 @@
     rr(x, -21, 24, 9, 4, 2); x.fill();
     rr(x, 12, 24, 9, 4, 2); x.fill();
     x.restore();
+    }
 
     // 选中提示：旋转弧环（长按蓄力环画在盒顶蚊群上）
     if (sel) {

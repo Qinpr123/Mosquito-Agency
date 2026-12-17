@@ -624,10 +624,20 @@
   };
 
   // ---------- 绘制 ----------
+  const hookArt = new Image();
+  hookArt.src = 'assets/art/ui/home/kit-hook.webp';
   function drawHookHead(hx, hy, angle, closed) {
     x.save();
     x.translate(hx, hy);
     x.rotate(angle);
+    if (hookArt.naturalWidth) {
+      // Keep the opening centered on the original grab point, not the sprite center.
+      x.scale(.16, closed ? .105 : .16);
+      x.rotate(.82);
+      x.drawImage(hookArt, -262, -83);
+      x.restore();
+      return;
+    }
     // 连接杆
     x.lineCap = 'round';
     x.strokeStyle = '#12202c'; x.lineWidth = 6.5;
