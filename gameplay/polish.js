@@ -119,7 +119,7 @@ if(e.type===5){
   ellipse(-3,1,2.2,5.2,'#fff0b8');
   circle(0,15,2.6,'#6b4519');
   x.restore();
-  if(tug||isBiting||e.state==='ring'){
+  if(tug||isBiting||e.ringing>0){
     x.save();x.strokeStyle='#ffe393';x.lineWidth=2;
     for(let dir of [-1,1]){
       x.scale(dir,1);

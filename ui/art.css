@@ -788,3 +788,10 @@ main.playing #sleepbar #sleepval{font:13px var(--bold)!important;text-shadow:0 1
 main.playing #sleeprow.sleep-loss #sleepbar{animation:nightLoss .48s ease-out}
 @keyframes nightLoss{0%,35%{box-shadow:0 0 0 3px #fa7058,0 0 17px #ef542a;translate:-4px}18%,55%{translate:4px}100%{translate:0}}
 @media(prefers-reduced-motion:reduce){main.playing #sleeprow.sleep-loss #sleepbar{animation:none}}
+main.playing .field-guide{position:absolute;z-index:38;top:94px;left:50%;transform:translateX(-50%);background:#fff1cee8;border:2px solid #6e4125;box-shadow:0 3px 8px #0005;padding:7px 14px;border-radius:18px;color:#523219;font:14px var(--bold);max-width:350px;pointer-events:none}
+main:not(.playing) .field-guide{display:none}
+.book-photo .vinyl-tag{position:absolute;right:6px;bottom:4px;padding:4px 8px;border-radius:7px;background:#37241dd9;color:#ffda82;font:13px var(--bold)}
+@media(prefers-reduced-motion:no-preference){
+main.enter-night.playing canvas{animation:arrival .42s ease-out}
+@keyframes arrival{from{filter:brightness(.28) saturate(.6)}to{filter:none}}
+}

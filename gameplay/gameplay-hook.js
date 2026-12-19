@@ -373,6 +373,11 @@
       if (f.ph === 'caught') { drawCaughtFrog(f); continue; }
       x.save();
       x.translate(f.x, f.y);
+      if(f.ph==='windup'){
+        x.save();x.strokeStyle='#ffe295';x.lineWidth=2.5;
+        x.beginPath();x.arc(0,0,24+Math.sin(f.t*17)*3,0,Math.PI*2);x.stroke();
+        x.fillStyle='#ffdf83';x.font='bold 21px sans-serif';x.fillText('!',-3,-30);x.restore();
+      }
       const gulp = f.ph === 'windup' ? 1 + 0.12 * Math.sin(f.t * 22) : 1;
       // 舌头：从青蛙嘴伸向猎物
       if (f.ph === 'tongue' && f.target) {
@@ -1352,6 +1357,12 @@
   function drawFishBody(fx, fy, rot, tailWag) {
     x.save();
     x.translate(fx, fy);
+    x.save();x.lineWidth=1.5;x.strokeStyle='#b8ecffab';
+    for(let j=0;j<3;j++){
+      const s=(visualTime*2+j/3)%1;
+      x.beginPath();x.arc(-19-14*s,5+10*Math.sin(j*3+s),3*(1-s),0,Math.PI*2);x.stroke();
+    }
+    x.restore();
     x.rotate(rot || 0);
     const wag = Math.sin(visualTime * 26) * 0.35;
     // 尾鳍
@@ -1479,14 +1490,14 @@
         x.setLineDash([]);
         x.globalAlpha = 1;
       }
-      // 简易实体：发声玩偶画成圆头小玩偶，杂物画成小方块
-      if (cl._noise) {
+      const drawn=window.drawNightProp(x,cl.name,0,0,r,held?Math.sin(visualTime*14)*.22:0);
+      if(!drawn && cl._noise && held){
         x.fillStyle = cl.kind === 'remote' ? '#5a6b7e' : '#d9a05a';
         x.beginPath(); x.arc(0, 0, r * 0.62, 0, 7); x.fill();
         x.fillStyle = '#2c3644';
         x.beginPath(); x.arc(-r * 0.2, -r * 0.12, r * 0.1, 0, 7); x.fill();
         x.beginPath(); x.arc(r * 0.2, -r * 0.12, r * 0.1, 0, 7); x.fill();
-      } else {
+      } else if(!drawn && !cl._noise){
         x.fillStyle = '#8c7f66';
         x.beginPath();
         if (x.roundRect) x.roundRect(-r * 0.6, -r * 0.6, r * 1.2, r * 1.2, 4); else x.rect(-r * 0.6, -r * 0.6, r * 1.2, r * 1.2);

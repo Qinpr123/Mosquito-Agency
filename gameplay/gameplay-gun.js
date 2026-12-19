@@ -1112,7 +1112,7 @@
     if (atk) { sub = '花蚊来袭!'; subCol = '#ff9c86'; }
     else if (localLit) { sub = '爆炸照亮'; subCol = '#ffd08c'; }
     else if (hiddenTotal > 0) {
-      sub = '剩 ' + remain + ' · 旧物 ' + hiddenFound + '/' + hiddenTotal + (combo >= 2 ? ' · x' + combo : '');
+      sub = '剩 ' + remain + ' · 碎片 ' + hiddenFound + '/' + hiddenTotal + (combo >= 2 ? ' · x' + combo : '');
       subCol = combo >= 2 ? '#ffe07a' : 'rgba(255,230,170,.9)';
     } else {
       sub = '剩 ' + remain + ' · 发现 ' + found + (combo >= 2 ? ' · x' + combo : '');
@@ -1263,6 +1263,17 @@
   }
 
   function drawHiddenIcon(kind, sx, sy, size, alpha) {
+    if(kind==='vinyl'){
+      x.save();x.translate(sx,sy);x.globalAlpha=alpha;
+      x.rotate(-1.2+Math.sin(visualTime*2)*.12);
+      x.fillStyle='#201929';x.strokeStyle='#ffc970';x.lineWidth=1.5;
+      x.beginPath();x.moveTo(-6,0);x.arc(-6,0,size*1.4,-1.05,1.05);x.closePath();x.fill();x.stroke();
+      for(const r of [.47,.76,1.06]){
+        x.beginPath();x.arc(-6,0,r*size,-.97,.97);
+        x.strokeStyle=r<.5?'#f47541':'#887087';x.lineWidth=r<.5?5:1;x.stroke();
+      }
+      x.restore();return;
+    }
     x.save();
     x.translate(sx, sy);
     x.globalAlpha = Math.max(0, Math.min(1, alpha));
@@ -1494,11 +1505,11 @@
           x.save();
           x.fillStyle = g;
           x.beginPath(); x.arc(p.x, p.y, 30, 0, 7); x.fill();
-          drawHiddenIcon(h.kind, p.x, p.y, 15, 0.95);
+          drawHiddenIcon(h.relic?'vinyl':h.kind, p.x, p.y, 15, 0.95);
           x.font = 'bold 11px "Microsoft YaHei",system-ui';
           x.textAlign = 'center';
           x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(14,9,4,.9)';
-          const lbl = '旧物 · ' + h.name;
+          const lbl = h.relic?'唱片碎片':h.name;
           x.strokeText(lbl, p.x, p.y - 27);
           x.fillStyle = '#ffe6a6';
           x.fillText(lbl, p.x, p.y - 27);
@@ -1517,7 +1528,7 @@
         if (scope) continue;
         const lit = litK > 0 && Math.hypot(h.x - localRevealX, h.y - localRevealY) <= localRevealR * 0.9;
         if (lit) {
-          drawHiddenIcon(h.kind, p.x, p.y, 13, 0.9 * litK);
+          drawHiddenIcon(h.relic?'vinyl':h.kind, p.x, p.y, 13, 0.9 * litK);
           x.save();
           x.globalAlpha = 0.5 * litK;
           x.strokeStyle = '#ffe2a0'; x.lineWidth = 1.4;

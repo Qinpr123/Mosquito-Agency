@@ -56,7 +56,7 @@
     },
     beat: {
       key: 'beat', name: '节拍诱蚊盒', short: '诱蚊盒', icon: BEAT_ICON,
-      desc: '三件旧物拼成的音律诱蚊装置：摇杆/方向键在装置间选位，选中装置的目标圈亮起时按「拍」；各蚊型对应固定节奏动机，踩准拍点把蚊子吞掉。拍错装置、错拍、漏拍会吵醒听节拍入睡的音乐人。',
+      desc: '集齐唱片碎片解锁的音律诱蚊装置：摇杆/方向键在装置间选位，选中装置的目标圈亮起时按「拍」；各蚊型对应固定节奏动机，踩准拍点把蚊子吞掉。拍错装置、错拍、漏拍会吵醒听节拍入睡的音乐人。',
       how: '摇杆选位 · 拍键落拍',
     },
   };
@@ -1393,7 +1393,7 @@
     };
   }
   function toolBuildText(key) {
-    if (!toolOwned(key)) return key === 'beat' ? ('旧物 ' + relicCount() + '/3 · 未拼装') : '未购买';
+    if (!toolOwned(key)) return key === 'beat' ? ('唱片碎片 ' + relicCount() + '/3 · 未拼装') : '未购买';
     return '已点亮 ' + toolLv(key) + '/' + skillTotal(key) + ' 项';
   }
   function toolEffectText(key) {
@@ -1703,6 +1703,25 @@
     return lv.intro;
   }
 
+  // Props are drawn in game coordinates; hit areas stay in the level data.
+  const nightProps={};
+  for(const [key,url] of Object.entries({
+    马灯:'local-assets/night/lantern.webp',水瓶:'local-assets/night/bottle.webp',
+    收音机:'local-assets/night/radio.webp',遥控器:'local-assets/night/remote.webp',
+    纸箱:'local-assets/night/parcel.webp',旧杂志:'local-assets/night/magazines.webp',
+    汽水罐:'local-assets/night/soda.webp',靠垫:'local-assets/night/cushion.webp'
+  })){
+    const image=new Image();image.src=url;nightProps[key]=image;
+  }
+  window.drawNightProp=(ctx,name,x,y,r,angle=0)=>{
+    const im=nightProps[name];
+    if(!im?.naturalWidth)return false;
+    const scale=2*r/Math.max(im.naturalWidth,im.naturalHeight);
+    const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+    ctx.shadowColor='#080611a8';ctx.shadowOffsetY=3;ctx.shadowBlur=4;
+    ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true;
+  };
   // ---------- 场景装饰：窄缝暗槽 + 易碎品提示 + 客厅发声物（画在敌人之下） ----------
   window.__drawStageDecor = function (c, vt) {
     if (window.__beatMode) return;
@@ -1741,6 +1760,7 @@
         c.beginPath(); c.arc(n.x, n.y, n.r + 6, 0, 7); c.fill();
       }
       c.globalAlpha = 0.96;
+      window.drawNightProp(c,n.name,n.x,n.y,n.r,lit?Math.sin(vt*42)*.16:0);
       const ty = n.y - n.r - 11;
       c.font = 'bold 10.5px "Microsoft YaHei",system-ui';
       c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(8,12,18,.82)';
@@ -1780,6 +1800,7 @@
       c.font = 'bold 11px "Microsoft YaHei",system-ui';
       c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(8,12,18,.82)';
       if (!f.broken) {
+        window.drawNightProp(c,f.name,f.x,f.y,f.r);
         const pulse = 0.5 + 0.5 * Math.sin(vt * 3 + f.x * 0.05);
         c.globalAlpha = 0.22 + 0.22 * pulse;
         c.strokeStyle = '#ffd98a'; c.lineWidth = 2; c.setLineDash([4, 5]);
@@ -1943,11 +1964,11 @@
   const agentHints = {
     1:['孩子刚睡着，下手轻点喵！','摇杆移手，按「拍」打蚊子。','花蚊跑得快，瞄准它的前方！','红圈一冒，蚊子就要吸血啦！','小心，别拍到孩子的皮肤。'],
     2:['装甲蚊皮厚，得拍两下！','炸弹蚊一拍就炸。','等它飞远再拍，别吵醒孩子！'],
-    3:['慢慢转摇杆，对准了再出钩。','钩住炸弹蚊，就能安全拆弹！','收线有点慢，先挑最危险的。'],
+    3:['慢慢转摇杆，对准了再出钩。','钩住炸弹蚊后按住不放，等青环走满！','收线有点慢，先挑最危险的。'],
     4:['听，床头有吊钟蚊！','铃声传开前，快出钩打断它。','钩住后连按「钩」，稳住再收线！'],
     5:['邻居刚下班，别吵醒他喵。','小熊、兔子和小鸭都拍不得！','沙发旁的遥控器也会响哦。'],
-    6:['90 秒内找出 12 只蚊子！','按「射」放大，注意剩余电量。','哪里有折射，就把准星停在哪儿。','看到红环声纹，先拦住花蚊！','用镜片瞧瞧书架暗格的下沿。','集齐三块唱片碎片，能拼成一张唱片！'],
-    7:['吊钟蚊刚晃铃就出钩！','小心桌上的马灯。','碰倒了不扣睡眠，但要赔钱喵。'],
+    6:['90 秒内找出 14 只蚊子！','按住「瞄」放大，注意剩余电量。','哪里有折射，就把准星停在哪儿。','看到红环声纹，先拦住花蚊！','用镜片瞧瞧书架暗格的下沿。','集齐三块唱片碎片，能拼成一张唱片！'],
+    7:['捏稳吊钟蚊，别让铃响！','小心桌上的马灯。','碰倒了不扣睡眠，但要赔钱喵。'],
     8:['水花冒出来了，先瞄准虚线。','等鱼跃出水面，再对准鱼身出钩！','拖回跳鱼有额外报酬。','马灯和水瓶碰倒了都要赔哦。'],
     9:['一钩抓不完，分几次清掉蚊群。','木棚有两处窄缝，正对缝口出钩。','别让吊钟蚊响起来！','当心马灯、水瓶和收音机。'],
     10:['河畔射击夜：100 秒清光暗处蚊群！','按住「瞄」开镜看清再点射。','群聚小蚊整群俯冲时连射！','打空会惊飞附近的蚊子。'],
@@ -1992,6 +2013,16 @@
     return [...new Set(types.map(bugKey).filter(k=>species[k]))];
   }
   const seen=new Set(),fresh=new Set();
+  let hintExpiry;
+  function fieldHint(text){
+    const old=main.querySelector('.field-guide');
+    if(old)return;
+    const guide=document.createElement('div');
+    guide.className='field-guide';guide.setAttribute('role','status');
+    guide.textContent='猫老师　'+text;main.appendChild(guide);
+    clearTimeout(hintExpiry);
+    hintExpiry=setTimeout(()=>guide.remove(),3000);
+  }
   try{
     const saved=window.gameSave.getItem('atlas.v1');
     if(saved)for(const k of JSON.parse(saved))seen.add(k);
@@ -2004,6 +2035,10 @@
     const k=bugKey(t);
     if(!species[k]||seen.has(k))return;
     seen.add(k);fresh.add(k);
+    if(!window.__beatMode && k!=='house'){
+      const tip=k==='bell' && window.__currentTool==='hand'?'捏住吊钟蚊，等它安静下来。':species[k][3];
+      fieldHint(tip);
+    }
     try{window.gameSave.setItem('atlas.v1',JSON.stringify([...seen]))}catch{}
   };
   const known=k=>testAll||seen.has(k);
@@ -2121,7 +2156,7 @@
     function showHints(no){
       clearTimeout(hintTimer);
       if(hintLevel!==no){hintLevel=no;hintIndex=0;}
-      const lines=agentHints[no];
+      const lines=agentHints[no]||[levelOf(no).intro];
       const bubble=veil.querySelector('.agent-line');
       function speak(){
         if(!bubble.isConnected)return;
@@ -2190,7 +2225,7 @@
     function goalArt(label){
       return stamp(/被咬|叮咬/.test(label)?'bite':/误伤|赔偿|易碎/.test(label)?'patch':
         /睡眠/.test(label)?'sleep':/守夜/.test(label)?'moon':/噪音|铃声/.test(label)?'bell':
-        /拍|连击|节奏/.test(label)?'music':/旧物|收集/.test(label)?'lens':
+        /拍|连击|节奏/.test(label)?'music':/碎片|旧物|收集/.test(label)?'lens':
         /击杀|蚊/.test(label)?'bug':'warn');
     }
     function display(no){
@@ -2200,7 +2235,7 @@
       const tips = {
         1:['摇杆移手，按「拍」打蚊子','红环预警吸血，避开孩子的皮肤'],
         2:['装甲蚊要连拍两下','炸弹蚊远离孩子后再拍'],
-        3:['摇杆瞄准，按「钩」抓回','钩住炸弹蚊可安全拆弹'],
+        3:['摇杆瞄准，按「钩」抓回','钩住炸弹蚊，按住等青环走满'],
         4:['铃声扩散前钩住吊钟蚊','连按「钩」拉满进度，稳住收线'],
         5:['摇杆移手，按「拍」清蚊','避开玩偶和遥控器，以免吵醒客人'],
         17:['分裂蚊一拍裂成两只更快的小蚊','等它们飞散再逐个拍，别碰玩偶和遥控器'],
@@ -2245,6 +2280,11 @@
         agent.innerHTML='<i class="art-cut"></i><span class="agent-line"></span>';
         veil.appendChild(agent);
         showHints(no);
+      }
+      if(lv.hiddenItems?.some(h=>h.relic)||[6,11].includes(lv.no)){
+        const tag=document.createElement('span');tag.className='vinyl-tag';
+        tag.textContent='唱片碎片 '+relicCount()+'/3';
+        veil.querySelector('.book-photo').append(tag);
       }
       bindArchive(veil,comm);
       veil.querySelector('.dh-brief-back').onclick=close;
@@ -2523,6 +2563,7 @@
   function showHome(selectComm, desk = false) {
     if (!desk && !selectComm) { selectedComm = ""; openToolPanel = null; }
     running = false; paused = false;
+    main.querySelector('.field-guide')?.remove();
     window.__homeShowing = true;
     window.__currentOrder = 0;
     if (selectComm) selectedComm = commissionOf(selectComm).id;
@@ -2672,6 +2713,8 @@
     const comm = commissionOf(lv.no);
     window.__homeShowing = false;
     fresh.clear();
+    main.querySelector('.field-guide')?.remove();
+    main.classList.remove('enter-night');void main.offsetWidth;main.classList.add('enter-night');
     window.__currentLevel = lv.no;
     window.__currentChapter = lv.no;
     window.__currentTool = toolKey;
@@ -2747,6 +2790,7 @@
     _end(win);
     const lvNo = window.__currentLevel || window.__currentChapter || 1;
     const toolKey = window.__currentTool || 'hand';
+    main.querySelector('.field-guide')?.remove();
     const first=win && window.__lastStars>0 && !commissionOf(lvNo).nights.some(n=>getProg(n).clears);
     const panel=document.querySelector('body > .result2');
     if(panel && (first||fresh.size)){
