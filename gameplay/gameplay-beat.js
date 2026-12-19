@@ -220,7 +220,7 @@
       if (Math.abs(a.currentTime - mt) > 0.1) a.currentTime = mt;
       a.volume = musicVolume();
       const p = a.play();
-      if (p && p.catch) p.catch(function () { musicStarted = false; });
+      if (p && p.catch) p.catch(function () { if (a === musicAudio) musicStarted = false; });
       musicStarted = true;
     } catch (e) { musicFailed = true; musicStarted = false; }
   }
@@ -382,7 +382,8 @@
       musicAudio = null;
     }
     musicSrc = nextSource;
-    musicOffset = hasMusic ? Math.max(0, Number(data.audioOffset) || 0) : 0;
+    // A cue aligns the scored downbeat with a strong bar inside the original recording.
+    musicOffset = hasMusic ? (Number(data.audioOffset) || 0) - (Number(data.audioCue) || 0) : 0;
     musicFailed = false;
     const pre = B.preBeats || 4;
     for (let i = 0; i < raw.length; i++) {
@@ -1032,6 +1033,9 @@
             try { const pr = musicAudio.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
             try { musicAudio.currentTime = Math.max(0, mt); } catch (e) {}
           } else {
+            if (musicOffset < 0 && T > songEndT - .8) {
+              musicAudio.volume = musicVolume() * clamp((songEndT - T) / .8);
+            }
             const drift = musicAudio.currentTime - mt;
             if (drift > 0.42 || drift < -0.42) { try { musicAudio.currentTime = Math.max(0, mt); } catch (e) {} }
             else if (drift > 0.14 || drift < -0.14) { try { musicAudio.currentTime -= drift * 0.35; } catch (e) {} }

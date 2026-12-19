@@ -46,12 +46,8 @@ def build():
             continue
         notice = read("assets/fonts/" + Path(font).stem + "-LICENSE.txt")
         html = html.replace("</head>", "<!-- " + notice.replace("--", "—") + " -->\n</head>", 1)
-    song = "The_Arcade_Swat.mp3"
-    if song not in html:
-        raise ValueError("找不到终章音乐引用，请核对关卡配置")
-    html = html.replace(song, uri(song))
-    for stage in range(16, 20):
-        track = f"assets/audio/bgm/stage{stage}.mp3"
+    for stage in range(16, 21):
+        track = next((ROOT / "音游关卡").glob(f"{stage-15} *.mp3")).relative_to(ROOT).as_posix()
         if track not in html:
             raise ValueError(f"Missing music for stage {stage}")
         html = html.replace(track, uri(track))

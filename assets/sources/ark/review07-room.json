@@ -1,0 +1,9 @@
+{
+  "model": "doubao-seedream-5-5-261028",
+  "size": "2560x1440",
+  "prompt": "编辑参考图。只移除架子上的小熊玩偶、兔子玩偶、黄色鸭子玩偶和沙发靠枕上的黑色电视遥控器。填补成空无一物的深色木格子和空靠枕。其他像素保持原样，保留原镜头、所有物体的位置比例、柜子布局、夜灯阴影和睡在沙发上的成年女性，16比9，无字无水印。",
+  "response_format": "url",
+  "output_format": "png",
+  "stream": false,
+  "watermark": false
+}

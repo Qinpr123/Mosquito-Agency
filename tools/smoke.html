@@ -30,6 +30,20 @@ async function run(path, offline) {
   check(!d.querySelector('#intro'), '片头未关闭');
   const visible = selector => d.querySelector(selector).offsetWidth > 0;
   check(!visible('.dh-workshop') && !visible('.dh-dispatch'), '首页列表意外展开');
+  click('#dhGear');
+  const themes=d.querySelectorAll('#modal .card-themes button');
+  check(themes.length===3, '设置卡数量错误');
+  const initial=d.querySelector('#modal').dataset.theme;
+  for(const [i,button] of themes.entries()) {
+    check(button.offsetWidth && button.offsetHeight, '设置卡切换被隐藏');
+    button.click();
+    check(d.querySelector('#modal').dataset.theme===String(i), '设置卡切换失败');
+  }
+  themes[initial].click();
+  click('#mClose');
+  if(offline) for(const toy of ['bear','rabbit','duck']){
+    for(const suffix of ['','_talk']) check(w.SFX_DATA['toy_'+toy+suffix]?.startsWith('data:audio/mpeg'), '玩偶声音缺失 '+toy+suffix);
+  }
   click('.roof-tools');
   check(visible('.dh-workshop') && !visible('.dh-dispatch'), '工具间应单独显示');
   check(visible('.book-agent .pet-cat'), '工具间缺少猫咪提示');

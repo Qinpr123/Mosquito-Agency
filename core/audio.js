@@ -8,6 +8,7 @@
 const SFX_BASE = 'assets/audio/sfx/';
 const SFX_NAMES = ['hit', 'whiff', 'buzz_near', 'wrong', 'coin',
                    'combo', 'clear', 'exhale', 'win', 'lose', 'hand_hit',
+                   'toy_bear','toy_bear_talk','toy_rabbit','toy_rabbit_talk','toy_duck','toy_duck_talk',
                    'desk_ring','mew0','mew1','mew2','cast_line','hook_latch','reel_in','air_shot','pulse_box'];
 
 // 单文件分享版会把音频以 data URI 注入到 window.SFX_DATA，这里优先用它
@@ -71,6 +72,23 @@ window.addEventListener('pointerdown', () => {
 }, { passive: true });
 
 // 播放一个音效。opts: vol / rate / pan / loop
+// Only real noise penalties trigger a toy. Let each character speak on its first hit.
+const toyVoices = {'小熊玩偶':'toy_bear','兔子玩偶':'toy_rabbit','小鸭玩偶':'toy_duck'};
+let toyVoice;
+window.soundToy = function(item) {
+  const key = toyVoices[item.name];
+  if (!key || !sound || SFX.muted) return;
+  toyVoice?.stop();
+  item.talkNext = !item.talkNext;
+  toyVoice = sfx(key + (item.talkNext ? '_talk' : ''), {vol:.86,pan:panOf(item.x)});
+};
+window.soundPurchase = function(){
+  if(!sound || SFX.muted)return;
+  for (const [ms, rate] of [[0,.82],[62,1.04],[126,1.25],[214,1.58]]) {
+    setTimeout(()=>sfx('coin',{rate,vol:ms === 214 ? .54 : .32}),ms);
+  }
+};
+
 function sfx(name, opts = {}) {
   if (!sound || SFX.muted) return;         // sound 是主脚本里的全局开关
   const { vol = 1, rate = 1, pan = 0, loop = false } = opts;
@@ -188,7 +206,9 @@ attack = function () {
   const beforeKills = kills;
   const beforeSleep = sleep;
   const beforeId = attackId;
+  const beforeNoise = window.__noiseHits;
   _attackBase();
+  if (window.__noiseHits > beforeNoise) return;
   if (window.__hookMode || window.__gunMode || window.__beatMode) return;
   if (attackId === beforeId) return;   // 冷却中，没真打出去
 

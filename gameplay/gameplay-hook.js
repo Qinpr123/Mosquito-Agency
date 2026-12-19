@@ -1118,6 +1118,7 @@
             const loss = caught.sleep || 6;
             sleep = Math.max(0, sleep - loss);
             window.__noiseHits = (window.__noiseHits || 0) + 1;
+            window.soundToy(caught);
             window.__noiseSleepLost = (window.__noiseSleepLost || 0) + loss;
             combo = 0;
             if (window.__flashNoise) window.__flashNoise(caught);
@@ -1419,7 +1420,7 @@
     for (const cl of list) {
       if (cl._removed) continue;   // 已被钩走的杂物不再绘制、不可再钩
       const held = cl._grabbed;
-      const r = cl.r || 20;
+      const r = cl._noise ? (cl.name === '小熊玩偶' ? 34 : 30) : (cl.r || 20);
       x.save();
       x.translate(cl.x, cl.y);
       if (cl._noise) {
@@ -1454,15 +1455,18 @@
         x.fill();
       }
       x.restore();
-      // 名称标签
+      // Match the five-second introduction on the living-room hand levels.
+      if (t >= 5) continue;
       x.save();
+      x.globalAlpha = (.7+.28*Math.cos(t*5))*Math.min(1,(5-t)*2);
       x.textAlign = 'center';
       x.font = 'bold 10px "Microsoft YaHei",system-ui';
       x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(8,12,18,.82)';
       const label = (cl._noise ? '发声物·' : '杂物·') + cl.name;
-      x.strokeText(label, cl.x, cl.y - r - 8);
+      const labelY = cl._noise && cl.kind !== 'remote' ? cl.y + r + 15 : cl.y - r - 8;
+      x.strokeText(label, cl.x, labelY);
       x.fillStyle = cl._noise ? '#ffd2a0' : '#cbbfa2';
-      x.fillText(label, cl.x, cl.y - r - 8);
+      x.fillText(label, cl.x, labelY);
       x.restore();
     }
   }

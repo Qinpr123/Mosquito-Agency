@@ -7,7 +7,7 @@ import subprocess
 import zipfile
 from build_demo import ROOT, OUTPUT
 
-paths = ['assets/art', 'assets/fonts', 'assets/audio', 'local-assets', 'The_Arcade_Swat.mp3']
+paths = ['assets/art', 'assets/fonts', 'assets/audio', 'local-assets', '音游关卡', 'The_Arcade_Swat.mp3']
 names = subprocess.check_output(['git', 'ls-files', '-z', '--', *paths], cwd=ROOT).decode().split('\0')
 target = OUTPUT.with_name('Mosquito-Assets.zip')
 temp = target.with_suffix('.zip.tmp')

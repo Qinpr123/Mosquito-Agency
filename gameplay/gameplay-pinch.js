@@ -8,7 +8,7 @@
   if (window.__pinchInstalled) return;
   window.__pinchInstalled = true;
 
-  const P = { longPress: 0.16, lift: 0.32, drainPerHp: 0.55, pendulumHold: 1.2, pendLift: 0.6 };
+  const P = { longPress: 0.16, lift: 0.32, drainPerHp: 0.55, pendulumHold: 0.60, pendLift: 0.30 };
   // 与手拍可见范围圈（polish.js RANGE_R=28）一致：手不在圈内就不算"捏着"
   const PINCH_R = (typeof RANGE_R === 'number' ? RANGE_R : 28);
   const st = { armed: false, target: null, t: 0, lifted: false, dmgT: 0, hp0: 1, pend: false, steadyT: 0, steady: 0, charge: 0, _near: true };
@@ -54,7 +54,7 @@
       e.ringing = 0;                     // 捏住时铃舌被按住，铃不再响
       e._pinchStruggle = 0;              // 还没到时间，先不挣扎
       e._pendT = e.age || 0;             // 接管摆荡的相位基准
-      say('捏住了吊钟蚊的铃舌——按住别松手，跟着它轻轻晃，稳住它');
+      say('跟着铃铛移动，按住「拍」到圆环走满');
     } else {
       say('捏住了！按住不放把它带离委托人');
     }
@@ -75,7 +75,7 @@
     const bx = e ? e.x : hand.x, by = e ? e.y : hand.y - 18;
     bells.push({ x: bx, y: by, t: 0, life: 0.7 });
     try { if (window.__bellTone) window.__bellTone(); } catch (err) {}
-    say(hint || ('碰到了吊钟蚊，铃声大作！睡眠 -' + pen));
+    say(hint || ('短拍会撞响铃！贴住长按约 1 秒　睡眠 -' + pen));
     try { if (typeof tone === 'function') tone(180); } catch (err) {}
   }
   function dropTarget(flee) {
@@ -104,16 +104,22 @@
   };
 
   // ---- 输入：只观测按住/松开，不替换原监听 ----
-  const down = (e) => { if (e && e.preventDefault) e.preventDefault(); held = true; };
-  const up = () => { held = false; };
-  const hitBtn = document.querySelector('#hit');
-  const canvas = document.querySelector('canvas');
-  if (hitBtn) hitBtn.addEventListener('pointerdown', down);
-  if (canvas) canvas.addEventListener('pointerdown', down);
-  window.addEventListener('pointerup', up);
-  window.addEventListener('pointercancel', up);
-  window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat) held = true; });
-  window.addEventListener('keyup', (e) => { if (e.code === 'Space') held = false; });
+  // Releasing a second finger on the joystick must not release the pinch.
+  const presses = new Set();
+  function setPress(key, active) {
+    if (active) presses.add(key);
+    else presses.delete(key);
+    held = presses.size > 0;
+  }
+  for (const el of document.querySelectorAll('#hit, canvas')) {
+    el.addEventListener('pointerdown', e => { e.preventDefault(); setPress(e.pointerId,true); });
+  }
+  for (const event of ['pointerup','pointercancel']) {
+    window.addEventListener(event,e=>setPress(e.pointerId,false));
+  }
+  window.addEventListener('blur',()=>{presses.clear();held=false;});
+  window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)setPress('space',true);});
+  window.addEventListener('keyup',e=>{if(e.code==='Space')setPress('space',false);});
 
   // ---- 包裹 update：长按判定 → 捏的进度 / 拖离 / 减血；驱动金蚊 ----
   const _update = update;
@@ -152,7 +158,7 @@
       if (!e || e.dead) {
         clearPinch();
       } else if (st.pend) {
-        // ── 吊钟蚊：先捏住蓄力（小圈满了才算真捏住）→ 吸附跟随手中心稳住 ≈1.2s → 收服；中途松手铃响 ──
+        // ── 吊钟蚊：先捏住蓄力（小圈满了才算真捏住）→ 吸附跟随手中心稳住 ≈0.6s → 收服；中途松手铃响 ──
         if (!held) {
           const pen = (CONFIG.pendulum && CONFIG.pendulum.offBeatSleep) || 3;
           pendRing(e, (st.lifted ? '没捏牢松手——铃又响了！睡眠 -' : '还没捏稳就松手了！铃响，睡眠 -') + pen);
@@ -365,14 +371,14 @@
           ringAt(e.x, e.y, 24, near ? 'rgba(255,224,150,.22)' : 'rgba(255,120,110,.20)', 4);
           arcAt(e.x, e.y, 24, frac, near ? 'rgba(255,214,110,.95)' : 'rgba(255,130,110,.9)');
           x.fillStyle = near ? '#ffe6a4' : '#ffb0a0'; x.font = 'bold 13px system-ui'; x.textAlign = 'center';
-          x.fillText(near ? '捏住' : '跟着它', e.x, e.y - 32); x.textAlign = 'left';
+          x.fillText(near ? '按住别松' : '跟着它', e.x, e.y - 32); x.textAlign = 'left';
         } else {
           // 真捏住后：吸附跟随，画「稳住」进度环 + 挣扎
           const frac = Math.min(1, st.steadyT / P.pendulumHold);
           ringAt(e.x, e.y, 26, 'rgba(255,224,150,.22)', 4);
           arcAt(e.x, e.y, 26, frac, 'rgba(255,214,110,.95)');
           x.fillStyle = '#ffe6a4'; x.font = 'bold 13px system-ui'; x.textAlign = 'center';
-          x.fillText('稳住', e.x, e.y - 34); x.textAlign = 'left';
+          x.fillText('继续按住', e.x, e.y - 34); x.textAlign = 'left';
           const stg = e._pinchStruggle || 0;
           x.save();
           for (let k = 0; k < 3; k++) {
@@ -410,7 +416,7 @@
   const _reset = reset;
   reset = function () {
     _reset();
-    clearPinch(); held = false; pending = null; pressT = 0;
+    clearPinch(); presses.clear(); held = false; pending = null; pressT = 0;
     golds.length = 0; goldTimer = 5; bells.length = 0;
   };
 })();

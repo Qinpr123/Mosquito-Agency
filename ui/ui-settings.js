@@ -42,6 +42,34 @@
       '<div class="mfoot"><button id="backOffice" type="button">回到事务所</button></div>' +
     '</div>';
   main.appendChild(modal);
+  const themes = ['帆布','电台','手账'];
+  const themeRow = document.createElement('div');
+  themeRow.className = 'card-themes';
+  themeRow.setAttribute('role','group');
+  themeRow.setAttribute('aria-label','设置卡样式');
+  modal.querySelector('.mfoot').prepend(themeRow);
+  function changeTheme(i) {
+    modal.dataset.theme=String(i);
+    Array.from(themeRow.children).forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+  }
+  themes.forEach((name,i)=>{
+    const button=document.createElement('button');
+    button.textContent=name;
+    button.onclick=()=>{cfg.theme=i;changeTheme(i);save();};
+    themeRow.appendChild(button);
+  });
+  changeTheme(themes[cfg.theme]?cfg.theme:0);
+  modal.querySelectorAll('input[type=range]').forEach(input=>{
+    input.setAttribute('aria-label',input.previousElementSibling.textContent);
+    if (!input.nextElementSibling) input.insertAdjacentHTML('afterend','<span></span>');
+    const paint=()=>{
+      const p=(input.value-input.min)/(input.max-input.min);
+      input.style.setProperty('--p',p*100+'%');
+      input.nextElementSibling.textContent=input.value;
+    };
+    input.addEventListener('input',paint);
+    queueMicrotask(paint);
+  });
 
   // 旧的「灵敏度」辅助条与现代 UI 无关，整体移除（灵敏度已不再可调）
   const oldHelp = document.querySelector('input[aria-label="操作灵敏度"]');
@@ -136,9 +164,11 @@
   window.__bgmSetEnabled(sound);
   if (window.__sfxSetEnabled) { try { window.__sfxSetEnabled(sound); } catch (e) {} }
   if (soundToggle) {
+    soundToggle.setAttribute('aria-pressed',String(sound));
     try { soundToggle.textContent = sound ? '声音：开' : '声音：关'; } catch (e) {}
     soundToggle.onclick = () => {
       cfg.sound = sound = !sound;
+      soundToggle.setAttribute('aria-pressed',String(sound));
       save();
       if (sound) sfxUnlock();
       soundToggle.textContent = sound ? '声音：开' : '声音：关';

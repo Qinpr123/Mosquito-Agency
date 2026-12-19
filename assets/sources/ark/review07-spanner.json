@@ -1,0 +1,10 @@
+{
+  "model": "doubao-seedream-5-5-261028",
+  "size": "2048x2048",
+  "prompt": "透明背景，单独一件居中且完整的道具立绘，精致卡通手游手绘赛璐璐，清晰深棕描边，左侧暖灯金色轮廓光，右侧深蓝环境阴影，材质细腻，游戏装修确认按钮上的单个大号开口扳手图标，黄铜色厚重金属，靛蓝防滑握柄，奶油色高光和巧克力色深描边，从左下到右上斜放。清晰简洁轮廓。只画单个道具，无文字，无白边无底座无背景无地面无投影，无水印。",
+  "response_format": "url",
+  "output_format": "png",
+  "stream": false,
+  "watermark": false,
+  "background": "transparent"
+}

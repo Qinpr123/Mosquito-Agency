@@ -301,6 +301,7 @@
       sleep = Math.max(0, sleep - loss);
       combo = 0;
       window.__noiseHits = (window.__noiseHits || 0) + 1;
+      window.soundToy(n);
       window.__noiseSleepLost = (window.__noiseSleepLost || 0) + loss;
       fx.push({ x: n.x, y: n.y - n.r - 6, vx: 0, vy: 0, life: .9, maxLife: .9, popup: (forceNoise ? '误击发声物! 睡眠 -' : '噪音! 睡眠 -') + loss, red: true });
       fx.push({ x: n.x, y: n.y, vx: 0, vy: 0, life: .4, maxLife: .4, ring: true, ringColor: '#ff8d70' });
@@ -542,7 +543,7 @@
     const btn = document.createElement('button');
     btn.id = 'gunAimBtn';
     btn.type = 'button';
-    btn.textContent = '瞄';
+    btn.innerHTML = '<svg viewBox="0 0 40 40" width="76%" height="76%" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="20" cy="20" r="12"/><path d="M20 2v11m0 14v11M2 20h11m14 0h11"/><circle cx="20" cy="20" r="2" fill="currentColor" stroke="none"/></svg>';
     btn.setAttribute('aria-label', '点击切换开镜瞄准');
     mainEl.appendChild(btn);
     const toggle = (e) => {
@@ -1068,35 +1069,23 @@
     const pct = Math.max(0, Math.min(1, scopeEnergy / maxE));
     const cooling = scopeLock > 0;
     const lowE = pct <= 0.25;
-    const w = 222, h = 38;
     x.save();
-    x.translate(832, 69);
-    x.fillStyle = 'rgba(6,14,24,.84)';
-    x.beginPath();
-    const r = 10, x0 = -w / 2, y0 = -h / 2;
-    x.moveTo(x0 + r, y0);
-    x.arcTo(x0 + w, y0, x0 + w, y0 + h, r);
-    x.arcTo(x0 + w, y0 + h, x0, y0 + h, r);
-    x.arcTo(x0, y0 + h, x0, y0, r);
-    x.arcTo(x0, y0, x0 + w, y0, r);
-    x.closePath();
-    x.fill();
-    x.strokeStyle = atk ? 'rgba(255,108,88,' + (0.72 + 0.28 * Math.sin(visualTime * 10)) + ')' : cooling ? 'rgba(255,120,100,' + (0.7 + 0.3 * Math.sin(visualTime * 10)) + ')' : lowT ? 'rgba(255,112,92,' + pulse + ')' : localLit ? 'rgba(255,196,120,.95)' : lowE ? 'rgba(255,176,100,.75)' : 'rgba(255,214,148,.5)';
-    x.lineWidth = atk || cooling || lowT || localLit ? 2.2 : 1.6;
-    x.stroke();
-    // 左右分隔线
-    x.strokeStyle = 'rgba(255,255,255,.10)';
+    x.translate(881, 55);
+    x.fillStyle = 'rgba(8,23,36,.84)';
+    x.strokeStyle = atk || cooling || lowT ? '#ff9668' : 'rgba(255,221,158,.52)';
     x.lineWidth = 1;
-    x.beginPath(); x.moveTo(0, -13); x.lineTo(0, 13); x.stroke();
+    for (const [top,h] of [[0,25],[31,22],[59,34]]) {
+      x.beginPath(); x.roundRect(-68,top,136,h,9); x.fill(); x.stroke();
+    }
 
     // 左：限时 + 剩余/发现（或花蚊预警）
     x.textAlign = 'left';
     x.textBaseline = 'middle';
     const mm = Math.floor(leftT / 60), ss = Math.floor(leftT % 60);
-    x.font = 'bold 16px "Microsoft YaHei",system-ui';
+    x.font = '14px NightRound,sans-serif';
     x.fillStyle = lowT ? '#ff9c86' : '#ffe6ab';
-    x.fillText(hasTime ? ('限时 ' + mm + ':' + String(ss).padStart(2, '0')) : '清光蚊群', -104, -6);
-    x.font = 'bold 9.5px "Microsoft YaHei",system-ui';
+    x.fillText(hasTime ? ('限时 ' + mm + ':' + String(ss).padStart(2, '0')) : '清光蚊群', -57, 13);
+    x.font = '11.5px NightRound,sans-serif';
     let sub, subCol;
     if (atk) { sub = '花蚊来袭!'; subCol = '#ff9c86'; }
     else if (localLit) { sub = '爆炸照亮'; subCol = '#ffd08c'; }
@@ -1108,17 +1097,17 @@
       subCol = combo >= 2 ? '#ffe07a' : 'rgba(207,234,240,.86)';
     }
     x.fillStyle = subCol;
-    x.fillText(sub, -104, 11);
+    x.fillText(sub, -57, 42);
 
     // 右：能量 / 强制充能
-    x.font = 'bold 9.5px "Microsoft YaHei",system-ui';
+    x.font = '11.5px NightRound,sans-serif';
     x.fillStyle = cooling ? '#ffb29c' : lowE ? '#ffcf8a' : '#cfeeff';
-    x.fillText(cooling ? '强制充能' : '能量', 9, -6);
+    x.fillText(cooling ? '强制充能' : '能量', -57, 70);
     x.textAlign = 'right';
     x.fillStyle = cooling ? '#ffd0c2' : lowE ? '#ffcf8a' : '#d9f6f7';
-    x.fillText(cooling ? scopeLock.toFixed(1) + 's' : Math.round(pct * 100) + '%', 104, -6);
+    x.fillText(cooling ? scopeLock.toFixed(1) + 's' : Math.round(pct * 100) + '%', 57, 70);
     x.textAlign = 'left';
-    const bx = 9, bw = 95, bh = 6, by = 7, br = 3;
+    const bx = -57, bw = 114, bh = 6, by = 80, br = 3;
     x.fillStyle = 'rgba(255,255,255,.10)';
     x.beginPath();
     x.moveTo(bx + br, by); x.arcTo(bx + bw, by, bx + bw, by + bh, br);
@@ -1682,10 +1671,13 @@
       x.font = 'bold 14px "Microsoft YaHei",system-ui';
       x.textAlign = 'center';
       x.lineJoin = 'round'; x.lineWidth = 4; x.strokeStyle = 'rgba(4,10,16,.9)';
-      const tip = scopeLock > 0 ? ('充能中 ' + scopeLock.toFixed(1) + 's') : cooldown > 0 ? '枪口冷却中…' : (scopeEnergy <= 20 ? '能量偏低 · 退出即充能' : '凝视中 · 再点「瞄」退镜 / 按「射」射击');
+      if (t < 10) {
+      x.globalAlpha *= (.65+.35*Math.cos(t*4))*Math.min(1,10-t);
+      const tip = scopeLock > 0 ? ('充能中 ' + scopeLock.toFixed(1) + 's') : cooldown > 0 ? '枪口冷却中…' : (scopeEnergy <= 20 ? '能量偏低 · 退出即充能' : '点准星键退镜 · 按「射」射击');
       x.strokeText(tip, camX, camY - Math.min(lensR - 26, 218));
       x.fillStyle = '#d9f6f7';
       x.fillText(tip, camX, camY - Math.min(lensR - 26, 218));
+      }
       x.textAlign = 'left';
       x.restore();
     } else {
@@ -1719,10 +1711,13 @@
       x.font = 'bold 11px "Microsoft YaHei",system-ui';
       x.textAlign = 'center';
       x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,10,16,.85)';
-      const label = scopeLock > 0 ? ('充能中 ' + scopeLock.toFixed(1) + 's') : scopeEnergy < (gun.scopeMinOpen || 10) ? '能量不足·回能中' : '点「瞄」开镜看清';
+      if (t < 10) {
+      x.globalAlpha *= (.65+.35*Math.cos(t*4))*Math.min(1,10-t);
+      const label = scopeLock > 0 ? ('充能中 ' + scopeLock.toFixed(1) + 's') : scopeEnergy < (gun.scopeMinOpen || 10) ? '能量不足·回能中' : '点准星键开镜';
       x.strokeText(label, retX, retY + 40 + kick * 0.5);
       x.fillStyle = 'rgba(214,240,242,.9)';
       x.fillText(label, retX, retY + 40 + kick * 0.5);
+      }
       x.textAlign = 'left';
       x.restore();
     }

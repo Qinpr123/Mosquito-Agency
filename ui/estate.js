@@ -5,7 +5,7 @@
     'assets/art/ui/home/estate-1.webp',
     'assets/art/ui/home/office_skyline.webp',
     'assets/art/ui/home/estate-3.webp',
-    'assets/art/ui/home/estate-4-center.svg',
+    'assets/art/ui/pass07/office4.webp',
     'assets/art/ui/home/estate-5.webp'
   ];
   const titles = ['临时窝棚','天台小屋','街坊门店','专业事务所','玻璃总部'];
@@ -31,27 +31,42 @@
     [[240,101,88,34],[165,137,145,88],[256,182,42,34],[180,229,189,165]],
     [[174,42,140,52],[177,119,118,78],[205,163,73,23],[175,229,190,165]],
     [[182,46,110,46],[166,127,133,69],[215,164,47,27],[175,229,190,165]],
-    [[210,44,138,53],[160,109,184,85],[179,160,77,29],[175,229,190,165]],
-    [[251,79,129,43],[211,129,176,123],[218,214,96,36],[264,245,189,149]]
+    [[210,44,138,53],[160,110,184,84],[179,160,77,29],[175,229,190,165]],
+    [[251,79,129,43],[211,138,176,114],[218,214,96,36],[264,245,189,149]]
   ];
   const windows = [[39,145,43,43],[47,115,45,40],[49,113,71,57],[18,105,94,83],[105,133,85,116]];
   // 视口裁切仅作用于跨档部件。整档直接展示原画，不叠画补丁。
-  function patch(stage, src, dst, shape) {
+  function patch(stage, src, dst, shape, extraClass='') {
     const [x,y,w,h]=dst, [u,v,a,b]=src;
-    return '<i style="left:'+x/7+'%;top:'+y/3.94+'%;width:'+w/7+'%;height:'+h/3.94+
+    return '<i class="blend-part'+extraClass+'" style="left:'+x/7+'%;top:'+y/3.94+'%;width:'+w/7+'%;height:'+h/3.94+
       '%;background-image:url('+art[stage]+');background-size:'+70000/a+'% '+39400/b+
       '%;background-position:'+100*u/(700-a)+'% '+100*v/(394-b)+'%;'+(shape?'clip-path:polygon('+shape+')':'')+'"></i>';
+  }
+  // 招牌左上点、宽、顶沿落差、高。先消除源图透视斜率，再贴合当前墙面的招牌底座。
+  const faces = [[241,103,85,1,31],[176,42,136,16,40],[184,47,106,14,34],
+                 [211,44,134,19,41],[255,80,123,14,35]];
+  function shopSign(from, to) {
+    const [x,y,w,dy,h]=faces[to], [u,v,a,d,b]=faces[from];
+    const ow=w+4, oh=h+3, sw=a-4, sh=from===4 ? b : b-6;
+    const ox=u+2, oy=v+1;
+    const angle=Math.atan(dy/w), undo=Math.atan(-d/a*sw/sh*oh/ow);
+    return `<i class="shop-sign" style="left:${(x-2)/7}%;top:${(y-2)/3.94}%;width:${ow/7}%;height:${oh/3.94}%;transform:skewY(${angle}rad)">
+      <i style="width:${70000/sw}%;height:${39400/sh}%;left:${-100*ox/sw}%;top:${-100*oy/sh}%;
+        transform-origin:${ox/7}% ${oy/3.94}%;transform:skewY(${undo}rad);background-image:url(${art[from]})"></i>
+      </i>`;
   }
   function render(levels) {
     const [sign,door,desk,stairs,wall]=levels;
     const dst=rects[wall];
     let html='<i style="background-image:url('+art[wall]+')"></i>';
-    if(sign!==wall) html+=patch(sign,rects[sign][0],dst[0]);
+    if(sign!==wall) html+=shopSign(sign,wall);
     if(door!==wall) {
       if(door===1 && wall===0){
         // Keep the railing and its checked cloth outside the doorway.
         html+=patch(1,[180,120,110,65],[256,137,43,82],
           '0 0,100% 2%,98% 36%,86% 39%,86% 51%,98% 49%,95% 97%,0 100%,0 78%,18% 78%,18% 66%,0 64%,0 44%,30% 39%,30% 27%,0 32%');
+      }else if(door===3 && wall===4) {
+        html+=patch(door,[160,102,184,92],[211,125,176,127],'1% 0,98% 10%,98% 87%,1% 99%');
       }else html+=patch(door,rects[door][1],dst[1],'2% 1%,98% 1%,99% 94%,3% 99%');
       html+=patch(door,windows[door],windows[wall]);
     }
@@ -61,8 +76,10 @@
       const [x,y,w,h]=rects[door][1], [sx,sy,sw,sh]=rects[door][2], [a,b,c,d]=dst[1];
       html+=patch(desk,rects[desk][2],[a+(sx-x)*c/w,b+(sy-y)*d/h,sw*c/w,sh*d/h]);
     }
-    if(stairs!==wall) html+=patch(stairs,rects[stairs][3],dst[3],
-      '0 100%,69% 0,100% 0,54% 100%');
+    if(stairs!==wall) {
+      // Feather across both sloped edges, keeping the original landing and railing.
+      html+=patch(stairs,rects[stairs][3],dst[3],'0 100%,63% 0,100% 0,55% 100%',' stair-flight');
+    }
     return html;
   }
   function read() {
@@ -148,7 +165,7 @@
         '<button class="estate-close">↶ 返回事务所</button>'+
         '<div class="estate-list">'+options+'</div>'+
         '<button class="estate-pay seal" '+(selected<0||funds<price?'disabled':'')+'>'+
-        '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ece0c4" stroke="#653715" stroke-width="2" d="M28 11a8 8 0 0 1-10 8L8 29a4 4 0 0 1-5-5l11-10A8 8 0 0 1 24 4l-6 6 4 5 6-6Z"/></svg>'+
+        '<img class="pay-tool" src="assets/art/ui/pass07/spanner.webp" alt="">'+
         (max?'已满级':selected<0?'确认':funds<price?'请支付 '+cash(price):'确认 '+cash(price))+'</button>';
       if(msg)panel.querySelector('.estate-pay').classList.add('turned');
       panel.querySelector('.estate-close').onclick=()=>{draw();entry.focus({preventScroll:true});};
@@ -156,6 +173,7 @@
       panel.querySelector('.estate-pay').onclick=()=>{
         if(selected<0) return;
         const ok=purchase(levels,selected,funds);
+        if(ok)window.soundPurchase();
         home.parentNode.querySelector('.dw-pill em').textContent=fundNow();
         home.parentNode.querySelector('.dw-pill.rep em').textContent=Number(window.gameSave.getItem('mosq.rep'))||0;
         draw(true,-1,ok?'花了 '+price+' 资金，声誉 +'+reputation(price)+'！':'未扣款，请检查余额。');
