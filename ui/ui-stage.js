@@ -146,8 +146,10 @@
     height:auto!important;min-height:0!important;padding:5px 14px 6px!important;
     background:none!important;border-bottom:0!important
   }
-  main.playing header > b{grid-area:lg;width:calc(44px * 2.857)!important;height:44px!important;background-size:contain!important;
-    cursor:pointer;transition:transform .08s ease-out,filter .12s ease-out}
+  main.playing header > b[role=button]{grid-area:lg;width:46px!important;height:44px!important;
+    background:transparent url(assets/art/ui/home/warm-house.png) center/contain no-repeat!important;
+    font-size:0!important;cursor:pointer;filter:drop-shadow(0 2px 2px #14182488);transition:transform .08s ease-out,filter .12s ease-out}
+  main.playing header > b:focus-visible{outline:2px solid #ffda86;border-radius:6px}
   main.playing header > b:active{transform:scale(.94);filter:brightness(1.1)}
   main.playing .wavedots{grid-area:wv;display:flex!important;flex-direction:column-reverse!important;align-items:center!important;justify-content:center!important;
     gap:3px!important;height:42px!important;padding:2px 11px!important;box-sizing:border-box!important;border-radius:13px!important;
@@ -238,7 +240,7 @@
 
   /* 结算顶栏 */
   .result2 .res-topbar{height:54px!important;gap:var(--hud-gap)!important;padding:0 6px!important}
-  .result2 .res-logo{height:var(--hud-logo-h)!important;width:auto!important}
+
   .result2 .res-chapter{font-size:17px!important;margin-right:auto!important}
   .result2 .res-res{position:relative!important;height:var(--hud-pill-h)!important;box-sizing:border-box!important;margin-left:0!important;
     padding:0 12px 0 24px!important;gap:6px!important}
@@ -253,13 +255,13 @@
     padding:0!important;box-shadow:none!important;font-size:0!important}
   .result2 .res-gear img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 
-  /* 结算主区：面板略下移、右侧按钮列的中线压在面板右边线上 */
-  .result2 .res-main{padding:14px 0 2px!important;align-items:center!important;gap:0!important}
+  /* 结算主区：按钮单独成列，与纸面留出间距。 */
+  .result2 .res-main{padding:5px 0 2px!important;align-items:center!important;gap:14px!important}
   .result2 .res-panel{width:690px!important;flex:0 0 auto!important}
-  .result2 .res-inner{inset:14.5% 12% 5.5% 5.5%!important;gap:9px!important}
+  .result2 .res-inner{inset:14.5% 6% 5.5% 6%!important;gap:9px!important}
   .result2 .res-stars{transform:none!important}
   .result2 .res-reward{padding-top:8px!important;padding-bottom:5px!important;margin-top:2px!important;gap:22px!important;justify-content:center!important}
-  .result2 .rr-items{flex:0 0 auto!important;padding-right:0!important;gap:56px!important}
+  .result2 .rr-items{flex:0 0 auto!important;padding-right:0!important;gap:28px!important}
   .result2 .res-left{flex:0 0 42%!important;height:234px!important;align-self:flex-start!important;padding:0!important;overflow:hidden!important;background:#e8eef4!important}
   .result2 .res-state{position:absolute!important;inset:0!important;border-radius:8px!important}
   .result2 .res-state img{object-fit:cover!important;object-position:50% 42%!important}
@@ -271,13 +273,13 @@
   .result2 .res-stat.wide{height:44px!important}
   .result2 .rs-ic{position:static!important;width:28px!important;height:28px!important;transform:none!important}
   .result2 .rs-max{font-size:10px!important}
-  .result2 .res-side{flex:0 0 128px!important;margin-left:-64px!important;gap:12px!important;position:relative!important;z-index:2!important}
+  .result2 .res-side{flex:0 0 141px!important;margin-left:0!important;gap:12px!important;position:relative!important;z-index:2!important}
   .result2 .res-btn{min-height:54px!important}
   .result2 .res-btn .b1{display:inline-flex!important;align-items:center!important;gap:6px!important}
   .result2 .res-btn .btn-ic{width:19px!important;height:19px!important;object-fit:contain!important;flex:0 0 auto!important}
   .result2 .res-btn.home .btn-ic{width:21px!important;height:21px!important}
   .result2 .rs-lb{font-size:11.5px!important}
-  .result2 .rs-v{font-size:19px!important}
+  .result2 .res-rightcol{grid-template-columns:repeat(2,minmax(0,1fr))}
   .result2 .rs-v{font-size:20px!important}
   .result2 .rs-max{font-size:11px!important}
 
@@ -374,9 +376,6 @@
       'assets/art/ui/combat/ic_wrong.webp',
       'assets/art/ui/combat/ic_combo.webp',
       'assets/art/ui/combat/hand.webp',
-      'assets/art/ui/result/state_win.webp',
-      'assets/art/ui/result/state_low.webp',
-      'assets/art/ui/result/state_lose.webp',
       'assets/art/ui/result/win_c.webp',
       'assets/art/ui/result/lose_c.webp',
       'assets/art/ui/result/ic_home.webp',

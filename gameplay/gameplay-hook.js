@@ -324,6 +324,22 @@
     }
     return best;
   }
+  const pondImages={};
+  for(const [key,src] of Object.entries({
+    fish:'assets/art/ui/pass05/fish.webp',
+    frog:'assets/art/ui/pass05/frog.webp',
+    leap:'assets/art/ui/pass05/leap.webp'
+  })){
+    const image=new Image();image.src=src;pondImages[key]=image;
+  }
+  function drawPond(key,size){
+    const im=pondImages[key];
+    if(!im.naturalWidth)return;
+    const ratio=size/Math.max(im.naturalWidth,im.naturalHeight);
+    const w=im.naturalWidth*ratio,h=im.naturalHeight*ratio;
+    x.save();x.shadowColor='#040e1ed6';x.shadowBlur=3;x.shadowOffsetY=2;
+    x.drawImage(im,-w/2,-h/2,w,h);x.restore();
+  }
   function drawCaughtFrog(f) {
     // 挂在钩头上挣扎：身体被牵住，四腿乱蹬，嘴一张一合
     const hot = Math.abs(tugSwing(visualTime)) <= (FROG.catchWindow || 0.34);
@@ -331,31 +347,7 @@
     x.save();
     x.translate(f.x, f.y);
     x.rotate(Math.sin(visualTime * 14) * 0.12);
-    // 乱蹬的后腿
-    x.strokeStyle = '#3f7a37'; x.lineWidth = 2.6; x.lineCap = 'round';
-    x.beginPath();
-    x.moveTo(-10, 6); x.lineTo(-20 - kick, 14);
-    x.moveTo(10, 6); x.lineTo(20 + kick, 14);
-    x.moveTo(-8, 9); x.lineTo(-16, 20 + kick * 0.6);
-    x.moveTo(8, 9); x.lineTo(16, 20 - kick * 0.6);
-    x.stroke();
-    // 身体
-    const bg = x.createRadialGradient(-3, -6, 2, 0, 0, 20);
-    bg.addColorStop(0, hot ? '#b6e58a' : '#8fd06a'); bg.addColorStop(1, '#4f8f43');
-    x.fillStyle = bg;
-    x.beginPath(); x.ellipse(0, 0, 18, 14, 0, 0, 7); x.fill();
-    x.strokeStyle = '#2f5a2a'; x.lineWidth = 1.6; x.stroke();
-    // 眼睛（瞪大）
-    x.fillStyle = '#fff';
-    x.beginPath(); x.arc(-6, -9, 5.4, 0, 7); x.fill();
-    x.beginPath(); x.arc(6, -9, 5.4, 0, 7); x.fill();
-    x.fillStyle = '#1d2a1a';
-    x.beginPath(); x.arc(-5.4, -9, 2.6, 0, 7); x.fill();
-    x.beginPath(); x.arc(6.6, -9, 2.6, 0, 7); x.fill();
-    // 张嘴挣扎（开合）
-    const mouth = 3 + 3 * (0.5 + 0.5 * Math.sin(visualTime * 20));
-    x.strokeStyle = '#7a2f2f'; x.lineWidth = 2;
-    x.beginPath(); x.arc(0, 0, mouth + 5, 0.3, Math.PI - 0.3); x.stroke();
+    drawPond('leap',48+kick*.4);
     x.restore();
     // 踩准提示圈
     if (hot) {
@@ -388,29 +380,7 @@
         x.lineTo(dx / (Math.hypot(dx, dy) || 1) * L, dy / (Math.hypot(dx, dy) || 1) * L - 4);
         x.stroke();
       }
-      // 身体：圆润的绿青蛙
-      const bg = x.createRadialGradient(-3, -6, 2, 0, 0, 20);
-      bg.addColorStop(0, '#8fd06a'); bg.addColorStop(1, '#4f8f43');
-      x.fillStyle = bg;
-      x.beginPath(); x.ellipse(0, 0, 18 * gulp, 14 * gulp, 0, 0, 7); x.fill();
-      x.strokeStyle = '#2f5a2a'; x.lineWidth = 1.6; x.stroke();
-      // 鼓起的腮（预警时更鼓）
-      if (f.ph === 'windup') {
-        const g2 = 0.5 + 0.5 * Math.sin(f.t * 22);
-        x.fillStyle = 'rgba(200,240,160,' + (0.4 + 0.3 * g2) + ')';
-        x.beginPath(); x.arc(-11, 2, 6 + 2 * g2, 0, 7); x.fill();
-        x.beginPath(); x.arc(11, 2, 6 + 2 * g2, 0, 7); x.fill();
-      }
-      // 眼睛
-      x.fillStyle = '#fff';
-      x.beginPath(); x.arc(-6, -9, 5, 0, 7); x.fill();
-      x.beginPath(); x.arc(6, -9, 5, 0, 7); x.fill();
-      x.fillStyle = '#1d2a1a';
-      x.beginPath(); x.arc(-5.4, -9, 2.4, 0, 7); x.fill();
-      x.beginPath(); x.arc(6.6, -9, 2.4, 0, 7); x.fill();
-      // 嘴缝
-      x.strokeStyle = '#2f5a2a'; x.lineWidth = 1.4;
-      x.beginPath(); x.arc(0, -2, 8, 0.25, Math.PI - 0.25); x.stroke();
+      drawPond(f.ph==='flee'?'leap':'frog',47*gulp);
       // 被盯上的猎物：头顶一个小标记
       if (f.ph === 'windup' && f.target) {
         x.strokeStyle = 'rgba(255,230,120,.9)'; x.lineWidth = 2;
@@ -1365,33 +1335,8 @@
     x.restore();
     x.rotate(rot || 0);
     const wag = Math.sin(visualTime * 26) * 0.35;
-    // 尾鳍
-    x.save();
-    x.translate(-13, 0);
-    x.rotate(wag * 0.5);
-    x.fillStyle = '#7fb0d4';
-    x.beginPath(); x.moveTo(0, 0); x.lineTo(-11, -7); x.lineTo(-8, 0); x.lineTo(-11, 7); x.closePath(); x.fill();
-    x.strokeStyle = '#23425e'; x.lineWidth = 1.5; x.stroke();
-    x.restore();
-    // 背鳍
-    x.fillStyle = '#e8a04c';
-    x.beginPath(); x.moveTo(-3, -5); x.lineTo(3, -12); x.lineTo(8, -4); x.closePath(); x.fill();
-    // 身体
-    const g = x.createLinearGradient(0, -8, 0, 8);
-    g.addColorStop(0, '#dff3ff');
-    g.addColorStop(0.45, '#9cc8e8');
-    g.addColorStop(1, '#f2b260');
-    x.fillStyle = g;
-    x.beginPath(); x.ellipse(0, 0, 15, 7.2, 0, 0, 7); x.fill();
-    x.strokeStyle = '#1c354f'; x.lineWidth = 1.8; x.stroke();
-    // 侧线高光
-    x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.4;
-    x.beginPath(); x.arc(-1, -0.5, 10, -2.4, -0.7); x.stroke();
-    // 眼睛
-    x.fillStyle = '#fff';
-    x.beginPath(); x.arc(8, -1.8, 2.4, 0, 7); x.fill();
-    x.fillStyle = '#142a3c';
-    x.beginPath(); x.arc(8.6, -1.8, 1.25, 0, 7); x.fill();
+    x.rotate(wag*.25);
+    drawPond('fish',47);
     x.restore();
   }
 

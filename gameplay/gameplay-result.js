@@ -79,10 +79,12 @@
   const PANEL_WIN = 'assets/art/ui/result/win_c.webp';
   const PANEL_LOSE = 'assets/art/ui/result/lose_c.webp';
 
-  const STATE = {
-    win: 'assets/art/ui/result/state_win.webp',
-    low: 'assets/art/ui/result/state_low.webp',
-    lose: 'assets/art/ui/result/state_lose.webp',
+  // 台词按 0 / 1 / 2–3 / 4–5 星分档，插画按失败 / 普通通关 / 高星通关分档。
+  const portraits = {
+    bedroom: {win: 'assets/art/ui/pass05/bedroom-win.webp', low: 'assets/art/ui/pass05/bedroom-low.webp', lose: 'assets/art/ui/pass05/bedroom-lose.webp'},
+    livingroom: {win: 'assets/art/ui/pass05/livingroom-win.webp', low: 'assets/art/ui/pass05/livingroom-low.webp', lose: 'assets/art/ui/pass05/livingroom-lose.webp'},
+    river: {win: 'assets/art/ui/pass05/river-win.webp', low: 'assets/art/ui/pass05/river-low.webp', lose: 'assets/art/ui/pass05/river-lose.webp'},
+    music: {win: 'assets/art/ui/pass05/music-win.webp', low: 'assets/art/ui/pass05/music-low.webp', lose: 'assets/art/ui/pass05/music-lose.webp'},
   };
 
   const ICONS = {
@@ -91,7 +93,7 @@
     sleep: 'assets/art/ui/combat/ic_sleep.webp',
     wrong: 'assets/art/ui/combat/ic_wrong.webp',
     combo: 'assets/art/ui/combat/ic_combo.webp',
-    fish: 'assets/art/scenes/scene5_river/background_final.webp',
+    fish: 'assets/art/ui/pass05/fish.webp',
     fund: 'assets/art/ui/home/icon_fund.webp',
     rep: 'assets/art/ui/home/icon_rep.webp',
   };
@@ -109,12 +111,6 @@
       '<span class="rs-lb">' + label + '</span>' +
       '<b class="rs-v ' + (cls || '') + '">' + value + '</b></div>';
   }
-
-  const FISH_IC = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
-    '<path d="M4 16c4-7 12-8 17-2l5-5v14l-5-5c-5 6-13 5-17-2z" fill="#8fd0f4" stroke="#1e5682" stroke-width="2.2"/>' +
-    '<circle cx="10" cy="14" r="1.8" fill="#123"/>' +
-    '</svg>');
 
   const _end = end;
   end = function (win) {
@@ -180,23 +176,9 @@
     const slp = Math.ceil(Math.max(0, Math.min(100, sleep)));
     const signed = (v) => (v >= 0 ? '+' : '') + v;
 
-    let stateImg, statePos = '';
-    if (isMusic) {
-      stateImg = 'local-assets/music-customer.webp';
-      statePos = ' style="object-position:50% 22%"';
-    } else if (isRiver) {
-      stateImg = win
-        ? 'assets/art/customers/cust5_angler/customer_close.webp'
-        : 'assets/art/customers/cust5_angler/customer_scratch.webp';
-      statePos = ' style="object-position:66% 45%"';
-    } else if (isLiving) {
-      stateImg = win
-        ? 'assets/art/customers/cust3_student/customer_close.webp'
-        : 'assets/art/customers/cust3_student/customer_scratch.webp';
-      statePos = ' style="object-position:50% 24%"';
-    } else {
-      stateImg = !win ? STATE.lose : (n >= 4 ? STATE.win : STATE.low);
-    }
+    const customer=isMusic?'music':isRiver?'river':isLiving?'livingroom':'bedroom';
+    const outcome=!win?'lose':n>=4?'win':'low';
+    const stateImg=portraits[customer][outcome];
 
     const order = window.__currentOrder || 0;
     const orderTxt = order > 1 ? ' · 第 ' + order + ' 次守夜' : '';
@@ -212,10 +194,10 @@
     const grid = isMusic
       ? statCell(ICONS.kill, '吞掉蚊子', kills, 'good') +
         statCell(ICONS.sleep, '剩余睡眠', slp + '<i class="rs-max">/100</i>', slp >= 60 ? 'good' : 'bad') +
-        statCell(ICONS.combo, '完美踩拍', beatPerfect, 'good') +
+        statCell('assets/art/ui/field/star.webp', '完美踩拍', beatPerfect, 'good') +
         statCell(ICONS.wrong, '错漏拍', beatMiss, beatMiss > 0 ? 'bad' : 'good') +
-        statCell(ICONS.combo, '最高连击', 'x' + beatComboMax, 'good') +
-        statCell(ICONS.coin, '本局金币', coins, 'gold', true)
+        statCell('assets/art/ui/field/tone.webp', '最高连击', 'x' + beatComboMax, 'good') +
+        statCell(ICONS.coin, '本局金币', coins, 'gold')
       : statCell(ICONS.kill, '击杀', kills, 'good') +
         statCell(ICONS.sleep, '剩余睡眠', slp + '<i class="rs-max">/100</i>', slp >= 60 ? 'good' : 'bad') +
         (isRiver
@@ -232,7 +214,7 @@
           ? statCell(ICONS.combo, '限时剩余', Math.ceil(timeLeft) + 's', timeLeft >= 15 ? 'good' : 'bad')
           : statCell(ICONS.combo, '最高连击', 'x' + maxCombo, 'good')) +
         (isRiver && isHook
-          ? statCell(FISH_IC, '钩到跳鱼', fishCaught, fishCaught > 0 ? 'good' : '') +
+          ? statCell(ICONS.fish, '钩到跳鱼', fishCaught, 'good') +
             statCell(ICONS.coin, '本局金币', coins, 'gold')
           : statCell(ICONS.coin, '本局金币', coins, 'gold', !showLivingRelic));
 
@@ -252,7 +234,7 @@
         const relicN = typeof window.__relicCount === 'function' ? window.__relicCount() : hiddenFound;
         unlockTxt = relicAll
           ? '回访委托完成 · 唱片碎片 3/3 拼成新工具「节拍诱蚊盒」，天台录音棚的音乐人发来了委托'
-          : '回访委托完成 · 本局唱片碎片 ' + hiddenFound + '/' + hiddenTotal + ' · 永久唱片碎片 ' + relicN + '/3（停电夜与回访夜集齐拼成「节拍诱蚊盒」）';
+          : '回访委托完成 · 本局唱片碎片 ' + hiddenFound + '/' + hiddenTotal + ' · 永久唱片碎片 ' + relicN + '/3（在「全城熄灯」和「抽屉深处」集齐唱片）';
       } else if (isMusic) {
         unlockTxt = '音乐人委托完结 · 天台录音棚的安眠夜告一段落，可回事务所工具间点亮「节拍诱蚊盒」技能树或复玩任意夜晚';
       } else {
@@ -283,11 +265,6 @@
         unlockTxt = '下一单 ' + nextLabel + ' 待解锁：' + nu.reqText;
       }
     }
-    const settleShort = '资金 ' + signed(fundGain) +
-      (fragileComp ? '（易碎赔偿 -' + fragileComp + '）' : '') +
-      (toyComp ? '（假蚊赔偿 -' + toyComp + '）' : '') +
-      (fishBonus ? '（含跳鱼薪资 +' + fishBonus + '）' : '') +
-      ' · 声望 +' + repGain + ' · 累计：资金 ' + totalFund + ' / 声望 ' + totalRep;
     const rewardTitle = (win ? '基础报酬 ' + baseFund + ' + 星级奖励 ' + starFund : '基础报酬 0 + 星级奖励 0') +
       ' + 金币折算 ' + coinConvert + (fishBonus ? ' + 跳鱼薪资 ' + fishBonus : '') +
       (fragileComp ? ' - 易碎赔偿 ' + fragileComp : '') +
@@ -296,13 +273,13 @@
 
     const btns =
       '<button class="res-btn again" id="rsAgain"><span class="b1">↻ 再来一次</span></button>' +
-      (nextTxt ? '<button class="res-btn next" id="rsNext"><span class="b1">' + nextTxt + '</span></button>' : '') +
+      (nextTxt ? '<button class="res-btn next" id="rsNext" title="' + nextTxt + '"><span class="b1">下一单 ›</span></button>' : '') +
       '<button class="res-btn home" id="rsHome"><span class="b1"><img class="btn-ic" src="assets/art/ui/result/ic_home.webp" alt="">回事务所</span></button>';
 
     const html =
       '<section class="result2"' + bgAttr + '>' +
         '<div class="res-topbar">' +
-          '<img class="res-logo" src="assets/art/ui/logo/logo.webp" alt="灭蚊事务所">' +
+          '<button type="button" class="res-house" aria-label="回事务所" title="回事务所"><img src="assets/art/ui/home/warm-house.png" alt=""></button>' +
           '<span class="res-chapter">' + chapterTxt + '</span>' +
           '<span class="res-res" title="事务所累计资金"><img src="' + ICONS.fund + '" alt="资金"><em>' + totalFund + '</em></span>' +
           '<span class="res-res rep" title="事务所累计声望"><img src="' + ICONS.rep + '" alt="声望"><em>' + totalRep + '</em></span>' +
@@ -312,7 +289,7 @@
             '<div class="res-inner">' +
               '<div class="res-body">' +
                 '<div class="res-left">' +
-                  '<div class="res-state"><img src="' + stateImg + '" alt="客户"' + statePos + '></div>' +
+                  '<div class="res-state" data-client-id="' + customer + '" data-outcome="' + outcome + '"><img src="' + stateImg + '" alt="客户反馈"></div>' +
                   '<div class="res-comment">“' + (timedOut ? '时间到了，还有蚊子没清完。' : pick(n, isRiver, isLiving, isMusic)) + '”</div>' +
                 '</div>' +
                 '<div class="res-rightcol">' +
@@ -341,7 +318,7 @@
           '</div>' +
           '<div class="res-side">' + btns + '</div>' +
         '</div>' +
-        '<div class="res-bottom"><span>' + unlockTxt + '</span><span class="res-settle">' + settleShort + '</span></div>' +
+        '<div class="res-bottom"><span>' + unlockTxt + '</span></div>' +
       '</section>';
 
     const ov = document.querySelector('#overlay');
@@ -388,7 +365,7 @@
     const onResize = () => { if (document.body.contains(panel)) syncPanel(); else window.removeEventListener('resize', onResize); };
     window.addEventListener('resize', onResize);
 
-    const cleanup = () => { panel.remove(); const m = document.querySelector('main'); if (m) m.classList.remove('result-mode'); };
+    const cleanup = () => { window.removeEventListener('resize',onResize); panel.remove(); const m = document.querySelector('main'); if (m) m.classList.remove('result-mode'); };
     panel.querySelector('#rsAgain').onclick = () => {
       cleanup();
       if (window.__startLevel) window.__startLevel(lvNo); else try { reset(); } catch (e) {}
@@ -398,7 +375,7 @@
       cleanup();
       if (window.__startLevel) window.__startLevel(nextLv.no); else if (window.__showHome) window.__showHome();
     };
-    panel.querySelector('#rsHome').onclick = () => { cleanup(); if (window.__showHome) window.__showHome(); };
+    panel.querySelector('.res-house').onclick = panel.querySelector('#rsHome').onclick = () => { cleanup(); if (window.__showHome) window.__showHome(); };
   };
 
   const style = document.createElement('style');
@@ -413,7 +390,15 @@
 
   .res-topbar{position:relative;flex:0 0 auto;height:48px;display:flex;align-items:center;gap:14px;
     padding:0 6px;border-bottom:1px solid rgba(255,214,150,.18)}
-  .res-logo{height:40px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
+  .res-house{display:grid;place-items:center;width:44px;height:44px;flex:none;cursor:pointer;background:transparent;border:0;padding:1px}
+  .res-house img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
+  .res-house:hover{filter:brightness(1.18)}
+  .result2 .res-bottom{justify-content:center;text-align:center}
+  .res-topbar .archive-toast{position:static;transform:none;box-sizing:border-box;max-width:360px;flex-shrink:1;
+    background:#ffe1a2;color:#562e17;border:2px solid #ae7337;border-radius:10px;
+    font:15px/1.15 NightRound,GameCN,sans-serif;padding:6px 10px;text-align:center;box-shadow:0 2px 6px #040b1d99}
+  .res-topbar .res-res em{font-style:normal;font-family:NightRound,GameCN,sans-serif}
+  .result2 .res-comment,.result2 .rs-lb,.result2 .res-bottom{font-family:NightRound,GameCN,sans-serif}
   .res-chapter{font-size:17px;color:#ffe6ab;letter-spacing:.04em;white-space:nowrap;margin-right:auto;overflow:hidden;text-overflow:ellipsis}
   .res-res{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;height:30px;box-sizing:border-box;
     padding:0 11px 0 25px;border-radius:999px;background:rgba(8,16,28,.62);border:1px solid rgba(255,222,160,.42);
@@ -495,7 +480,7 @@
     font-size:var(--fs-sm);color:#f0dcae;letter-spacing:.02em;
     border-top:1px solid rgba(255,214,150,.18)}
   .res-bottom span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .res-bottom .res-settle{flex:0 0 auto;color:#ffd98a;font-weight:700}
+
 
   main.result-mode header,main.result-mode #sleeprow,main.result-mode #sleepbar,
   main.result-mode #msg,main.result-mode #stick,main.result-mode #hit,main.result-mode nav,

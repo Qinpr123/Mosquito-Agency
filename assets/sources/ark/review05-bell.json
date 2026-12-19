@@ -1,0 +1,10 @@
+{
+  "model": "doubao-seedream-5-5-261028",
+  "size": "2048x2048",
+  "prompt": "以参考图为基础重新设计这个游戏小动物。保留蚊子在上面飞行，腹部下方挂着一口巨大醒目金铜色的圆形铃铛，铃铛宽度占整个画面50%，高度占45%，金铃是主角，比原图大三倍，脚紧紧抓住铃铛，蚊子翅膀向两侧展开，干净的透明背景，手绘游戏图标，只要单独一只吊钟蚊。",
+  "response_format": "url",
+  "output_format": "png",
+  "stream": false,
+  "watermark": false,
+  "background": "transparent"
+}

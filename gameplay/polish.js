@@ -90,7 +90,7 @@ function mosqFaceFlip(e, vx, vy){
 }
 window.__mosqFaceFlip = mosqFaceFlip;
 const chimeImage=new Image();
-chimeImage.src='assets/art/ui/field/chime.webp';
+chimeImage.src='assets/art/ui/pass05/bell.webp';
 function mosquito(e){const isBiting=e.state==='bite'||e.bite;const key=e.type===12?'mosquito':MOSQ_FLY[e.type];const SPL=CONFIG.split;const size=e.type===2?60:e.type===1?51:e.type===4?Math.round(52*SPL.motherScale*(e._splitChild?SPL.childScale:1)):46;
 const _mvx=e.x-(e._px==null?e.x:e._px),_mvy=e.y-(e._py==null?e.y:e._py);e._px=e.x;e._py=e.y;const flipX=mosqFaceFlip(e,_mvx,_mvy);
 // 花蚊（type 1）：暖色光晕 + 略大，和灰蓝家蚊一眼区分
@@ -103,7 +103,7 @@ if(e.type===5){
   if(chimeImage.naturalWidth){
     x.save();
     if(flipX)x.scale(-1,1);
-    x.drawImage(chimeImage,-30,-23,64,56);
+    x.drawImage(chimeImage,-25,-34,50,62);
     x.restore();
   }else{
     const flap=Math.sin(visualTime*28+ph);
@@ -215,7 +215,7 @@ if(lamp&&!drawArt('lamp',lamp.x-24,lamp.y-26,48,52)){let g=x.createRadialGradien
 // 尸体：击杀后短暂下沉淡出，留下"打过"的痕迹
 for(const c of corpses){if(window.__gunMode)continue;const t=c.fall||0,drop=t*t*26,a=Math.min(1,c.life*1.6),sz=c.type===2?38:32,key=MOSQ_CORPSE[c.type];
   x.globalAlpha=a;
-  if(c.type===5){x.save();x.translate(c.x,c.y+drop);x.rotate(.55);ellipse(0,0,7,9,'#c9923a');ellipse(0,-6,12,4.5,'#e9f4efaa');circle(0,11,2.4,'#6b4519');x.restore();x.globalAlpha=1;continue;}
+  if(c.type===5){x.save();x.translate(c.x,c.y+drop);x.rotate(.55);if(chimeImage.naturalWidth)x.drawImage(chimeImage,-21,-26,42,52);x.restore();x.globalAlpha=1;continue;}
   if(c.type===6){x.save();x.translate(c.x,c.y+drop);x.rotate(.5);ellipse(0,0,2.8,4.2,'#3d4a5c');ellipse(-3,-3,4.4,1.8,'#e6f6f2aa');x.restore();x.globalAlpha=1;continue;}
   if(!(key&&drawArt(key,c.x-sz/2,c.y+drop-sz/2,sz,sz))){x.fillStyle='#3c4b4a';x.beginPath();x.ellipse(c.x,c.y+drop,6,4,0,0,7);x.fill();}
   x.globalAlpha=1;}

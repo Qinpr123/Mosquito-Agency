@@ -50,10 +50,13 @@ async function run(path, offline) {
     check(!d.querySelector('script[src],link[rel=stylesheet]'), '仍有外链脚本或样式');
   }
   click('.dh-dispatch [data-library="1"]');
+  const thumbs = new Set();
   for(const {id} of w.__COMMISSIONS){
     click('[data-record="'+id+'"]');
+    d.querySelectorAll('.archive-history img').forEach(im=>thumbs.add(im.src));
     check(d.querySelectorAll('.resident-notes dd').length===3 && d.querySelectorAll('[data-visit]').length===5,'档案不完整 '+id);
   }
+  check(thumbs.size===20,'20 关缩略图有重复或缺失 '+thumbs.size);
   click('.archive-book [data-library="2"]');
   for(const btn of d.querySelectorAll('[data-record]')){
     click('[data-record="'+btn.dataset.record+'"]');

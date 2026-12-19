@@ -1,6 +1,6 @@
 // 夜晚委托逐单解锁：新客户、新工具、老客户的新委托随守夜推进陆续出现。
 // 老巷卧室：第 1、2 夜手拍；购入捕蚊钩后解锁第 3 夜（拆弹），随后第 4 夜（吊钟蚊）
-// 对门客厅：完成卧室第 2 夜后出现「沙发守夜」第 1 夜（手拍，避开发声玩偶与遥控器）；河边「鱼跃之夜」后回来，第 3 夜「钩爪守夜」（捕蚊钩）与第 4 夜「停电夜」（夜视蚊枪）
+// 对门客厅：完成卧室第 2 夜后出现「末班车后」第 1 夜（手拍，避开发声玩偶与遥控器）；河边「水面来信」后回来，第 3 夜「隔墙有声」（捕蚊钩）与第 4 夜「全城熄灯」（夜视蚊枪）
 // 河边钓鱼棚：完成卧室与客厅前置后解锁，第 1~3 夜捕蚊钩逐步引入吊钟蚊、跳鱼、群聚小蚊与窄缝；第 4 夜手拍收尾
 // 所有夜晚都是固定关卡配置：复玩沿用原始蚊种与波次，不追加新蚊种；新内容做成新关卡。
 (function () {
@@ -25,7 +25,7 @@
     bedroomInit: 'assets/art/scenes/01-bedroom/background_final.webp',
     bedroomTurn: 'assets/art/scenes/01-bedroom/background_after_turnover.webp',
     livingroom: 'assets/art/scenes/02-livingroom/background_final.webp',
-    river: 'assets/art/scenes/scene5_river/background_final.webp',
+    river: 'assets/art/ui/pass05/river.webp',
     music: 'local-assets/night/studio.webp',
   };
   const sceneImg = {};
@@ -216,7 +216,7 @@
   };
   const UNLOCK_REP = { 7: 20 };
   // 订单推进顺序：卧室手拍基础 → 客厅手拍(沙发/分裂) → 卧室钩爪(初夜/进阶) → 客厅钩爪避障
-  //   → 河边钓鱼棚(手拍捏吊钟 → 钩爪两夜 → 钩爪终夜) → 停电夜/夜半回访 → 河边射击 → 卧室放松(凑唱片) → 天台音乐人(节拍)
+  //   → 河边钓鱼棚(手拍捏吊钟 → 钩爪两夜 → 钩爪终夜) → 「全城熄灯」/夜半回访 → 河边射击 → 卧室放松(凑唱片) → 天台音乐人(节拍)
   const ORDER_CHAIN = [1, 2, 5, 17, 20, 3, 18, 7, 8, 9, 21, 6, 19, 10, 11, 12, 13, 14, 15, 16];
 
   const LEVELS = [
@@ -230,7 +230,7 @@
       defaultTool: 'hand',
       client: '老巷住户 · 孩子',
       name: '老巷卧室',
-      title: '初夜守夜',
+      title: '枕边微光',
       tool: '手拍',
       toolHtml: HAND_ICON,
       desc: '孩子刚睡着。摇杆移手、按「拍」拍击；花蚊更快、左右乱窜、躲手更灵；红环预警后会吸血，别拍到孩子的皮肤。',
@@ -261,8 +261,8 @@
       defaultTool: 'hand',
       client: '老巷住户 · 孩子（翻身后）',
       name: '老巷卧室 · 翻身后',
-      title: '翻身后守夜',
-      short: '翻身后',
+      title: '被角的风',
+      short: '被角的风',
       tool: '手拍',
       toolHtml: HAND_ICON,
       desc: '孩子一翻身露出小腿，蚊子也升级了：装甲蚊要拍两下，炸弹蚊手拍会引爆，离客户太近扣睡眠。',
@@ -293,8 +293,8 @@
       defaultTool: 'hook',
       client: '老巷住户 · 孩子（翻身后）',
       name: '老巷卧室 · 翻身后',
-      title: '钩爪进阶夜',
-      short: '钩爪进阶',
+      title: '兔子没睡',
+      short: '兔子没睡',
       tool: '捕蚊钩',
       toolHtml: HOOK_ICON,
       desc: '钩爪第二课：在钩爪入门的基础上加压——装甲蚊像重物一样拖得极慢，被钩住要多收一会儿线；炸弹蚊混进蚊群，钩中它后要按住「钩」原地拆弹，别慌，拆完才收线。摇杆慢调角度、按「钩」伸出抓回，看准再出钩。',
@@ -357,8 +357,8 @@
       defaultTool: 'hand',
       client: '对门邻居 · 加班族',
       name: '对门客厅',
-      title: '沙发守夜',
-      short: '客厅',
+      title: '末班车后',
+      short: '末班车后',
       tool: '手拍',
       toolHtml: HAND_ICON,
       desc: '对门邻居加班回来在沙发上睡着了。货架上的小熊、兔子、小鸭玩偶和沙发旁的遥控器都不能拍到——一拍到就会发出噪音吵醒客户、扣睡眠值；摇杆移手，按「拍」清蚊，拍击时绕开它们。',
@@ -395,8 +395,8 @@
       defaultTool: 'hand',
       client: '对门邻居 · 加班族',
       name: '对门客厅',
-      title: '分裂夜',
-      short: '分裂夜',
+      title: '午夜重播',
+      short: '午夜重播',
       tool: '手拍',
       toolHtml: HAND_ICON,
       desc: '邻居又加班到深夜。这一夜蚊群里混进了分裂蚊：一拍打碎，它会当场裂成两只更小的分裂蚊——它们会先向上惊飞一下，再扑向客户。别硬连拍，等它们散开、绕开玩偶和遥控器，再逐个收掉。家蚊、花蚊与分裂蚊混成一团，先拍碎母体再清小蚊更稳。',
@@ -432,14 +432,14 @@
       defaultTool: 'gun',
       client: '对门邻居 · 加班族',
       name: '对门客厅',
-      title: '停电夜',
-      short: '停电夜',
+      title: '全城熄灯',
+      short: '全城熄灯',
       tool: '夜视蚊枪',
       toolHtml: GUN_ICON,
       desc: '停电客厅一片漆黑：90 秒清光 14 只暗处小蚊。裸眼只能靠小范围夜视轮廓和声纹摸索，戳中玩具蚊会报警扣睡眠；按住「瞄」开镜才能看清蚊种、辨真假蚊、也才看得见极细小蚊——但开镜持续耗能、视野收窄，看不清有没有蚊子在攻击。开镜与射击共用一条能量：杀真蚊回能，打空不但不划算还会惊飞附近蚊子；能量打空要强制充能一会儿。末波会来一只要补枪的装甲蚊和 1 只带红环声纹的攻击型花蚊。炸弹蚊离客户远打爆会照亮更大一片暗处、并把附近蚊子短暂吸引过去；书架暗格下沿留着前夜拍落的唱片碎片，镜片里找到它可拼唱片。',
       metaL: '3 波 · 14 只 · 限时 90 秒',
       metaR: '裸眼/开镜 双模式 / 伪装蚊 / 极细小蚊',
-      intro: '停电夜客厅漆黑：90 秒清光 14 只；裸眼摸索、按住「瞄」开镜看清再射；伪装蚊、小脏点都要开镜辨；炸弹离客户远打爆可照明',
+      intro: '全城熄灯，客厅漆黑：90 秒清光 14 只；裸眼摸索、按住「瞄」开镜看清再射；伪装蚊、小脏点都要开镜辨；炸弹离客户远打爆可照明',
       brief: ['按住「瞄」开镜：看清真假蚊/极细小蚊，但耗能且视野窄；松「瞄」裸眼连射但瞄不准，打空会惊飞附近蚊子', '伪装蚊（假的）别打，会扣睡眠还得结算赔钱、打烂的假蚊留在原地；裸眼只认得出「蚊子」、蚊型要开镜辨；红环攻击型花蚊扑人前先出声纹；装甲蚊要补一枪；书架暗格下沿有前夜拍落的唱片碎片'],
       bgKey: 'livingroom',
       mask: 'none',
@@ -484,14 +484,14 @@
       defaultTool: 'gun',
       client: '对门邻居 · 加班族',
       name: '对门客厅',
-      title: '夜半回访',
-      short: '夜半回访',
+      title: '凌晨两点',
+      short: '凌晨两点',
       tool: '夜视蚊枪',
       toolHtml: GUN_ICON,
-      desc: '停电夜之后的又一次回访：客厅重新陷入黑暗，110 秒清光 16 只。这一夜玩具蚊和极细小蚊都变多了——裸眼几乎看不见小脏点，玩具蚊又和真蚊一个样，得先按住「瞄」开镜扫一圈定位、辨真假，再决定开火。装甲蚊要补一枪；末波混入带红环声纹的攻击型花蚊与炸弹蚊，炸弹蚊引爆的光会把附近的蚊子短暂吸引过去，正好当作诱饵一齐清。能量依旧只有一条：开镜和射击共用，杀真蚊回能、打空惊飞附近并强制充能。',
+      desc: '「全城熄灯」之后的又一次回访：客厅重新陷入黑暗，110 秒清光 16 只。这一夜玩具蚊和极细小蚊都变多了——裸眼几乎看不见小脏点，玩具蚊又和真蚊一个样，得先按住「瞄」开镜扫一圈定位、辨真假，再决定开火。装甲蚊要补一枪；末波混入带红环声纹的攻击型花蚊与炸弹蚊，炸弹蚊引爆的光会把附近的蚊子短暂吸引过去，正好当作诱饵一齐清。能量依旧只有一条：开镜和射击共用，杀真蚊回能、打空惊飞附近并强制充能。',
       metaL: '3 波 · 16 只 · 限时 110 秒',
       metaR: '伪装蚊/极小蚊更多 / 装甲补枪 / 炸弹诱光',
-      intro: '夜半回访客厅：110 秒清光 16 只；伪装蚊和小脏点变多，先开镜扫一圈再射；装甲蚊要补一枪',
+      intro: '凌晨两点，回到客厅：110 秒清光 16 只；伪装蚊和小脏点变多，先开镜扫一圈再射；装甲蚊要补一枪',
       brief: ['按住「瞄」开镜辨真假蚊、看极细小蚊；裸眼只认得出「蚊子」，打空会惊飞附近蚊子', '伪装蚊别打，扣睡眠还要结算赔钱；装甲蚊补一枪；炸弹蚊引爆的光会把附近蚊子吸引过去；红环攻击型花蚊抢打'],
       bgKey: 'livingroom',
       mask: 'none',
@@ -533,8 +533,8 @@
       defaultTool: 'hand',
       client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
-      title: '钓鱼棚·捏铃夜',
-      short: '捏铃夜',
+      title: '河湾初夏',
+      short: '河湾初夏',
       tool: '手拍',
       toolHtml: HAND_ICON,
       desc: '河边钓鱼棚第一夜，先用手拍。棚里除了慢飞的家蚊、花蚊，还悬着会晃铃的吊钟蚊——它不叮人，但铃一响就会吵得钓客睡不安稳。跟别的手拍关不同：对吊钟蚊短拍会把铃拍响、扣睡眠；要贴上去按住不放，跟着它轻轻晃约 1 秒、稳住它，才把它收服。马灯是易碎品，碰倒不扣睡眠但结算赔钱。',
@@ -568,8 +568,8 @@
       defaultTool: 'hook',
       client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
-      title: '鱼跃之夜',
-      short: '跳鱼夜',
+      title: '水面来信',
+      short: '水面来信',
       tool: '捕蚊钩',
       toolHtml: HOOK_ICON,
       desc: '第二夜改用捕蚊钩：吊钟蚊悬在灯边晃铃，要抢在声波扩散前钩中它打断；钩中后连按「钩」把晃铃的它拉稳。水面开始有鱼跳出来——看到水花预兆和虚线轨迹就把捕蚊钩提前对准它，等鱼真正出水后看准鱼身出钩，钩中拖回加薪资。装甲蚊像重物一样拖得极慢。马灯和水瓶是易碎品，碰倒不扣睡眠，结算时赔钱。',
@@ -604,8 +604,8 @@
       defaultTool: 'hook',
       client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
-      title: '群蚊夜袭',
-      short: '群聚夜',
+      title: '旧收音机',
+      short: '旧收音机',
       tool: '捕蚊钩',
       toolHtml: HOOK_ICON,
       desc: '第三夜加压：群聚小蚊会一小群一小群出现，一钩只能拖回几只、分几次清完；吊钟蚊依旧悬着晃铃要抢在铃响前钩中，花蚊乱窜，水面还有跳鱼。易碎品多了收音机——碰倒只赔钱不扣睡眠。',
@@ -645,8 +645,8 @@
       defaultTool: 'hook',
       client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
-      title: '青蛙抢食夜',
-      short: '青蛙抢食',
+      title: '芦苇里的客人',
+      short: '芦苇里的客人',
       tool: '捕蚊钩',
       toolHtml: HOOK_ICON,
       desc: '河边钓鱼棚的麻烦一夜：水面蹲着一只馋嘴青蛙，鼓腮后伸舌就把附近飞着的蚊子卷走——被吃掉的蚊子不给金币、也不算你的击杀，一晚下来白忙活，赚钱变少。青蛙不是威胁，是抢你生意的对手。用捕蚊钩对准「呱呱」蹲在水桩上的青蛙出钩：前两次它都会挣脱跳去别处接着吃，第三次钩住后要趁它挂在钩头摆稳时按「钩」一段段拽稳，挣扎踩准几次才真正驯服，驯服后它就不再抢蚊子、收工后留在事务所当宠物。吊钟蚊照旧抢在铃响前钩中、连按拉稳；群聚小蚊分几次清；水面跳鱼看水花提前对准。马灯、水瓶、收音机碰倒只赔钱。',
@@ -684,8 +684,8 @@
       defaultTool: 'gun',
       client: '河边钓鱼棚 · 老钓客',
       name: '河边钓鱼棚',
-      title: '河畔射击夜',
-      short: '射击夜',
+      title: '月落时分',
+      short: '月落时分',
       tool: '夜视蚊枪',
       toolHtml: GUN_ICON,
       desc: '河边最后一夜，钓客把棚里的夜视蚊枪借给你：黑黢黢的河面和水棚里藏着家蚊、花蚊，还有一小群会俯冲的群聚小蚊。按住「瞄」开镜才能看清暗处的蚊子并点射，但开镜耗能、视野收窄；打空不但伤能量还会惊飞附近的蚊子。群聚小蚊整群俯冲扑向打盹的顾客会带走睡眠——趁它们整群下冲、聚成一团时连射最划算。马灯、水瓶别碰倒，结算时赔钱。',
@@ -727,15 +727,15 @@
       defaultTool: 'gun',
       client: '老巷住户 · 回访',
       name: '老巷卧室',
-      title: '回访·凑唱片',
-      short: '凑唱片',
+      title: '抽屉深处',
+      short: '抽屉深处',
       tool: '夜视蚊枪',
       toolHtml: GUN_ICON,
-      desc: '老宅的放松回访：卧室没有停电，只剩零星家蚊和一只慢吞吞的装甲蚊，没有时间限制，慢慢来。重点是用夜视蚊枪的镜片，把前几夜守夜时碰落、滚进暗角里的唱片碎片找齐——窗台缝、衣柜角各有一点反光疑点；开镜放大对准片刻即可拾取，炸弹蚊若能引爆也会闪光照亮附近藏物。这一带一共散落三块唱片碎片（停电夜的书架暗格下沿还留着一块），集齐三块拼成一张唱片，就能点亮天台录音棚音乐人的节拍委托。',
+      desc: '老宅的放松回访：卧室没有停电，只剩零星家蚊和一只慢吞吞的装甲蚊，没有时间限制，慢慢来。重点是用夜视蚊枪的镜片，把前几夜守夜时碰落、滚进暗角里的唱片碎片找齐——窗台缝、衣柜角各有一点反光疑点；开镜放大对准片刻即可拾取，炸弹蚊若能引爆也会闪光照亮附近藏物。这一带一共散落三块唱片碎片（「全城熄灯」的书架暗格下沿还留着一块），集齐三块拼成一张唱片，就能点亮天台录音棚音乐人的节拍委托。',
       metaL: '2 种蚊 · 3 波 8 只 · 无时限',
       metaR: '唱片碎片 / 装甲补枪 / 开镜拾取',
       intro: '回访老巷卧室：没有时限，慢慢来——用镜片找回滚进窗台缝与衣柜角的唱片碎片，集齐三块拼成一张唱片点亮天台节拍委托',
-      brief: ['按住「瞄」开镜，对准暗角反光疑点停留片刻拾取唱片碎片', '装甲蚊拖沓要补一枪；炸弹蚊离客户远打爆可闪光照明', '连同停电夜书架暗格下沿那块，共 3 块碎片拼成一张唱片'],
+      brief: ['按住「瞄」开镜，对准暗角反光疑点停留片刻拾取唱片碎片', '装甲蚊拖沓要补一枪；炸弹蚊离客户远打爆可闪光照明', '连同「全城熄灯」书架暗格下沿那块，共 3 块碎片拼成一张唱片'],
       bgKey: 'bedroomTurn',
       mask: 'none',
       maskActive: false,
@@ -769,8 +769,8 @@
       defaultTool: 'beat',
       client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
-      title: '节拍初夜',
-      short: '节拍初夜',
+      title: '天台试音',
+      short: '天台试音',
       tool: '节拍诱蚊盒',
       toolHtml: BEAT_ICON,
       desc: '第四个委托人——天台录音棚的音乐人，要听着节拍才能入睡。三块唱片碎片拼成的一张唱片放进节拍诱蚊盒，会放出节拍声波把蚊子从夜空引来：蚊群从夜空飞入、绕盒盘旋，临近拍点沿螺旋收拢到盒口上方，目标圈亮起时按「拍」。这一夜只有混音台一台装置，先认熟三种节奏动机：单蚊稀疏一拍、装甲蚊连拍两下「咚 · 咚」、四只群聚蚊连拍三下「哒哒哒」逐只吞掉。结尾还会以单台预告一次分裂蚊的「一 + 二」：拍一下分成两只，再连拍两下——明晚双轨再正式换位。空拍、漏拍会让蚊子扑向音乐人，扣睡眠值。',
@@ -813,8 +813,8 @@
       defaultTool: 'beat',
       client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
-      title: '双轨换位',
-      short: '双轨换位',
+      title: '左耳右耳',
+      short: '左耳右耳',
       tool: '节拍诱蚊盒',
       toolHtml: BEAT_ICON,
       desc: '音乐人的第二夜：沙发靠背亮起第二台诱蚊盒，双轨一左一右来回应答，推摇杆在两台之间切换选位。分裂蚊正式登场：先在昨晚的单台预告里练过「一 + 二」，今晚先在一侧拍一下，它一分为二沿弧线飞向另一台装置，到位后再跟拍两下——趁分裂飞行的空档把摇杆推过去跟上。单蚊稀疏一拍、装甲二连、群聚三连与分裂「一 + 二」混在同一段里，留白与成串交替，节拍 86 BPM。',
@@ -857,8 +857,8 @@
       defaultTool: 'beat',
       client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
-      title: '连线合奏',
-      short: '连线合奏',
+      title: '星光成串',
+      short: '星光成串',
       tool: '节拍诱蚊盒',
       toolHtml: BEAT_ICON,
       desc: '音乐人的第三夜：先双轨连线，再升到四台诱蚊盒齐奏。新蚊型连线蚊：四只花蚊从夜空排成一条斜线，拍点一到整排滑到盒口，沿连线逐只连拍四下，每拍吞掉一只。四轨段里单蚊、装甲、分裂、群聚和连线在四台装置之间来回应答，推摇杆在四台间选位再落拍，节拍从 86 提到 92 BPM；未选中的装置收缩环会暗一档，提示你该切到哪台。',
@@ -907,8 +907,8 @@
       defaultTool: 'beat',
       client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
-      title: '引信长按',
-      short: '引信长按',
+      title: '屏住呼吸',
+      short: '屏住呼吸',
       tool: '节拍诱蚊盒',
       toolHtml: BEAT_ICON,
       desc: '音乐人的第四夜：绑着引信的炸弹蚊登场，要按住「拍」不放，直到蚊群身上的青色蓄力环走满一圈，提前松手会断按扣睡眠。长按蚊按住两拍，期间不会夹别的拍点；其余蚊型按节奏动机轮流上场：单蚊一拍、装甲二连、群聚三连、分裂「一 + 二」、连线四连拍。前半段双轨找手感，后半段四轨同时亮起，推摇杆在装置间选位再落拍，BPM 从 90 升到 94。',
@@ -958,8 +958,8 @@
       defaultTool: 'beat',
       client: '天台录音棚 · 音乐人',
       name: '天台录音棚',
-      title: '安眠终章',
-      short: '安眠终章',
+      title: '天亮以前',
+      short: '天亮以前',
       tool: '节拍诱蚊盒',
       toolHtml: BEAT_ICON,
       desc: '音乐人的终章，也是整首真实曲目《The Arcade Swat》的完整演出：保持原曲 120 BPM、127 秒、11 个乐段，按真实鼓点逐拍落谱，只把谱面密度降下来，让每一处鼓点都听得清、看得见。四轨齐鸣时推摇杆在装置间选位，再按「拍」落拍；合成节拍音全部关闭，耳朵里只有原曲。同一种鼓点固定对应同一种蚊型：孤立底鼓是单蚊，连续两拍重击是装甲蚊，三到四拍连续底鼓是连线蚊，三个连续八分是群聚蚊，重拍接后半拍双击是分裂蚊，军鼓/镲滚奏是长按蚊；只有旋律与沙锤、没有鼓点的前奏、断拍、呼吸与留白里不出蚊。前奏入夜先听；引子底鼓登场；霓虹拍点降下四轨齐鸣；月光断拍、云隙呼吸、静夜留白随鼓点起落稀疏出手；星浪主歌与变奏层层加码；蓄势过门用滚奏长按推进；终曲安眠四轨全开；尾奏一拍道晚安。舞台夜色、灯光、均衡器、镜头摇摆与烟花随乐段切换：霓虹粉、星浪橙、极光青、月光蓝……',
@@ -1129,8 +1129,8 @@
       defaultTool: 'hook',
       client: '对门邻居 · 加班族',
       name: '对门客厅',
-      title: '钩爪守夜',
-      short: '钩爪夜',
+      title: '隔墙有声',
+      short: '隔墙有声',
       tool: '捕蚊钩',
       toolHtml: HOOK_ICON,
       desc: '邻居加班回来又睡在沙发上。这一夜改用捕蚊钩：摇杆慢调角度、按「钩」抓回。客厅里散落着纸箱、旧杂志、汽水罐这些杂物——能钩，但又重又没用，白拖一趟还会耽误清蚊；货架上的发声玩偶和遥控器一旦被钩中拖回，会当场拉响吵醒客户。炸弹蚊钩中后要按住「钩」原地拆解、拆完才收线，中途松手它会受惊飞走。还有些伪装蚊贴在陈设上一动不动、长得和真蚊一模一样——真蚊会飞会晃，钩到假蚊会看走眼，扣睡眠。',
@@ -1179,8 +1179,8 @@
       defaultTool: 'hook',
       client: '老巷住户 · 孩子（翻身后）',
       name: '老巷卧室 · 翻身后',
-      title: '钩爪初夜',
-      short: '钩爪初夜',
+      title: '窗帘轻扬',
+      short: '窗帘轻扬',
       tool: '捕蚊钩',
       toolHtml: HOOK_ICON,
       desc: '购入捕蚊钩后的第一课：卧室里都是最基础的家蚊、花蚊，和一只拖得极慢的装甲蚊——先把摇杆调角度、出钩、收线的节奏练熟。摇杆慢调角度，按「钩」伸出抓回；收线偏慢，看准再出钩。这一夜不混入别的蚊种，专心熟悉新工具。',
@@ -1211,7 +1211,7 @@
       name: '老巷卧室',
       title: '老巷住户的守夜委托',
       bgKey: 'bedroomInit',
-      desc: '同一间卧室、同一个孩子：第 1、2 夜用手拍守夜（露头→翻身后）；之后改用较慢的捕蚊钩，先来一关钩爪初夜熟悉手感，再来一关进阶夜——家蚊、装甲蚊、炸弹蚊齐上，钩中炸弹蚊可安全拆弹。完成河边委托后追加「回访·凑唱片」：老宅再次停电，改用夜视蚊枪清光少量家蚊与装甲蚊，借镜片找回前几夜碰落、滚进窗台缝与衣柜角的两块唱片碎片，连同停电夜拍落的碎片共三块，拼成一张唱片，点亮天台录音棚的节拍委托。',
+      desc: '同一间卧室、同一个孩子：第 1、2 夜用手拍守夜（露头→翻身后）；之后改用较慢的捕蚊钩，先在「窗帘轻扬」熟悉手感，再到「兔子没睡」——家蚊、装甲蚊、炸弹蚊齐上，钩中炸弹蚊可安全拆弹。完成河边委托后追加「抽屉深处」：老宅的灯还亮着，改用夜视蚊枪清光少量家蚊与装甲蚊，借镜片找回前几夜碰落、滚进窗台缝与衣柜角的两块唱片碎片，连同「全城熄灯」拍落的碎片共三块，拼成一张唱片，点亮天台录音棚的节拍委托。',
       nights: [1, 2, 20, 3, 11],
     },
     {
@@ -1221,7 +1221,7 @@
       name: '对门客厅',
       title: '对门邻居的守夜委托',
       bgKey: 'livingroom',
-      desc: '卧室之后出现的新委托：对门邻居加班回来在沙发上睡着了。第 1 夜「沙发守夜」指定手拍，拍到发声玩偶和遥控器会发出噪音扣睡眠；第 2 夜「分裂夜」仍是手拍，混入一拍即裂成两只小蚊的分裂蚊。之后接卧室钩爪两夜（初夜/进阶）回到客厅：第 3 夜「钩爪守夜」改用捕蚊钩——纸箱、旧杂志、汽水罐这些杂物能钩但白费力气，货架上的发声玩偶和遥控器一拖回就拉响吵醒客户，还混着伪装蚊要开镜辨真假，炸弹蚊要按住「钩」原地拆解、中途松手会受惊飞走；第 4 夜「停电夜」改用夜视蚊枪，90 秒清光 14 只暗处小蚊：裸眼只能靠小范围夜视轮廓与声纹摸索，按住「瞄」开镜才能辨真假、看极细小蚊，开镜与射击共用一条能量。另有第 5 夜「夜半回访」：伪装蚊与极细小蚊更多，炸弹蚊引爆的光会把附近蚊子吸引过去当诱饵。发声物的避让规则沿用前几夜。',
+      desc: '卧室之后出现的新委托：对门邻居加班回来在沙发上睡着了。第 1 夜「末班车后」指定手拍，拍到发声玩偶和遥控器会发出噪音扣睡眠；第 2 夜「午夜重播」仍是手拍，混入一拍即裂成两只小蚊的分裂蚊。之后接卧室钩爪两夜（初夜/进阶）回到客厅：第 3 夜「隔墙有声」改用捕蚊钩——纸箱、旧杂志、汽水罐这些杂物能钩但白费力气，货架上的发声玩偶和遥控器一拖回就拉响吵醒客户，还混着伪装蚊要开镜辨真假，炸弹蚊要按住「钩」原地拆解、中途松手会受惊飞走；第 4 夜「全城熄灯」改用夜视蚊枪，90 秒清光 14 只暗处小蚊：裸眼只能靠小范围夜视轮廓与声纹摸索，按住「瞄」开镜才能辨真假、看极细小蚊，开镜与射击共用一条能量。另有第 5 夜「凌晨两点」：伪装蚊与极细小蚊更多，炸弹蚊引爆的光会把附近蚊子吸引过去当诱饵。发声物的避让规则沿用前几夜。',
       nights: [5, 17, 18, 6, 19],
     },
     {
@@ -1231,7 +1231,7 @@
       name: '河边钓鱼棚',
       title: '河边老钓客的守夜委托',
       bgKey: 'river',
-      desc: '新委托人、新场景的高阶委托，共五夜、逐步加料：第 1 夜「捏铃夜」指定手拍，混着吊钟蚊——短拍惊响马灯、长按能稳稳捏住吊钟蚊；第 2 夜「鱼跃之夜」改用捕蚊钩，加入会蹦出水面的跳鱼，钩住它额外加金币；第 3 夜「群蚊夜袭」仍是捕蚊钩，混入整群俯冲的群聚小蚊和跳鱼；第 4 夜「青蛙抢食夜」还是捕蚊钩，水面蹲着馋嘴青蛙会伸舌抢走飞着的蚊子、害你少赚钱，钩它几次、第三次钩住后趁它摆稳按「钩」拽稳才驯服；第 5 夜「河畔射击夜」改用夜视蚊枪，100 秒清光暗处蚊群，群聚小蚊整群俯冲时要连射。易碎品碰倒不扣睡眠，但结算时要赔钱。',
+      desc: '新委托人、新场景的高阶委托，共五夜、逐步加料：第 1 夜「河湾初夏」指定手拍，混着吊钟蚊——短拍惊响马灯、长按能稳稳捏住吊钟蚊；第 2 夜「水面来信」改用捕蚊钩，加入会蹦出水面的跳鱼，钩住它额外加金币；第 3 夜「旧收音机」仍是捕蚊钩，混入整群俯冲的群聚小蚊和跳鱼；第 4 夜「芦苇里的客人」还是捕蚊钩，水面蹲着馋嘴青蛙会伸舌抢走飞着的蚊子、害你少赚钱，钩它几次、第三次钩住后趁它摆稳按「钩」拽稳才驯服；第 5 夜「月落时分」改用夜视蚊枪，100 秒清光暗处蚊群，群聚小蚊整群俯冲时要连射。易碎品碰倒不扣睡眠，但结算时要赔钱。',
       nights: [7, 8, 9, 21, 10],
     },
     {
@@ -1241,7 +1241,7 @@
       name: '天台录音棚',
       title: '天台音乐人的节拍委托',
       bgKey: 'music',
-      desc: '集齐三块唱片碎片拼成一张唱片后点亮的新委托人：天台录音棚的音乐人只有听着节拍才能入睡。唱片放出的声波把蚊子从夜空引进录音棚，蚊群从夜空飞入、绕盒盘旋，临近拍点沿螺旋收拢；推摇杆在装置间选位、目标圈亮起时按「拍」，目标环与指示游标会告诉你何时该拍：单蚊一拍、装甲蚊二连「咚·咚」、分裂蚊拍一下后飞向另一台再跟拍两下、群聚蚊三连「哒哒哒」逐只吞掉、连线蚊四连拍沿排吞噬、长按蚊按住蓄满；拍错装置、漏拍、断按会有蚊子扑向音乐人。共五夜：第 1 夜「节拍初夜」混音台单台 80 BPM 的三种基础动机；第 2 夜「双轨换位」86 BPM 双轨应答与分裂蚊；第 3 夜「连线合奏」连线蚊登场，双乐章 86→92 BPM 升到四台齐奏；第 4 夜「引信长按」长按蚊与各蚊型完整动机，双乐章 90→94 BPM；第 5 夜「安眠终章」改用整首真实曲目《The Arcade Swat》：保持 120 BPM、127 秒、11 个乐段（前奏·入夜→引子·底鼓登场→霓虹·拍点降下→月光·断拍→星浪·主歌→星浪·变奏→云隙·呼吸→静夜·留白→蓄势·过门→终曲·安眠→尾奏·晚安），按真实鼓点逐拍落谱（79 组动机、139 拍），同一种鼓点固定对应同一种蚊型：孤立底鼓=单蚊、连续两拍重击=装甲、三/四拍底鼓=连线、三连八分=群聚、重拍接后半拍双击=分裂、军鼓滚奏=长按；只有旋律与沙锤、没有鼓点的安静段落不出蚊。关闭合成命中音只留原曲，舞台夜色、灯光、均衡器、镜头摇摆与烟花随乐段切换。',
+      desc: '集齐三块唱片碎片拼成一张唱片后点亮的新委托人：天台录音棚的音乐人只有听着节拍才能入睡。唱片放出的声波把蚊子从夜空引进录音棚，蚊群从夜空飞入、绕盒盘旋，临近拍点沿螺旋收拢；推摇杆在装置间选位、目标圈亮起时按「拍」，目标环与指示游标会告诉你何时该拍：单蚊一拍、装甲蚊二连「咚·咚」、分裂蚊拍一下后飞向另一台再跟拍两下、群聚蚊三连「哒哒哒」逐只吞掉、连线蚊四连拍沿排吞噬、长按蚊按住蓄满；拍错装置、漏拍、断按会有蚊子扑向音乐人。共五夜：第 1 夜「天台试音」混音台单台 80 BPM 的三种基础动机；第 2 夜「左耳右耳」86 BPM 双轨应答与分裂蚊；第 3 夜「星光成串」连线蚊登场，双乐章 86→92 BPM 升到四台齐奏；第 4 夜「屏住呼吸」长按蚊与各蚊型完整动机，双乐章 90→94 BPM；第 5 夜「天亮以前」改用整首真实曲目《The Arcade Swat》：保持 120 BPM、127 秒、11 个乐段（前奏·入夜→引子·底鼓登场→霓虹·拍点降下→月光·断拍→星浪·主歌→星浪·变奏→云隙·呼吸→静夜·留白→蓄势·过门→终曲·安眠→尾奏·晚安），按真实鼓点逐拍落谱（79 组动机、139 拍），同一种鼓点固定对应同一种蚊型：孤立底鼓=单蚊、连续两拍重击=装甲、三/四拍底鼓=连线、三连八分=群聚、重拍接后半拍双击=分裂、军鼓滚奏=长按；只有旋律与沙锤、没有鼓点的安静段落不出蚊。关闭合成命中音只留原曲，舞台夜色、灯光、均衡器、镜头摇摆与烟花随乐段切换。',
       nights: [12, 13, 14, 15, 16],
     },
   ];
@@ -1284,7 +1284,7 @@
   // ---------- 工具持有 / 技能树进度 ----------
   const TOOLS_KEY = 'mosq.demo3.tools';
   const toolState = { owned: ['hand'], lv: { hand: 0, hook: 0, gun: 0, beat: 0 }, skills: { hand: {}, hook: {}, gun: {}, beat: {} } };
-  // 停电夜与回访夜的三块唱片碎片：跨局永久保存，集齐三块拼成一张唱片、点亮天台节拍委托
+  // 「全城熄灯」与回访夜的三块唱片碎片：跨局永久保存，集齐三块拼成一张唱片、点亮天台节拍委托
   const RELICS_KEY = 'mosq.demo3.relics';
   const RELIC_IDS = ['ring', 'key', 'lens'];
   const relicState = { ring: false, key: false, lens: false };
@@ -1444,33 +1444,33 @@
     if (lv.no === 1) return { ok: true, reqText: '初始委托' };
     if (lv.no === 2) {
       const done = cleared(1);
-      return { ok: done, reqText: done ? '已完成老巷卧室「初夜守夜」' : '需先完成老巷卧室「初夜守夜」' };
+      return { ok: done, reqText: done ? '已完成老巷卧室「枕边微光」' : '需先完成老巷卧室「枕边微光」' };
     }
     if (lv.no === 20) {
       const done = cleared(17);
       const owned = toolOwned('hook');
-      if (!done && !owned) return { ok: false, reqText: '需先完成对门客厅「分裂夜」，并在工具间购入捕蚊钩' };
-      if (!done) return { ok: false, reqText: '需先完成对门客厅「分裂夜」' };
+      if (!done && !owned) return { ok: false, reqText: '需先完成对门客厅「午夜重播」，并在工具间购入捕蚊钩' };
+      if (!done) return { ok: false, reqText: '需先完成对门客厅「午夜重播」' };
       if (!owned) return { ok: false, reqText: '需在工具间购入捕蚊钩' };
-      return { ok: true, reqText: '已完成对门客厅「分裂夜」 · 已购捕蚊钩' };
+      return { ok: true, reqText: '已完成对门客厅「午夜重播」 · 已购捕蚊钩' };
     }
     if (lv.no === 3) {
       const done = cleared(20);
-      return { ok: done, reqText: done ? '已完成老巷卧室「钩爪初夜」' : '需先完成老巷卧室「钩爪初夜」' };
+      return { ok: done, reqText: done ? '已完成老巷卧室「窗帘轻扬」' : '需先完成老巷卧室「窗帘轻扬」' };
     }
     if (lv.no === 5) {
       const done = cleared(2);
-      return { ok: done, reqText: done ? '已完成老巷卧室「翻身后守夜」' : '完成老巷卧室「翻身后守夜」后出现' };
+      return { ok: done, reqText: done ? '已完成老巷卧室「被角的风」' : '完成老巷卧室「被角的风」后出现' };
     }
     if (lv.no === 17) {
       const done = cleared(5);
-      return { ok: done, reqText: done ? '已完成对门客厅「沙发守夜」' : '需先完成对门客厅「沙发守夜」' };
+      return { ok: done, reqText: done ? '已完成对门客厅「末班车后」' : '需先完成对门客厅「末班车后」' };
     }
     if (lv.no === 18) {
       const done = cleared(3);
       const owned = toolOwned('hook');
       const req = [];
-      if (!done) req.push('需先完成老巷卧室「钩爪进阶夜」');
+      if (!done) req.push('需先完成老巷卧室「兔子没睡」');
       req.push(owned ? '已购捕蚊钩' : '需购捕蚊钩');
       return { ok: done && owned, reqText: req.join(' · ') };
     }
@@ -1478,31 +1478,31 @@
       const done = cleared(18);
       const owned = toolOwned('hook');
       const req = [];
-      if (!done) req.push('需先完成对门客厅「钩爪守夜」');
+      if (!done) req.push('需先完成对门客厅「隔墙有声」');
       req.push(owned ? '已购捕蚊钩' : '需购捕蚊钩');
       return { ok: done && owned, reqText: req.join(' · ') };
     }
     if (lv.no === 6) {
       const done = cleared(21);
       const owned = toolOwned('gun');
-      if (!done && !owned) return { ok: false, reqText: '需先完成河边钓鱼棚「青蛙抢食夜」，并在工具间购入夜视蚊枪' };
-      if (!done) return { ok: false, reqText: '需先完成河边钓鱼棚「青蛙抢食夜」' };
+      if (!done && !owned) return { ok: false, reqText: '需先完成河边钓鱼棚「芦苇里的客人」，并在工具间购入夜视蚊枪' };
+      if (!done) return { ok: false, reqText: '需先完成河边钓鱼棚「芦苇里的客人」' };
       if (!owned) return { ok: false, reqText: '老客户新委托：需在工具间购入夜视蚊枪' };
-      return { ok: true, reqText: '已完成河边钓鱼棚「青蛙抢食夜」 · 已购夜视蚊枪' };
+      return { ok: true, reqText: '已完成河边钓鱼棚「芦苇里的客人」 · 已购夜视蚊枪' };
     }
     if (lv.no === 19) {
       const done = cleared(6);
       const owned = toolOwned('gun');
-      if (!done && !owned) return { ok: false, reqText: '需先完成对门客厅「停电夜」，并在工具间购入夜视蚊枪' };
-      if (!done) return { ok: false, reqText: '需先完成对门客厅「停电夜」' };
+      if (!done && !owned) return { ok: false, reqText: '需先完成对门客厅「全城熄灯」，并在工具间购入夜视蚊枪' };
+      if (!done) return { ok: false, reqText: '需先完成对门客厅「全城熄灯」' };
       if (!owned) return { ok: false, reqText: '老客户新委托：需在工具间购入夜视蚊枪' };
-      return { ok: true, reqText: '已完成对门客厅「停电夜」 · 已购夜视蚊枪' };
+      return { ok: true, reqText: '已完成对门客厅「全城熄灯」 · 已购夜视蚊枪' };
     }
     if (lv.no === 11) {
       const done = cleared(10);
       const owned = toolOwned('gun');
       const req = [];
-      if (!done) req.push('需先完成河边钓鱼棚「河畔射击夜」');
+      if (!done) req.push('需先完成河边钓鱼棚「月落时分」');
       req.push(owned ? '已购夜视蚊枪' : '需购夜视蚊枪');
       return { ok: done && owned, reqText: req.join(' · ') };
     }
@@ -1510,7 +1510,7 @@
       const done = cleared(11);
       const owned = toolOwned('beat');
       const req = [];
-      if (!done) req.push('需先完成老巷卧室「回访·凑唱片」');
+      if (!done) req.push('需先完成老巷卧室「抽屉深处」');
       req.push(owned ? '已拼成一张唱片' : '需集齐 3 块唱片碎片拼成一张唱片');
       return { ok: done && owned, reqText: req.join(' · ') };
     }
@@ -1556,10 +1556,10 @@
     let tip;
     if (key === 'hook') {
       const l2done = getProg(2).clears > 0;
-      tip = l2done ? '「钩爪初夜」已可接取，点开捕蚊钩技能树点亮分支' : '完成老巷卧室「翻身后守夜」后可接取钩爪初夜；点开捕蚊钩技能树点亮分支';
+      tip = l2done ? '「窗帘轻扬」已可接取，点开捕蚊钩技能树点亮分支' : '完成老巷卧室「被角的风」后可接取「窗帘轻扬」；点开捕蚊钩技能树点亮分支';
     } else {
       const l9done = getProg(21).clears > 0;
-      tip = l9done ? '新委托「河畔射击夜」已可接取，点开夜视蚊枪技能树点亮分支' : '完成河边钓鱼棚「青蛙抢食夜」后可接取河畔射击夜；点开夜视蚊枪技能树点亮分支';
+      tip = l9done ? '新委托「月落时分」已可接取，点开夜视蚊枪技能树点亮分支' : '完成河边钓鱼棚「芦苇里的客人」后可接取「月落时分」；点开夜视蚊枪技能树点亮分支';
     }
     setHomeNotice('已购入「' + TOOLS[key].name + '」！' + tip, 4600);
     return true;
@@ -1800,6 +1800,16 @@
       c.font = 'bold 11px "Microsoft YaHei",system-ui';
       c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(8,12,18,.82)';
       if (!f.broken) {
+        if(f.name==='马灯'){
+          c.save();
+          c.strokeStyle='#53371e'; c.lineWidth=1.6;
+          c.beginPath();c.moveTo(273,50);c.lineTo(f.x,f.y-f.r+2);c.stroke();
+          const glow=c.createRadialGradient(f.x,f.y,8,f.x,f.y,99);
+          glow.addColorStop(0,'#ffca68a8');glow.addColorStop(1,'#f8993500');
+          c.fillStyle=glow;c.fillRect(f.x-100,f.y-100,200,200);c.restore();
+        }else if(f.name==='水瓶'){
+          c.fillStyle='#10132673';c.beginPath();c.ellipse(f.x+1,f.y+f.r,14,4,0,0,7);c.fill();
+        }
         window.drawNightProp(c,f.name,f.x,f.y,f.r);
         const pulse = 0.5 + 0.5 * Math.sin(vt * 3 + f.x * 0.05);
         c.globalAlpha = 0.22 + 0.22 * pulse;
@@ -1930,28 +1940,29 @@
     17:'沙发上方，好像有两道影子。',18:'客厅的玩偶别钩，会拉响。',19:'夜半又回来了，暗处更多家伙。',20:'新入手捕蚊钩，先练练手。',
     21:'青蛙抢蚊子吃，钩它几次驯服。'
   };
+  // 按内部 ID 查图，接单顺序仍由 ORDER_CHAIN 决定。4 号是停用关。
   const nightArt=[null,
     'assets/art/ui/home/night-1.webp',
     'assets/art/ui/home/night-2.webp',
-    'assets/art/ui/home/night-3.webp',
+    'assets/art/ui/pass05/night-3.webp',
     'assets/art/ui/home/night-4.webp',
     'assets/art/ui/home/night-5.webp',
     'assets/art/ui/home/night-6.webp',
     'assets/art/ui/home/night-7.webp',
     'assets/art/ui/home/night-8.webp',
     'assets/art/ui/home/night-9.webp',
-    'assets/art/ui/home/night-10.webp',
+    'assets/art/ui/pass05/night-10.webp',
     'assets/art/ui/home/night-11.webp',
     'assets/art/ui/home/night-12.webp',
     'assets/art/ui/home/night-13.webp',
     'assets/art/ui/home/night-14.webp',
     'assets/art/ui/home/night-15.webp',
     'assets/art/ui/home/night-16.webp',
-    'assets/art/ui/home/night-3.webp',
-    'assets/art/ui/home/night-4.webp',
-    'assets/art/ui/home/night-6.webp',
-    'assets/art/ui/home/night-2.webp',
-    'assets/art/ui/home/night-9.webp'
+    'assets/art/ui/pass05/night-17.webp',
+    'assets/art/ui/pass05/night-18.webp',
+    'assets/art/ui/pass05/night-19.webp',
+    'assets/art/ui/pass05/night-20.webp',
+    'assets/art/ui/pass05/night-21.webp'
   ];
   function nightRowHtml(lv) {
     const p=getProg(lv.no), u=levelUnlock(lv.no);
@@ -1972,7 +1983,7 @@
     8:['水花冒出来了，先瞄准虚线。','等鱼跃出水面，再对准鱼身出钩！','拖回跳鱼有额外报酬。','马灯和水瓶碰倒了都要赔哦。'],
     9:['一钩抓不完，分几次清掉蚊群。','木棚有两处窄缝，正对缝口出钩。','别让吊钟蚊响起来！','当心马灯、水瓶和收音机。'],
     10:['河畔射击夜：100 秒清光暗处蚊群！','按住「瞄」开镜看清再点射。','群聚小蚊整群俯冲时连射！','打空会惊飞附近的蚊子。'],
-    11:['没有时限，慢慢来喵。','窗台缝和衣柜角都有碎片反光。','开镜对准暗角停留片刻拾取碎片。','等炸弹蚊远离孩子，再引爆照明。','连同停电夜那块，三块碎片拼成一张唱片！'],
+    11:['没有时限，慢慢来喵。','窗台缝和衣柜角都有碎片反光。','开镜对准暗角停留片刻拾取碎片。','等炸弹蚊远离孩子，再引爆照明。','连同「全城熄灯」那块，三块碎片拼成一张唱片！'],
     12:['盯住盒口，目标圈亮了就按「拍」。','单蚊拍一下，装甲蚊拍两下！','群聚蚊跟着鼓点连拍三下。','这一夜只有一台盒子，先把拍感练熟。'],
     13:['两台盒子轮流亮，推摇杆切到亮的那台！','分裂蚊先拍一下，趁它飞过去时把摇杆推过去。','到位后，再跟拍两下！'],
     14:['连线蚊排成一列，准备好喵！','沿着连线，跟节奏连拍四下。','四台盒子轮着亮，推摇杆选到亮起的那台。'],
@@ -2004,7 +2015,7 @@
     flower:['花蚊','assets/art/mosquitoes/flower/flower_big.webp','飞得快，喜欢左右变向。','等它短暂停住，别追着尾巴拍。'],
     armor:['装甲蚊','assets/art/mosquitoes/armor/armor_big.webp','厚甲能挡住第一次拍击。','先破甲，再补一下。节拍关听二连拍。'],
     bomb:['炸弹蚊','assets/art/mosquitoes/bomb/bomb_big.webp','被拍中时爆炸，会惊动附近的客户。','远离客户再引爆，捕蚊钩能安全拆弹。'],
-    bell:['吊钟蚊','assets/art/ui/field/chime.webp','脚下悬着一枚金铃，铃声会惊醒客户。','留意扩散的声波，及时出钩。'],
+    bell:['吊钟蚊','assets/art/ui/pass05/bell.webp','脚下悬着大铜铃，铃声会惊醒客户。','留意扩散的声波，及时出钩。'],
     cluster:['群聚蚊','assets/art/mosquitoes/house/house_big.webp','成群飞行，单只很小。','等它们聚拢再出手。节拍关连续拍三下。'],
     shadow:['隐身蚊','assets/art/mosquitoes/flower/flower_big.webp','暗处只有一丝折射。','放大观察，停稳准星再开火。'],
     split:['分裂蚊','assets/art/mosquitoes/split/split_big.webp','拍中后分裂，节拍关会换位。','手拍时追小蚊，节拍关换位再拍两下。'],
@@ -2056,7 +2067,8 @@
   }
   const specimen=k=>`<i class="specimen ${k} ${known(k)?'':'unknown'}"><img alt="" src="${species[k][1]}"></i>`;
   function tabs(page){
-    return '<div class="archive-tabs">'+['关卡地图','客户档案','蚊种图鉴'].map((v,i)=>`<button data-library="${i}" aria-pressed="${page===i}">${v}</button>`).join('')+'</div>';
+    const marks=['assets/art/ui/book/map.png','assets/art/ui/pass05/bedroom-win.webp','assets/art/ui/book/bug-stamp.webp'];
+    return '<div class="archive-tabs">'+['关卡地图','客户档案','蚊种图鉴'].map((v,i)=>`<button data-library="${i}" aria-pressed="${page===i}"><img src="${marks[i]}" alt="">${v}</button>`).join('')+'</div>';
   }
   function library(host,focusPage=1,focusKey){
     const prev=document.activeElement;
@@ -2397,7 +2409,7 @@
 
       <div class="skill-copy">${br.desc}</div>
       <ol>${br.levels.map((n,i)=>`<li class="${i<count?'lit':i===count?'upcoming':''}"><i>${i<count?'✓':''}</i>${n.text}</li>`).join('')}</ol>
-      <div class="bench-top bench-pay"><small>${locked?'停电夜、回访夜收集唱片碎片':!owned?'购入后可改装':next?'下一阶 · '+(count+1)+'/3':'此项已满级'}</small><button class="sk-node next seal" data-tool="${key}" data-branch="${br.id}" ${locked||!price||price>fundNow()?'disabled':''}>${action}</button></div>
+      <div class="bench-top bench-pay"><small>${locked?'在「全城熄灯」「抽屉深处」找碎片':!owned?'购入后可改装':next?'下一阶 · '+(count+1)+'/3':'此项已满级'}</small><button class="sk-node next seal" data-tool="${key}" data-branch="${br.id}" ${locked||!price||price>fundNow()?'disabled':''}>${action}</button></div>
       </div><div class="bench-rack" aria-label="当前工具的改装路线">${diagram}</div></div></div>`;
   }
 
@@ -2864,7 +2876,7 @@
       note.className='archive-toast';
       note.setAttribute('role','status');
       note.textContent=[first?'客户档案已更新':'',fresh.size?'图鉴新收录 · '+[...fresh].map(k=>species[k][0]).join('、'):''].filter(Boolean).join('　');
-      panel.append(note);
+      panel.querySelector('.res-topbar').insertBefore(note,panel.querySelector('.res-res'));
       setTimeout(()=>note.remove(),3600);
     }
     fresh.clear();
@@ -2934,10 +2946,17 @@
   if (sleepRow && header && sleepRow.parentElement !== header) {
     header.insertBefore(sleepRow, header.querySelector('#hudright'));
   }
-  // 顶栏 logo 点击回首页
+  // 关内统一使用小屋返回事务所
   const logoEl = header && header.querySelector('b');
   if (logoEl) {
-    logoEl.title = '返回事务所首页';
+    logoEl.title = '回事务所';
+    logoEl.setAttribute('role','button');
+    logoEl.setAttribute('aria-label','回事务所');
+    logoEl.tabIndex=0;
+    logoEl.textContent='回事务所';
+    logoEl.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();logoEl.click()}
+    };
     logoEl.addEventListener('click', () => {
       if (running) { running = false; paused = false; showHome(); }
     });
