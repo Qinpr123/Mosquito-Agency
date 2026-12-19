@@ -1,26 +1,29 @@
 // 黑白判定蒙版：白色区域既是蚊子移动目的地，也是拍击误伤的区域界定范围。
-// 同时预载「初始睡姿（脸+手）」与「翻身后（脸+双腿）」两张蒙版，按关卡切换。
+// 卧室两种睡姿、客厅、河边与天台各用一张，坐标统一为 960 × 540。
 (function () {
   const W = 960, H = 540;
   const SRCS = {
+    livingroom: 'local-assets/masks/livingroom.svg',
+    river: 'local-assets/masks/river.svg',
+    music: 'local-assets/masks/music.svg',
     init: 'assets/art/scenes/01-bedroom/skin_mask_init.webp',
     leg: 'assets/art/scenes/01-bedroom/skin_mask_leg.webp',
   };
   const data = { init: null, leg: null };   // { px:Uint8ClampedArray, w, h }
   const points = { init: [], leg: [] };     // 白色区域采样点（960×540 坐标）
-  const cvs = {}, ctxs = {};
   let mode = 'init';
 
   function load(key) {
     const cv = document.createElement('canvas');
     const ctx = cv.getContext('2d', { willReadFrequently: true });
-    cvs[key] = cv; ctxs[key] = ctx;
     const im = new Image();
     im.onload = () => {
-      const w = im.naturalWidth, h = im.naturalHeight;
+      // 矢量蒙版按逻辑像素采样，避免多占三块双倍分辨率画布。
+      const w = key === 'init' || key === 'leg' ? im.naturalWidth : W;
+      const h = key === 'init' || key === 'leg' ? im.naturalHeight : H;
       cv.width = w; cv.height = h;
       ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(im, 0, 0);
+      ctx.drawImage(im, 0, 0, w, h);
       let d;
       try { d = ctx.getImageData(0, 0, w, h).data; } catch (e) { return; }
       data[key] = { px: d, w, h };
@@ -29,15 +32,15 @@
       for (let y = 0; y < h; y += step) {
         for (let x = 0; x < w; x += step) {
           const i = (y * w + x) * 4;
-          if (d[i] > 128 && d[i + 3] > 40) pts.push({ x: x / w * W, y: y / h * H });
+          if (d[i] > 128 && d[i + 3] > 40) pts.push({ x: (x + .5) / w * W, y: (y + .5) / h * H });
         }
       }
       points[key] = pts;
+      cv.width = 0;
     };
     im.src = SRCS[key];
   }
-  load('init');
-  load('leg');
+  Object.keys(SRCS).forEach(load);
 
   // 单点是否落在白色（暴露皮肤）区域
   function hit(px, py) {
@@ -88,7 +91,7 @@
   }
 
   function setMode(m) {
-    if (m === 'init' || m === 'leg') mode = m;
+    if (Object.hasOwn(SRCS, m)) mode = m;
   }
 
   window.__skin = { hit, hitCircle, contact, sample, setMode, get ready() { return !!data[mode]; }, get mode() { return mode; } };

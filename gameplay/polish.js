@@ -47,15 +47,6 @@ let corpses=[];   // 击杀后短暂残留的尸体（会下沉并淡出）
 // 每只蚊子的素材键：统一使用“原始形态”，不再区分吸血态图片
 const MOSQ_FLY=['mosquito','flower','armor','bomb','split'];
 const MOSQ_CORPSE=['houseCorpse','flowerCorpse','armorCorpse','bombCorpse','splitCorpse'];
-// 钩爪关伪装蚊：用家蚊素材做一张蓝色哑光剪影（保留 alpha），缓存复用
-let _decoyTint;
-function decoyTint(){
-  if(_decoyTint!==undefined)return _decoyTint;
-  const img=(typeof ART_IMAGES!=='undefined')?ART_IMAGES['mosquito']:null;
-  if(!img||!img.complete||!img.naturalWidth)return null;
-  try{const W=img.naturalWidth,H=img.naturalHeight,oc=document.createElement('canvas');oc.width=W;oc.height=H;const og=oc.getContext('2d');og.drawImage(img,0,0);og.globalCompositeOperation='source-atop';og.fillStyle='#7d9cc2';og.fillRect(0,0,W,H);_decoyTint=oc;return oc;}catch(err){_decoyTint=null;return null;}
-}
-
 // 每帧的抛光逻辑（visualTime / impact / hitStop / 尸体衰减）放在 polish-frame.js，
 // 它在 iteration.js 之后加载——因为 iteration.js 会整体替换 update，写在这里的会被覆盖。
 // 击杀 → 留下一具短暂尸体
@@ -91,7 +82,7 @@ function mosqFaceFlip(e, vx, vy){
 window.__mosqFaceFlip = mosqFaceFlip;
 const chimeImage=new Image();
 chimeImage.src='assets/art/ui/pass05/bell.webp';
-function mosquito(e){const isBiting=e.state==='bite'||e.bite;const key=e.type===12?'mosquito':MOSQ_FLY[e.type];const SPL=CONFIG.split;const size=e.type===2?60:e.type===1?51:e.type===4?Math.round(52*SPL.motherScale*(e._splitChild?SPL.childScale:1)):46;
+function mosquito(e){const isBiting=e.state==='bite'||e.bite;const model=fieldArt.typeOf(e);const key=MOSQ_FLY[model];const SPL=CONFIG.split;const size=model===2?60:model===1?51:e.type===4?Math.round(52*SPL.motherScale*(e._splitChild?SPL.childScale:1)):46;
 const _mvx=e.x-(e._px==null?e.x:e._px),_mvy=e.y-(e._py==null?e.y:e._py);e._px=e.x;e._py=e.y;const flipX=mosqFaceFlip(e,_mvx,_mvy);
 // 花蚊（type 1）：暖色光晕 + 略大，和灰蓝家蚊一眼区分
 if(e.type===1){x.save();const g=x.createRadialGradient(e.x,e.y,4,e.x,e.y,30);g.addColorStop(0,'rgba(255,172,108,.30)');g.addColorStop(0.6,'rgba(255,150,90,.10)');g.addColorStop(1,'rgba(255,150,90,0)');x.fillStyle=g;x.beginPath();x.arc(e.x,e.y,30,0,7);x.fill();x.restore();}
@@ -128,6 +119,10 @@ if(e.type===5){
     circle(0,15,2.6,'#6b4519');
     x.restore();
   }
+  if(!window.__hookMode && !e._hooked && e.state==='swing' && e.ringT<1.5 && !e.ringing){
+    x.strokeStyle='#ffb660';x.lineWidth=2.5;
+    x.beginPath();x.arc(0,0,31,-Math.PI/2,-Math.PI/2+2*Math.PI*(1-e.ringT/1.5));x.stroke();
+  }
   if(tug||isBiting||e.ringing>0){
     x.save();x.strokeStyle='#ffe393';x.lineWidth=2;
     for(let dir of [-1,1]){
@@ -159,9 +154,9 @@ if(e.type===6){
   x.restore();return;
 }
 // 以原始形态吸血：飞行/吸血都用同一张原始图，吸血时加高亮环
-if(key&&ART_IMAGES[key]&&ART_IMAGES[key].complete){const decoyHook=e.type===12&&!window.__gunMode&&e._staticDecoy;const ph=e.phase||0;const flap=decoyHook?0:Math.sin(visualTime*30+ph);const bob=decoyHook?0:Math.sin(visualTime*15+ph)*1.6;x.save();x.translate(e.x,e.y+bob);if(flipX)x.scale(-1,1);x.scale(1+flap*0.08,1-flap*0.06);drawArt(key,-size/2,-size/2,size,size);
-// 钩爪关伪装蚊（假蚊）：与真蚊同形，只覆一层哑光塑料剪影——不飞、贴陈设；被识破时露馅闪蓝
-if(decoyHook){const tc=decoyTint();if(tc){x.save();x.globalAlpha=e._reveal>0?0.55:(0.2+0.06*Math.sin(visualTime*4+ph));x.drawImage(tc,-size/2,-size/2,size,size);x.restore();}if(e._reveal>0){x.strokeStyle='rgba(130,230,240,'+(0.35+0.55*Math.min(1,e._reveal))+')';x.lineWidth=2;x.beginPath();x.arc(0,0,size*0.4,0,7);x.stroke();}}
+if(key&&ART_IMAGES[key]&&ART_IMAGES[key].complete){const decoyHook=e.type===12&&!window.__gunMode&&e._staticDecoy;const ph=e.phase||0;const flap=decoyHook?0:Math.sin(visualTime*30+ph);const bob=decoyHook?0:Math.sin(visualTime*15+ph)*1.6;x.save();x.translate(e.x,e.y+bob);if(flipX)x.scale(-1,1);x.scale(1+flap*0.08,1-flap*0.06);if(decoyHook && e._reveal>0){
+  x.drawImage(fieldArt.fabric(model,ART_IMAGES[key]),-size/2,-size/2,size,size);
+}else drawArt(key,-size/2,-size/2,size,size);
 x.restore();
 // 被击中：非装甲蚊整只闪白 + 白环；装甲蚊不显示白圈（靠头顶血格反馈）
 if(e._flash>0&&e.type!==2){const a=Math.min(.9,e._flash*2.2);x.save();x.globalAlpha=a;
@@ -169,7 +164,12 @@ if(e._flash>0&&e.type!==2){const a=Math.min(.9,e._flash*2.2);x.save();x.globalAl
   x.fillStyle='rgba(255,255,255,'+(0.5*a)+')';x.beginPath();x.arc(e.x,e.y,size*0.18,0,7);x.fill();
   x.restore()}
 // 装甲蚊头顶分段血格：几格=还能扛几下（未满血才显示）
-if(e.type===2&&e.hp>=1&&(e.maxHp||0)>1&&e.hp<e.maxHp){const n=e.maxHp,gap=3,pw=10,ph2=5,tot=n*pw+(n-1)*gap,bx0=e.x-tot/2,by0=e.y-size*0.42-11;x.save();
+if(e.type===2&&e.hp>=1&&(e.maxHp||0)>1&&e.hp<e.maxHp){
+  x.save();x.translate(e.x,e.y);if(flipX)x.scale(-1,1);
+  x.beginPath();x.moveTo(11,-3);x.lineTo(7,4);x.lineTo(13,5);x.lineTo(9,13);
+  x.lineWidth=3;x.strokeStyle='#212124';x.stroke();
+  x.lineWidth=1.2;x.strokeStyle='#ffdb88';x.stroke();x.restore();
+  const n=e.maxHp,gap=3,pw=10,ph2=5,tot=n*pw+(n-1)*gap,bx0=e.x-tot/2,by0=e.y-size*0.42-11;x.save();
   for(let i=0;i<n;i++){const last=i===e.hp;x.fillStyle=i<e.hp?(last?'#fff6c8':'#ffd85a'):'rgba(120,140,160,.30)';const yy=by0-(last&&e._flash>0?1.5:0);const hh2=ph2+(last&&e._flash>0?3:0);x.fillRect(bx0+i*(pw+gap),yy,pw,hh2)}
   x.strokeStyle='rgba(20,30,40,.6)';x.lineWidth=1;x.strokeRect(bx0-1,by0-1,tot+2,ph2+2);x.restore()}
 if(isBiting){const pulse=.5+.5*Math.sin(visualTime*6);x.strokeStyle='rgba(255,110,90,'+(.62+.4*pulse)+')';x.lineWidth=2.5;x.beginPath();x.arc(e.x,e.y,16+pulse*3,0,7);x.stroke()}return}
@@ -219,7 +219,15 @@ for(const c of corpses){if(window.__gunMode)continue;const t=c.fall||0,drop=t*t*
   if(c.type===6){x.save();x.translate(c.x,c.y+drop);x.rotate(.5);ellipse(0,0,2.8,4.2,'#3d4a5c');ellipse(-3,-3,4.4,1.8,'#e6f6f2aa');x.restore();x.globalAlpha=1;continue;}
   if(!(key&&drawArt(key,c.x-sz/2,c.y+drop-sz/2,sz,sz))){x.fillStyle='#3c4b4a';x.beginPath();x.ellipse(c.x,c.y+drop,6,4,0,0,7);x.fill();}
   x.globalAlpha=1;}
-if(!window.__gunMode)for(const e of enemies){if(e.dead)continue;mosquito(e);}
+if(!window.__gunMode){
+  // 只让正在藏身的蚊子被前排叶片遮住，正常飞行的目标不遮挡。
+  for(const g of window.__gaps || []){
+    const hidden=enemies.find(e=>!e.dead && e._gap===g && e.state==='gap');
+    if(hidden) mosquito(hidden);
+    fieldArt.gap(x,g,visualTime,true,hidden);
+  }
+  for(const e of enemies)if(!e.dead && !(e._gap && e.state==='gap'))mosquito(e);
+}
 if(!window.__hookMode&&!window.__gunMode&&!window.__beatMode){
   const danger=window.__handSkinHit?window.__handSkinHit():false;
   const rageOn2=!!(window.__rageInfo&&window.__rageInfo.active);
@@ -241,7 +249,17 @@ if(!window.__hookMode&&!window.__gunMode&&!window.__beatMode){
   }
   x.save();
   x.translate(hand.x,hand.y);
-  x.rotate(pinchOn?0:(-.35+(flash?-.65:0)));
+  if(!pinchOn && flash>0){
+    const u=1-Math.min(1,flash/.14);
+    const hit=Math.sin(Math.PI*Math.sqrt(u));
+    x.save();x.globalAlpha=1-u;x.strokeStyle='#ffe2a4';x.lineWidth=2.4;
+    for(let i=0;i<6;i++){
+      x.rotate(Math.PI/3);
+      x.beginPath();x.moveTo(46+12*u,0);x.lineTo(52+20*u,0);x.stroke();
+    }
+    x.restore();
+    x.rotate(-.35-.5*hit);x.scale(1+.1*hit,1-.18*hit);
+  } else x.rotate(pinchOn?0:-.35);
   if(pinchOn){
     const im=window.__pinchImg,aspect=im.naturalWidth/im.naturalHeight,base=PINCH_BASE;
     const h=base/Math.sqrt(aspect),w=base*Math.sqrt(aspect);

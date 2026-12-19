@@ -735,7 +735,6 @@
 .archive-tabs [data-library="1"]{--paper:url(../assets/art/ui/book/sticky-goals.png)}
 .archive-tabs [data-library="2"]{--paper:url(../assets/art/ui/book/sticky-route.png)}
 #overlay .demoHome .archive-tabs button:is(:hover,[aria-pressed=true]){filter:drop-shadow(0 2px 2px #43291366);translate:0 -4px}
-.archive-book .archive-tabs{position:absolute;right:55px;top:-33px;width:330px}
 .archive-book .dh-brief-back{position:absolute;left:32px;top:21px}
 .archive-left,.archive-right{position:absolute;left:43px;top:52px;width:332px;color:#423121;font:17px/1.4 var(--bold);text-align:center}
 .archive-right{left:450px;text-align:left}
@@ -751,7 +750,7 @@
 .archive-list{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 #overlay .demoHome :is([data-record],[data-profile],[data-bug]){display:block;width:54px;height:54px;padding:3px;background:#e9d4aa;border-radius:50%;box-shadow:0 1px 4px #26150088}
 #overlay .demoHome :is([data-record][aria-pressed=true],[data-record]:hover,[data-profile]:hover,[data-bug]:hover){background:#ffcb57;box-shadow:0 0 0 2px #aa611d}
-#overlay .demoHome .map-head [data-profile]{margin:0 10px 0 auto;width:40px;height:40px}
+#overlay .demoHome .map-head [data-profile]{margin:0 10px 0 auto;width:34px;height:34px}
 .archive-links{position:absolute;top:7px;right:7px;display:flex;gap:5px;z-index:2}
 #overlay .demoHome .archive-links button{width:33px;height:33px;padding:2px}
 .demoHome i:is(.profile-face,.specimen){position:relative;display:block;width:100%;height:100%;inset:auto;padding:0;background-color:transparent;border-radius:50%;background-size:420% auto}
@@ -776,7 +775,7 @@
 #overlay .demoHome .archive-list button[data-record]{width:47px;height:47px}
 .demoHome .archive-list{gap:9px}
 .demoHome .specimen.tiny img{transform:scale(.53)}
-.demoHome .specimen.decoy img{filter:sepia(.86) saturate(2)}
+.demoHome .specimen.decoy img{filter:drop-shadow(0 1px 1px #49262355)}
 .demoHome .specimen.bell:before{display:none}
 #overlay .demoHome .archive-links button{width:30px;height:30px}
 main.playing #serviceGoals{background:linear-gradient(115deg,#11253bea,#102135ad)!important;border:1px solid #ecdca958!important;border-radius:13px!important;padding:8px 11px!important;box-shadow:0 3px 9px #0003!important}
@@ -860,11 +859,12 @@ main.playing #serviceGoals .goal-lines{white-space:pre-line!important;overflow-w
 .demoHome .spread-job .book-leaf{padding-left:42px;background:none;clip-path:none;box-shadow:none;border-radius:0}
 .demoHome .spread-job .book-leaf:before,.demoHome .map-binding,.demoHome .spread-job .book-rings{display:none}
 .demoHome .map-spread .map-head strong{left:24%}
-.demoHome .map-spread .map-head{inset:18px 53px auto 55px}
+.demoHome .map-spread .map-head{inset:30px 53px auto 55px;z-index:2}
 .demoHome .map-spread footer{left:52%;right:6%;bottom:31px;min-height:32px;display:grid;place-items:center;font-size:14px;text-wrap:balance}
 .demoHome .map-field{top:57px}
 .demoHome .map-spread{top:57px}
-.demoHome .map-spread .archive-tabs{position:absolute;top:-32px;right:59px;width:394px;gap:4px;z-index:3}
+/* 三张便签贴住右页上沿，给书脊和外侧纸边留白。 */
+.demoHome .map-spread .archive-tabs{position:absolute;left:calc(50% + 18px);right:51px;top:-11px;height:43px;gap:4px;z-index:3}
 #overlay .demoHome .archive-tabs button{gap:4px;white-space:nowrap}
 .archive-tabs img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px #70421466)}
 .archive-tabs [data-library="1"] img{border-radius:50%}
@@ -893,7 +893,7 @@ main.playing #serviceGoals .goal-lines{white-space:pre-line!important;overflow-w
 .demoHome .sightings{gap:4px 6px;height:auto;max-height:181px;padding:2px}
 .demoHome .map-field{border-radius:0}
 .demoHome .map-field:before{
-  inset:0 36px 7px;background:var(--print) center/cover no-repeat;
+  inset:14px 36px 7px;background:var(--print) center/cover no-repeat;
   filter:sepia(.46) saturate(.78) contrast(.89) brightness(1.23);
   mix-blend-mode:multiply;opacity:.78;box-shadow:none;
   mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(transparent,#000 14% 85%,transparent);

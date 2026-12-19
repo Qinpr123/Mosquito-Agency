@@ -69,7 +69,7 @@ const LEVEL_PLANS={
     {n:8, mix:[[0,0.4],[2,0.3],[3,0.3]], seq:[0,2,3,0,2,3,0,3], interval:1.9, biteR:9, tag:'装甲蚊与炸弹蚊混编——炸弹蚊钩中按住「钩」原地拆弹，别慌'},
   ],
   11:[
-    {n:3, mix:[[0,1]], seq:[0,0,0], interval:3.0, biteR:7, tag:'放松的一夜：几只在窗边慢飞的蚊子，按「瞄」开镜看清再点射；暗角里有唱片碎片的一点反光'},
+    {n:3, mix:[[0,1]], seq:[0,0,0], interval:3.0, biteR:7, tag:'放松的一夜：几只在窗边慢飞的蚊子，点准星开镜看清再点射；暗角里有唱片碎片的一点反光'},
     {n:3, mix:[[0,0.5],[2,0.5]], seq:[0,2,0], interval:2.8, biteR:8, tag:'一只装甲蚊混进来，补一枪；趁空当用镜片找角落的唱片碎片'},
     {n:2, mix:[[0,1]], seq:[0,0], interval:3.2, biteR:7, tag:'最后两只——别急，慢慢把碎片集齐，凑一张唱片就能解锁天台的节拍委托'},
   ],
@@ -80,7 +80,7 @@ const LEVEL_PLANS={
   ],
   6:[
     {n:3, mix:[[0,0.4],[13,0.3],[12,0.3]], seq:[0,13,12], interval:2.8, biteR:7, tag:'全城熄灯先找 3 只：裸眼轻扫只留淡影，停住确认；极细小蚊是个小脏点，开镜才看得见；伪装蚊和真蚊一个样、贴在沙发货架上'},
-    {n:5, mix:[[1,0.4],[3,0.2],[13,0.2],[12,0.2]], seq:[1,3,13,0,12], interval:2.5, biteR:8, tag:'5 只混编：按「瞄」开镜辨真假再开火；伪装蚊是假的别打；炸弹蚊离客户远打爆，闪光会照亮更大一片'},
+    {n:5, mix:[[1,0.4],[3,0.2],[13,0.2],[12,0.2]], seq:[1,3,13,0,12], interval:2.5, biteR:8, tag:'5 只混编：点准星开镜辨真假再开火；伪装蚊是假的别打；炸弹蚊离客户远打爆，闪光会照亮更大一片'},
     {n:6, mix:[[11,0.34],[1,0.16],[3,0.16],[2,0.34]], seq:[11,1,3,2,0,2], interval:2.3, biteR:9, tag:'末波：带红环的攻击型花蚊要扑人，优先打；装甲蚊要补一枪，趁它受惊换位前跟上'},
   ],
   7:[
@@ -94,12 +94,12 @@ const LEVEL_PLANS={
     {n:5, mix:[[0,0.4],[2,0.2],[5,0.4]], seq:[5,0,2,5,0], interval:1.9, biteR:9, tag:'最后两只吊钟蚊 + 装甲蚊；跳鱼出水停很久，钩中拖回加薪资，马灯水瓶别碰倒'},
   ],
   9:[
-    {n:6, mix:[[0,0.6],[5,0.2],[6,0.2]], seq:[0,5,0,6,0,0], interval:2.2, biteR:8, tag:'一小群群聚小蚊登场——一钩只拖回几只，分几次清；吊钟蚊仍要抢在铃响前钩中'},
-    {n:6, mix:[[0,0.5],[5,0.17],[6,0.33]], seq:[0,6,5,0,6,0], interval:2.0, biteR:9, tag:'吊钟蚊 + 群聚小蚊：别碰倒易碎品，也别漏了跳鱼'},
-    {n:6, mix:[[0,0.34],[1,0.16],[5,0.17],[6,0.33]], seq:[0,6,5,1,0,6], interval:1.9, biteR:10, tag:'最后一波：花蚊、吊钟蚊、群聚小蚊一起上，手稳一点，钩中吊钟立刻连按拉稳'},
+    {n:6, gapSlot:1, mix:[[0,0.6],[5,0.2],[6,0.2]], seq:[0,5,0,6,0,0], interval:2.2, biteR:8, tag:'一小群群聚小蚊登场——一钩只拖回几只，分几次清；吊钟蚊仍要抢在铃响前钩中'},
+    {n:6, gapSlot:4, mix:[[0,0.5],[5,0.17],[6,0.33]], seq:[0,6,5,0,6,0], interval:2.0, biteR:9, tag:'吊钟蚊 + 群聚小蚊：别碰倒易碎品，也别漏了跳鱼'},
+    {n:6, gapSlot:4, mix:[[0,0.34],[1,0.16],[5,0.17],[6,0.33]], seq:[0,6,5,1,0,6], interval:1.9, biteR:10, tag:'最后一波：花蚊、吊钟蚊、群聚小蚊一起上，手稳一点，钩中吊钟立刻连按拉稳'},
   ],
   10:[
-    {n:4, mix:[[0,1]], seq:[0,0,0,0], interval:2.6, biteR:7, tag:'河边射击夜：黑黢黢一片，先按住「瞄」开镜看清暗处的家蚊再点射，别浪费能量'},
+    {n:4, mix:[[0,1]], seq:[0,0,0,0], interval:2.6, biteR:7, tag:'河边射击夜：黑黢黢一片，先点准星开镜看清暗处的家蚊再点射，别浪费能量'},
     {n:5, mix:[[0,0.5],[1,0.5]], seq:[0,1,0,1,0], interval:2.3, biteR:8, tag:'花蚊也来了，开镜辨清再打；打空不但伤能量还会惊飞附近的蚊子'},
     {n:6, mix:[[1,0.34],[0,0.33],[6,0.33]], seq:[1,6,0,6,1,0], interval:2.1, biteR:9, tag:'末波：一小群群聚小蚊俯冲扑向水面顾客会带走睡眠，趁整群下冲时连射'},
   ],
@@ -129,9 +129,9 @@ const LEVEL_PLANS={
     {n:7, mix:[[0,0.4],[1,0.3],[2,0.3]], seq:[0,1,2,0,1,2,0], interval:2.0, biteR:9, tag:'装甲蚊登场——像重物一样拖得极慢，看准再出钩，耐心收线'},
   ],
   21:[
-    {n:5, mix:[[0,0.6],[5,0.4]], seq:[0,5,0,5,0], interval:2.2, biteR:8, tag:'芦苇里的客人：水桩上的青蛙会伸舌卷走飞着的蚊子、害你少赚金币——钩它几次驯服它；吊钟蚊抢在铃响前钩中'},
-    {n:6, mix:[[0,0.34],[5,0.33],[6,0.33]], seq:[0,6,5,0,6,0], interval:2.0, biteR:9, tag:'群聚小蚊分几次钩；吊钟蚊抢在铃响前钩中、连按拉稳；水面有跳鱼跳；青蛙还在抢食'},
-    {n:5, mix:[[5,0.4],[6,0.4],[1,0.2]], seq:[5,6,1,5,6], interval:1.9, biteR:9, tag:'最后一波：吊钟蚊、群聚、花蚊一起上，快速清完别让青蛙再抢走'},
+    {n:5, gapSlot:1, mix:[[0,0.6],[5,0.4]], seq:[0,5,0,5,0], interval:2.2, biteR:8, tag:'芦苇里的客人：水桩上的青蛙会伸舌卷走飞着的蚊子、害你少赚金币——钩它几次驯服它；吊钟蚊抢在铃响前钩中'},
+    {n:6, gapSlot:4, mix:[[0,0.34],[5,0.33],[6,0.33]], seq:[0,6,5,0,6,0], interval:2.0, biteR:9, tag:'群聚小蚊分几次钩；吊钟蚊抢在铃响前钩中、连按拉稳；水面有跳鱼跳；青蛙还在抢食'},
+    {n:5, gapSlot:3, mix:[[5,0.4],[6,0.4],[1,0.2]], seq:[5,6,1,5,6], interval:1.9, biteR:9, tag:'最后一波：吊钟蚊、群聚、花蚊一起上，快速清完别让青蛙再抢走'},
   ],
 };
 const LEVEL_TOTALS={};
@@ -528,13 +528,13 @@ function spawnMosquito(waveIdx,plan,forceT){
     e._ringStart=P.firstRing+Math.random()*2.2;
     e.ringT=e._ringStart;
     e.phase=0;
-  } else if(w.gapChance&&window.__gaps&&window.__gaps.length&&(t===0||t===1)&&Math.random()<w.gapChance){
+  } else if(forceT==null && w.gapSlot===waveSpawned && window.__gaps?.length && (t===0 || t===1)){
     // 窄缝埋伏：先从最近的画面外飞进缝里休息几秒，之后才飞出来
     const gaps=window.__gaps;
-    const gi=((window.__gapSeq=(window.__gapSeq||0)+1)-1)%gaps.length;
+    const gi=waveIdx%gaps.length;
     const g=gaps[gi];
     const rot=g.rot!=null?g.rot:Math.atan2(g.y-CONFIG.hook.anchorY,g.x-CONFIG.hook.anchorX)+Math.PI/2;
-    const off=(Math.random()*2-1)*g.w*0.24;
+    const off=(Math.random()*2-1)*g.w*0.15;
     e._gap=g;e.state='enter';
     e._enterNext='gap';
     e._gapRest=3.4+Math.random()*2.8;
@@ -563,7 +563,18 @@ function spawnMosquito(waveIdx,plan,forceT){
 function maskOn(){return window.__maskActive!==false;}
 function inSkin(px,py){const s=window.__skin;if(maskOn()&&s&&s.ready){const r=s.hit(px,py);if(r!==null)return r;}return Math.hypot(px-skin.x,py-skin.y)<skin.r||Math.hypot(px-arm.x,py-arm.y)<arm.r;}
 function inSkinCircle(px,py,r){const s=window.__skin;if(maskOn()&&s&&s.ready&&s.hit(px,py)!==null)return s.hitCircle(px,py,r);return Math.hypot(px-skin.x,py-skin.y)<skin.r+r||Math.hypot(px-arm.x,py-arm.y)<arm.r+r;}
-function skinSample(){if(maskOn()){const s=window.__skin;const p=s&&s.sample();if(p)return p;}const a=Math.random()*6.2832,d=Math.random()*Math.max(4,skin.r*0.55);return {x:skin.x+Math.cos(a)*d,y:skin.y+Math.sin(a)*d};}
+function skinSample(){
+  if(maskOn() && window.__skin?.ready){
+    // 河边垂手在大摇杆旁。保留完整误伤轮廓，避开控件下的落点。
+    for(let i=0;i<10;i++){
+      const p=window.__skin.sample();
+      if(!p)break;
+      if(window.__sceneMask!=='river' || p.x>210 || p.y<350)return p;
+    }
+  }
+  const a=Math.random()*6.2832,d=Math.random()*Math.max(4,skin.r*0.55);
+  return {x:skin.x+Math.cos(a)*d,y:skin.y+Math.sin(a)*d};
+}
 
 // 群聚小蚊群体调度：中心在天上缓慢巡游绕飞；定时派 2 只俯冲攻击，有时整群一起下冲再拉升。
 function updateFlocks(dt){
@@ -673,7 +684,7 @@ const baseReset=reset;reset=function(){
       window.recordNightBug?.(12);
       enemies.push({x:s.x,y:s.y,type:12,hp:1,age:Math.random()*3,phase:Math.random()*6.2832,
         state:dark?'hide':'static',clock:0,rest:0,sense:0,senseR:0,escDelay:99,escSpeed:0,evadeDist:0,br:6,speed:0,
-        hideX:s.x,hideY:s.y,_dark:dark,_staticDecoy:true,_localT:0,_dAmp:0,_dSpd:0,_cloak:false,_glint:0,
+        hideX:s.x,hideY:s.y,_dark:dark,_staticDecoy:true,toyType:s.toyType??0,_localT:0,_dAmp:0,_dSpd:0,_cloak:false,_glint:0,
         moveT:1e9,_moving:false,_mv:0,_mvDur:1,_ripple:0,_rippleMax:CONFIG.gun.rippleTime,_noise:null,_roamObs:null,_roamCool:1e9,jukeDir:1,jukeT:0,bite:false});
     }
   }
@@ -681,9 +692,9 @@ const baseReset=reset;reset=function(){
   const gunTotal=(window.__LEVEL_TOTALS&&window.__LEVEL_TOTALS[window.__currentChapter])||12;
   const gunChapter=window.__currentChapter||window.__currentLevel;
   const gunSay=(gunChapter===11)
-    ?'回访老卧室：没有时限，慢慢来 · 按住「瞄」开镜对准暗角反光，找回滚落的唱片碎片拼成一张唱片'
+    ?'回访老卧室：没有时限，慢慢来 · 点准星开镜对准暗角反光，找回滚落的唱片碎片拼成一张唱片'
     :(gunChapter===10
-      ?'河畔射击夜：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 按住「瞄」开镜看清暗处的蚊子再点射；群聚小蚊整群俯冲时连射'
+      ?'河畔射击夜：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 点准星开镜看清暗处的蚊子再点射；群聚小蚊整群俯冲时连射'
       :(gunChapter===19
         ?'凌晨两点：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 伪装蚊和小脏点更多了，先开镜扫一圈定位；装甲蚊要补一枪'
         :'全城熄灯：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 点「瞄」开镜辨真假、看细小蚊（耗能）· 打空会惊飞附近蚊子'));
@@ -805,12 +816,12 @@ update=function(dt){
       const dx=tx-e.x,dy=ty-e.y,dd=Math.hypot(dx,dy)||1;
       const step=Math.min(dd,(e._enterSpeed||180)*dt);
       e.x+=dx/dd*step;e.y+=dy/dd*step;
-      const reached=dd<=16;
+      const reached=dd<=(e._enterNext==='gap'?step:16);
       const inside=e.x>=24&&e.x<=936&&e.y>=126&&e.y<=462;
       if(e._enterNext==='swing'){
         if(reached){e.state='swing';e.age=0;e.ringT=e._ringStart??CONFIG.pendulum.firstRing;}
       }else if(e._enterNext==='gap'){
-        if(reached){e.state='gap';e.age=0;}
+        if(reached){e.x=tx;e.y=ty;e.state='gap';e.age=0;}
       }else if(reached||inside){
         // 对门客厅：部分蚊子偶尔先停在发声物上歇一会，再起飞去叮咬
         const perches=(window.__sceneKey==='livingA'||window.__sceneKey==='livingSplit')?window.__noises:null;
@@ -930,8 +941,8 @@ update=function(dt){
           e._atkWarn=(e._atkWarn==null?e._atkWarnMax||1.25:e._atkWarn)-dt;
           if(e._atkWarn<=0){
             e._atkMode='dive';
-            const a=Math.random()*6.2832,rr=Math.random()*skin.r*0.5;
-            e._atkTX=skin.x+Math.cos(a)*rr;e._atkTY=skin.y+Math.sin(a)*rr;
+            const attackPoint=skinSample();
+            e._atkTX=attackPoint.x;e._atkTY=attackPoint.y;
             e._diveAng=Math.atan2(e._atkTY-e.y,e._atkTX-e.x);
             stealthPulse(e,1.25);
             say('攻击型花蚊冲向客户了！优先打掉');

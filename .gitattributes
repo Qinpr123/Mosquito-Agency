@@ -1,2 +1,10 @@
 dist/*.html binary
 review/panels.html binary
+dist/reviews/*.html binary
+ASSETS.sha256 text eol=lf
+assets/**/*.svg text eol=lf
+local-assets/**/*.svg text eol=lf
+assets/**/*.txt text eol=lf
+assets/sources/**/*.json text eol=lf
+assets/sources/**/*.md text eol=lf
+assets/sources/jimeng/SHA256SUMS text eol=lf

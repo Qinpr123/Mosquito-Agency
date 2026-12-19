@@ -39,7 +39,12 @@
     line: '连线蚊：排成一排后依次连拍（三只三下 / 四只四下）',
     hold: '长按蚊：按住「拍」直到光环蓄满',
   };
-  const MUSIC_TARGET = { x: 762, y: 268 }; // 音乐人颈侧
+  // 仅定位受击动画，谱面时钟与扣分不依赖这次采样。
+  let hurtPoint;
+  function nextHurtPoint() {
+    const mask = window.__skin;
+    return mask?.mode === 'music' && mask.sample() || { x: 751, y: 208 };
+  }
   const LIGHTS = [[101, 73], [142, 54], [180, 45], [225, 31], [285, 20], [330, 9], [548, 38], [566, 66], [619, 90], [668, 88], [690, 132], [705, 96]];
   const NOTE_COLORS = ['#ffd166', '#ff9ad0', '#9fffe6', '#fff2c4'];
   const CALL_MOTIFS = {
@@ -95,7 +100,7 @@
   let songEndT = 0;
   let devices = 1;
   let layout = [];
-  let SLOTS = [[405, 252], [642, 238], [300, 430], [560, 425]];
+  const SLOTS = layoutFor(4);
   let selected = 0;
   let holding = null;     // { step, phrase, startT, endT, perfect }
   let finished = false;
@@ -330,7 +335,7 @@
 
   // ---------- 装备位置 ----------
   function layoutFor(n) {
-    const lay = B.layouts[n] || B.layouts[1] || SLOTS;
+    const lay = B.layouts[n] || B.layouts[1];
     return lay.map(function (p) { return { x: p[0], y: p[1] }; });
   }
   function gpt(d) {
@@ -571,7 +576,6 @@
     const data = window.__beatData || {};
     stopBeatMusic(true);
     if (!buildSong(data)) return;
-    SLOTS = layoutFor(4);
     curSecIdx = 0;
     devices = sections[0].devices;
     layout = layoutFor(devices);
@@ -933,9 +937,10 @@
     if (kind === 'miss' || kind === 'holdBreak') {
       spawnAttack(ph, di);
     } else {
+      hurtPoint = nextHurtPoint();
       hurtAt = T + 0.12;
       hurtDur = 0.42;
-      addRing(MUSIC_TARGET.x, MUSIC_TARGET.y, '#ff8a70', 6, 26, 0.34, 2, 0.55, 0.12);
+      addRing(hurtPoint.x, hurtPoint.y, '#ff8a70', 6, 26, 0.34, 2, 0.55, 0.12);
     }
     say(kind === 'holdBreak' ? '提前松手，长按节拍断了！睡眠 -' + loss
       : kind === 'miss' ? '漏拍！蚊子扑向音乐人，睡眠 -' + loss
@@ -1008,18 +1013,19 @@
     const type = ph ? ph.type : 'single';
     const kind = type === 'armor' ? 'armor' : type === 'split' ? 'split' : type === 'line' ? 'flower' : type === 'hold' ? 'bomb' : 'mosquito';
     const size = type === 'armor' || type === 'hold' ? 50 : type === 'split' ? 44 : type === 'line' ? 37 : 40;
+    hurtPoint = nextHurtPoint();
     attackers.push({
       t0: T, dur: 0.42,
       from: { x: p.x, y: p.y - 42 },
-      to: { x: MUSIC_TARGET.x + (Math.random() * 12 - 6), y: MUSIC_TARGET.y + (Math.random() * 8 - 4) },
+      to: hurtPoint,
       kind: kind, size: size, phase: Math.random() * 6.28,
     });
     if (attackers.length > 8) attackers.shift();
     toneBuzz();
     hurtAt = T + 0.3;
     hurtDur = 0.55;
-    addRing(MUSIC_TARGET.x, MUSIC_TARGET.y, '#ff7a6a', 8, 38, 0.5, 3, 0.9, 0.28);
-    addRing(MUSIC_TARGET.x, MUSIC_TARGET.y, '#ffb09a', 4, 22, 0.36, 2, 0.6, 0.36);
+    addRing(hurtPoint.x, hurtPoint.y, '#ff7a6a', 8, 38, 0.5, 3, 0.9, 0.28);
+    addRing(hurtPoint.x, hurtPoint.y, '#ffb09a', 4, 22, 0.36, 2, 0.6, 0.36);
   }
   function hintFor(ph) {
     if (ph.type === 'single') return;
@@ -1458,6 +1464,7 @@
       x.closePath(); x.fill();
       x.restore();
     }
+    fieldArt.speakerBase(x,i,cx,cy,showK);
     // 接触阴影 + 暖光光池
     x.save();
     x.globalAlpha = 0.55 * showK;
@@ -1484,6 +1491,12 @@
     if (boxArt.naturalWidth) {
       // The speaker cone is offset within the three-quarter view of the box.
       x.drawImage(boxArt,-34,-38,72,66);
+      // 振膜亮边随拍点收放，判定圈仍画在装置上方。
+      if(pulse+fb>.06){
+        x.save();x.globalAlpha*=Math.min(.92,pulse+fb);
+        x.lineWidth=1.8;x.strokeStyle=sel?'#ffe595':'#b1d8e4';
+        x.beginPath();x.ellipse(-10,-3,12+pulse*3,14+pulse*3,-.2,0,Math.PI*2);x.stroke();x.restore();
+      }
       x.save();
       x.strokeStyle=sel?'#fff0a2':'#75dedb';x.lineWidth=sel?2.5:1.3;
       for(let j=-2;j<=2;j++){
@@ -1993,10 +2006,10 @@
 
   function drawMusicianHurt(t) {
     const age = t - hurtAt;
-    if (age < 0 || age >= hurtDur) return;
+    if (!hurtPoint || age < 0 || age >= hurtDur) return;
     const k = age / hurtDur;
     x.save();
-    x.translate(MUSIC_TARGET.x, MUSIC_TARGET.y);
+    x.translate(hurtPoint.x, hurtPoint.y);
     x.globalCompositeOperation = 'lighter';
     x.strokeStyle = '#ff8a70';
     x.globalAlpha = (1 - k) * 0.85; x.lineWidth = 3;
@@ -2009,9 +2022,9 @@
     x.globalAlpha = (1 - k) * 0.9;
     x.fillStyle = '#ffd0c0';
     x.beginPath();
-    x.moveTo(MUSIC_TARGET.x - 4, MUSIC_TARGET.y);
-    x.lineTo(MUSIC_TARGET.x - 1, MUSIC_TARGET.y + 7);
-    x.lineTo(MUSIC_TARGET.x + 2, MUSIC_TARGET.y);
+    x.moveTo(hurtPoint.x - 4, hurtPoint.y);
+    x.lineTo(hurtPoint.x - 1, hurtPoint.y + 7);
+    x.lineTo(hurtPoint.x + 2, hurtPoint.y);
     x.closePath(); x.fill();
     x.restore();
   }

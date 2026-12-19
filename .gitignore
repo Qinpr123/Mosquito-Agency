@@ -2,3 +2,6 @@
 !/dist/灭蚊事务所-V2-美术整合.html
 __pycache__/
 !/dist/Mosquito-Assets.zip
+!/dist/reviews/
+/dist/reviews/*
+!/dist/reviews/*.html

@@ -1,94 +1,90 @@
-# 灭蚊事务所 · V2 横屏整合版
+# 灭蚊事务所 · 20 关美术整合版
 
-## 2026 年 12 月 17 日交接｜换电脑先看这里
+**交接分支 `art/v2-integration` · 验收 12**　4 位委托人，每人 5 夜，逻辑画布 960 × 540，横屏操作。当前关卡、教学和谱面以本分支实际加载的代码为准。
 
-**继续使用 `art/v2-integration` 分支。** 今天已完成界面接入，4 位委托人、16 关、4 套工具都能试玩。逻辑画布为 960×540。代码和交付包见 [d484827](https://github.com/Qinpr123/Mosquito-Agency/commit/d4848273a8fd327feb9641c0d8907b4e5af68002)，设计过程稿、素材浏览页和快捷入口见 [b317c55](https://github.com/Qinpr123/Mosquito-Agency/commit/b317c55579d569d91b01f475697d94588fe0fa34)。
+[改动和关卡编号对照](CHANGELOG.md) · [美术核对单，下载后打开](dist/reviews/12-美术查漏.html) · [素材逐文件校验值](ASSETS.sha256)
 
-1. 拉取分支后，双击根目录的 **双击试玩灭蚊事务所.html** 直接进事务所。要看完整片头，打开 `dist/灭蚊事务所-V2-美术整合.html`。试玩无需 API 密钥。
-2. 新浏览器默认「测试全开」，首页顶部可直达 16 关。**测经济和解锁节奏请切到「正常体验」**。两种模式独立存档，浏览器进度不会随 Git 同步，换端口或文件位置也可能读到不同存档。
-3. 接着改代码时，从根目录启动下文的本地服务器。修改源码后刷新本地网页，重新打包后双击入口才会更新。`review/panels.html` 是今天的快照。
+## 先试玩
 
-### 今天改了什么
+- **只试玩**　[下载单文件 HTML](https://github.com/Qinpr123/Mosquito-Agency/raw/refs/heads/art/v2-integration/dist/灭蚊事务所-V2-美术整合.html)，保存到电脑后用 Chrome 或 Edge 打开。包括片头、图片、游戏字体、音效和完整曲目。首次点击后浏览器才能播放声音。GitHub 网页无法直接预览这个大文件。
+- **继续开发**　拉取下方分支。也可以在本分支选择 Code → Download ZIP，解压完整目录。双击根目录的 [双击试玩灭蚊事务所.html](双击试玩灭蚊事务所.html) 会跳过片头并打开 dist 中的游戏。单独复制这个快捷入口无法运行。
+- **只拿素材**　[下载 Mosquito-Assets.zip](https://github.com/Qinpr123/Mosquito-Agency/raw/refs/heads/art/v2-integration/dist/Mosquito-Assets.zip) 保留运行目录结构。可编辑的 PNG 原稿、生成参数、源录音另存于 [assets/sources](assets/sources/)，完整克隆或下载分支 ZIP 会一起拿到。已有仓库无需重复解压素材包。
 
-| 位置 | 当前行为和已定方案 | 主要文件 |
-| --- | --- | --- |
-| 首页接听卡 | 按主线跨场景翻页，底部固定五张，首尾补足。大图、侧卡、缩略图使用同一夜的专属图。正常版可预览上锁关卡。河边钓鱼棚显示「老钓客」，天台录音棚显示「音乐人」。 | `gameplay/gameplay-levels.js`、`ui/art.css` |
-| 委托簿 C1 | 猫咪先推荐场景。选场景后直接进入「玩法 → 目标 → 详情」，前两页用箭头翻页，详情页才出发。两个入口共用逐字轮播提示，换关后台词、出发图标和动效跟着武器切换。 | `gameplay/gameplay-levels.js` |
-| 工具箱 D1、改装页 H3 | 工具箱选四件工具之一，改装页只展示当前工具，底部四格是升级路线。金色为选中，蓝灰色为未选中。返回先回工具箱，也能从左侧直接去委托或装修。 | `gameplay/gameplay-levels.js`、`ui/art.css` |
-| 关卡武器 | 手拍是手掌。捕蚊钩、节拍诱蚊盒与工具间共用贴图，夜视蚊枪保留第一人称瞄准镜。换图保留原操作和命中判定。 | `gameplay/gameplay-hook.js`、`gameplay/gameplay-beat.js` |
-| 装修 E2、经济 | 木背板、双层搁板、浅黄等级牌。钞票代表资金，徽章代表声誉。每轮装齐五件依次需要 160、200、240、300 资金。首轮即使有 66 资金也最多装两件。 | `ui/estate.js`、`assets/art/ui/home/carpenter-rack.svg`、`core/game-save.js` |
-
-### 下一台电脑先验收什么
-
-- **测试全开**：从老巷第 2 夜向右翻，应到对门客厅第 1 夜。再从委托簿选河边钓鱼棚，检查猫咪全程可见，详情页出发图标与左侧工具一致。主线顺序由 `ORDER_CHAIN` 定义，内部关卡 ID 和显示顺序不同。
-- **正常体验**：建议优先记录每关结算后的余额、第一次买工具和装齐五件的时点，确认装修不会过早跳级。今天已验证源码和离线版的 16 关接单、进入与返回，尚未逐关实玩验证经济平衡、触屏手感和节拍同步。
-- **继续做美术**：UI 方案用即梦，独立素材用方舟。保留温暖的南方小城旧物风格。需要生成新图时再登录即梦 CLI、配置 `ARK_API_KEY`。原稿和切图位置见下方「美术原稿与生成环境」。
-
-## 直接试玩
-
-打开「review/index.html」浏览本地素材。review 还保存了 12 月 17 日的试玩快照、选稿、反馈截图、即梦回执与分阶段调试脚本。历史脚本中有一次性源码修改操作，请勿批量运行。验收以 tools/smoke.html 为准，后续构建以 dist 为准。
-
-[下载单文件 Demo](https://github.com/Qinpr123/Mosquito-Agency/raw/refs/heads/art/v2-integration/dist/灭蚊事务所-V2-美术整合.html)。保存后用浏览器打开，无需安装 Python。已克隆项目时双击 `dist/灭蚊事务所-V2-美术整合.html` 即可。
-
-## 两台电脑接续开发
-
-首次拉取使用 `git clone --branch art/v2-integration https://github.com/Qinpr123/Mosquito-Agency.git`。换回已有仓库的电脑时，先确认工作区干净，执行 `git switch art/v2-integration` 和 `git pull --ff-only origin art/v2-integration`。修改源码后重新打包，把代码、素材和新版 HTML 一起提交并推送到同一分支。
-
-## 本地运行
-
-在仓库根目录用 Python 3.10 或以上版本执行以下命令。第一条打包，第二条预览源码。
+### 新电脑获取代码
 
 ```bash
-python tools/build_demo.py
+git clone --branch art/v2-integration --single-branch --depth 1 https://github.com/Qinpr123/Mosquito-Agency.git Mosquito-Agency-art
+cd Mosquito-Agency-art
+python -X utf8 tools/pack_assets.py --check
+```
+
+要保留全部历史可去掉 `--depth 1`。已有本地美术分支的同学先保存自己的修改，在仓库里执行下面三条命令。若两端都改过，最后一步会停止，请保留双方提交并检查差异。
+
+```bash
+git switch art/v2-integration
+git fetch origin art/v2-integration
+git merge --ff-only FETCH_HEAD
+```
+
+队友在另一条玩法分支上开发时，建议单独检出这一版对照。之前的 `playable` 快照已按功能整合到本分支，两边提交历史独立。直接整目录覆盖会丢掉后续改动。重点对照 [改动记录](CHANGELOG.md) 中的共用文件。
+
+## 启动源码
+
+在仓库根目录使用 Python 3.10 或以上版本，以下预览和打包命令只需标准库。
+
+```bash
 python -m http.server 8767 --bind 127.0.0.1
 ```
 
-打开 <http://127.0.0.1:8767/>，调界面时用 <http://127.0.0.1:8767/?skipIntro> 跳过片头。改源码后刷新预览，交付前重新打包。直接双击 `dist/灭蚊事务所-V2-美术整合.html` 即可试玩。dist 中同时维护离线 Demo 和资产包。
+- [完整开场](http://127.0.0.1:8767/) · [跳过片头](http://127.0.0.1:8767/?skipIntro) · [独立测试档](http://127.0.0.1:8767/?skipIntro&test) · [源码和离线包自动检查](http://127.0.0.1:8767/tools/smoke.html)
+- 新浏览器默认测试全开，可直达 20 关。测试解锁、经济和结算时，在首页切到「正常体验」。两种模式分开存档，`?test` 使用独立预览档。存档位于当前浏览器，换目录、协议、端口或电脑都可能读到不同进度。
+- 编辑时通过本地服务打开 `index.html`。直接双击源码入口可能受浏览器本地文件限制，特别是音频和遮罩像素读取。编辑源码不会自动更新离线包。
 
-全开模式访问 <http://127.0.0.1:8767/tools/smoke.html>，自动检查源码和单文件的首页、接单、各关工具、返回及离线资源。此检查不覆盖每关胜负、触屏手感或节拍同步。
+| 工具 | 操作 |
+| --- | --- |
+| 手拍 | 摇杆移手，点「拍」。遇到吊钟蚊，贴住后长按捏稳。 |
+| 捕蚊钩 | 转动摇杆瞄准，按「钩」出钩。钩住炸弹后长按拆弹。遇到来回摆动的目标，在中点点按。 |
+| 夜视蚊枪 | 点准星切换开镜，点「射」单发，按住连射。开镜与射击共用能量。 |
+| 节拍诱蚊盒 | 推摇杆切换到亮起的盒子，收缩环到位时按拍。连线出现几只就拍几下，引信蚊按到青环蓄满。 |
 
-## 操作
+桌面用方向键或 WASD 移动，空格出手。局内左上角小屋返回，设置里可换摇杆位置、大小、透明度及音量。
 
-- 手拍、捕蚊钩、夜视关用左摇杆移动或瞄准，右侧按钮出手。节拍盒自动锁定拍点，只需点按、连拍或长按。
-- 桌面端用 WASD 或方向键移动，空格出手。战斗中点左上角招牌返回。
+## 从哪里改
 
-## 两人协作
+| 内容 | 文件或目录 |
+| --- | --- |
+| 启动链与共享配置 | [index.html](index.html) 决定实际加载顺序。[core/config.js](core/config.js) 管理工具、判定和节拍盒位置。 |
+| 关卡、委托簿、图鉴、教学、解锁、谱面 | [gameplay/gameplay-levels.js](gameplay/gameplay-levels.js) 中的 ORDER_CHAIN、COMMISSIONS、LEVELS、agentHints、species 和 beatData。显示序号与内部 ID 不同。 |
+| 关内逻辑和绘制 | [gameplay](gameplay/) 下的 iteration、polish、field-art、gameplay-skin、gameplay-pinch、gameplay-hook、gameplay-gun 和 gameplay-beat。 |
+| 界面、装修、设置、结算 | [ui/art.css](ui/art.css)、[ui/estate.js](ui/estate.js)、[ui/ui-settings.js](ui/ui-settings.js)、[gameplay/gameplay-result.js](gameplay/gameplay-result.js)。 |
+| 贴图、道具和命中区 | [assets/art](assets/art/)、[local-assets](local-assets/)。换人物或场景时一起核对遮罩、可交互物件和工具按钮的位置。 |
+| 音频 | [core/audio.js](core/audio.js)、[core/bgm.js](core/bgm.js)、[assets/audio](assets/audio/)、[音游关卡](音游关卡/)。曲名中的序号、空格和大小写需保持一致。 |
+| 历次反馈与试听 | [dist/reviews](dist/reviews/) 和 [review](review/)。早期截图、设计简报、旧关卡数及工具备份仅作追溯。 |
 
-1. 共同起点是 4fd0455 上的 V2 接入提交 c3975f3。后一个提交另加片头、样式和测试。两人从同一整合版本分支，玩法侧改关卡，美术侧改界面和素材。只交换 HTML 无法保留源码历史。
-2. 美术从 `ui/art.css` 开始，样式最后加载。修改已有图音优先保留名称和尺寸。新增贴图放 `local-assets/` 或 `assets/art/`，在加载的 JS 中使用完整的项目相对路径，CSS 使用相对 ui 的路径。打包脚本识别静态图片路径和 assets/audio/sfx 下的 MP3，动态拼接的新路径需同步修改脚本。
-3. `gameplay/gameplay-levels.js` 同时含委托界面与关卡配置，工具脚本也混有绘制代码。涉及这些文件时按功能单独提交，合入前核对差异。背景替换要同步验证蒙版与交互点。第一版未加载的旧脚本仍在仓库，以 index.html 引入顺序为准。
-4. 若使用离线 Git 包，同学可在已有原仓库且包含 4fd0455 的本地副本中导入。先保存手头工作，在仓库根目录放置交接包后执行以下两条命令。会创建本地玩法分支并切换过去，原分支不动。已有新玩法提交需再单独比对接入。
+## 美术、音频和字体
+
+- [方舟](assets/sources/ark/) 含 48 张原图或参考图和 45 份参数记录。[即梦](assets/sources/jimeng/) 含 58 张设计原图及独立校验表。[基础美术 PNG](assets/sources/demo2/art/) 完整保留原项目 157 张图，其中 149 张在运行美术目录有同名 WebP，另有 8 张底稿或备选图。
+- [第 08 批](assets/sources/review08/) 含设置、猫咪、报纸等素材及提示词。[第 09 批](assets/sources/review09/README.md) 包括即梦三位玩偶的源配音、钱袋、枪声、室内装修原图、台词和音效来源。猫叫原录音及署名见 [cat-source.txt](assets/audio/sfx/cat-source.txt)。剪辑后的文件在 [sfx](assets/audio/sfx/)。
+- [项目字体](assets/fonts/) 共 8 个字体文件。当前离线版内嵌 GameCN、OfficeNews、NightPlay、NightBold、NightRound、OfficeDisplay、OfficeCat 对应的 7 个文件。另保留 ma-shan-zheng.woff2 备用。系统回退字体由设备提供。标题和猫咪用 jinzhuan-game.ttf、miaowu-game.ttf 项目字形子集，新增文字注意缺字。现存许可文件随字体一并提交，正式发行前请核实腾祥金砖黑简、方正喵呜体及其他素材的授权范围。
+- 试玩和重新打包都无需登录生成平台，无需 API 密钥。只有重新设计或剪辑时才需要对应工具。切图脚本可能用 Pillow、sharp 或 Playwright。音效制作脚本用 NumPy 和 FFmpeg。部分早期脚本会覆盖新版同名文件，先看脚本输出路径。
+
+## 改完后重新交付
+
+先用 `git add` 添加本次使用的新素材，尤其是新增的图片、字体、原稿和音频。打包器从 Git 已跟踪路径取清单。在不带 Git 的下载版里，它按已有 ASSETS.sha256 查找资源。
 
 ```bash
-git fetch ./mosquito-v2.bundle refs/heads/art/v2-integration
-git switch -c gameplay/v2-local FETCH_HEAD
+python -X utf8 tools/build_demo.py
+python -X utf8 tools/pack_assets.py
+python -X utf8 tools/pack_assets.py --check
 ```
 
-## 目录
+第二步重建运行素材 ZIP 和 SHA-256 清单。最后一步只读复核全部原稿、游戏资源、离线内嵌内容与 ZIP。新资源路径若通过字符串动态拼接，检查 [打包脚本](tools/build_demo.py) 是否已识别。连同源码和素材一起提交更新后的 `dist/灭蚊事务所-V2-美术整合.html`、`dist/Mosquito-Assets.zip` 和 `ASSETS.sha256`。
 
-```
-index.html          入口与 DOM 骨架
-core/               配置、素材表、音频、字体
-gameplay/           核心循环、蚊 AI、波次、结算、levels、hook、gun、beat
-ui/                 art.css、顶栏皮肤、设置、开场
-local-assets/       V2 音乐人与录音棚
-The_Arcade_Swat.mp3 终章曲目
-tools/              打包、检查、节拍编辑器和谱面备份
-assets/art/         场景、客户、蚊子、道具、UI 美术
-assets/audio/       音效、首页与守夜背景音乐
-assets/fonts/       中文显示字体
+在本地服务打开 [smoke.html](http://127.0.0.1:8767/tools/smoke.html) 即可检查 20 关。另有两项可选深度检查，需要 Node.js、可被 require 加载的 playwright 包和 Chrome。
+
+```bash
+node tools/check_handoff.cjs
+node tools/check_beat_sync.cjs
 ```
 
-> 美术与音频为运行所需素材，请保留 `assets/` 目录。
-
-## 美术原稿与生成环境
-
-- 查看 `assets/sources/jimeng/` 中 C1 铜环相册、C2 索引册、D1 翻盖木匣、D2 抽屉木匣、E1 样品柜、E2 脚手架。改装页参考 H3，装修架使用 carpenter-rack.svg。[即梦画布](https://jimeng.jianying.com/ai-tool/ai-canvas/388874d3-2d5d-4fd2-8b53-2e657f1b8b46)
-- 方舟原图和请求参数在 `assets/sources/ark/`，已切分图片在 `assets/art/ui/`，字体及许可在 `assets/fonts/`。重新切图按脚本使用 Pillow 或 Node.js 的 sharp，调用方舟另需在新电脑配置 ARK_API_KEY。不要把密钥提交到仓库。
-首页标题和猫咪气泡分别使用腾祥金砖黑简、方正喵呜体的项目字形子集（assets/fonts/*-game.ttf）。新增文案缺字时会回退到其他字体。未核实这两款字体的发行许可，正式发行前需确认。
-
-## 游戏资产库
-
-[下载资产包](https://github.com/Qinpr123/Mosquito-Agency/raw/refs/heads/art/v2-integration/dist/Mosquito-Assets.zip)。按原路径收录美术、音频、项目字体、local-assets 及根目录音乐。完整克隆已包含这些文件，不需重复解压。即梦和方舟设计原稿单独保存在 [assets/sources](assets/sources)。系统自带字体不随包分发。
-
-更新资产时先用 Git 添加新素材，再依次执行 `python tools/build_demo.py` 和 `python tools/pack_assets.py`，核验通过后将两个 dist 文件一起提交。
+前者测试两种入口、内嵌媒体解码与新遮罩，后者测试五首音乐在模拟慢帧、暂停与恢复时的同步。通关难度、整曲听感和手机多指操作仍需人工试玩。

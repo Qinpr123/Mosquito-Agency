@@ -380,6 +380,15 @@
         x.stroke();
       }
       drawPond(f.ph==='flee'?'leap':'frog',47*gulp);
+      if(f.ph==='windup'){
+        const r=5+Math.sin(f.t*16)*1.6;
+        x.fillStyle='#eddca7';x.beginPath();x.ellipse(-11,6,r,1.25*r,-.17,0,7);x.fill();
+        x.lineWidth=1.2;x.strokeStyle='#735839';x.stroke();
+      } else if(f.ph==='tamed'){
+        x.translate(11,-18+Math.sin(visualTime*3)*1.4);
+        x.fillStyle='#133c34';x.beginPath();x.arc(0,0,8,0,7);x.fill();
+        x.strokeStyle='#9af1ae';x.lineWidth=2;x.beginPath();x.moveTo(-4,-1);x.lineTo(-1,3);x.lineTo(5,-4);x.stroke();
+      }
       // 被盯上的猎物：头顶一个小标记
       if (f.ph === 'windup' && f.target) {
         x.strokeStyle = 'rgba(255,230,120,.9)'; x.lineWidth = 2;
@@ -1456,14 +1465,14 @@
       }
       x.restore();
       // Match the five-second introduction on the living-room hand levels.
-      if (t >= 5) continue;
+      if (t >= 5 || !cl._noise || held) continue;
       x.save();
       x.globalAlpha = (.7+.28*Math.cos(t*5))*Math.min(1,(5-t)*2);
       x.textAlign = 'center';
       x.font = 'bold 10px "Microsoft YaHei",system-ui';
       x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(8,12,18,.82)';
-      const label = (cl._noise ? '发声物·' : '杂物·') + cl.name;
-      const labelY = cl._noise && cl.kind !== 'remote' ? cl.y + r + 15 : cl.y - r - 8;
+      const label = '会响 · 别钩';
+      const labelY = cl.y + r + 14;
       x.strokeText(label, cl.x, labelY);
       x.fillStyle = cl._noise ? '#ffd2a0' : '#cbbfa2';
       x.fillText(label, cl.x, labelY);
@@ -1485,7 +1494,17 @@
     if (state.phase === 'aim') {
       const start = 26, end = H.range;
       x.save();
-      x.strokeStyle = 'rgba(255,226,150,.42)';
+      const first=sweepHit(0,end,dir);
+      const other=Math.min(clutterSweep(0,end,dir)?.hitLen ?? end,fishSweep(0,end,dir)?.hitLen ?? end,frogSweep(0,end,dir)?.hitLen ?? end);
+      const hazard=nearestFragile(0,Math.min(first?.hitLen ?? end,other),dir);
+      x.strokeStyle = hazard ? '#ff9e788c' : 'rgba(255,226,150,.42)';
+      if(hazard){
+        x.save();
+        const f=hazard.f;
+        x.lineWidth=2.3;x.strokeStyle='#ffa076';
+        x.beginPath();x.arc(f.x,f.y,f.r+5,0,Math.PI*2);x.stroke();
+        x.restore();
+      }
       x.lineWidth = 2;
       x.setLineDash([7, 9]);
       x.lineDashOffset = -visualTime * 34;
@@ -1508,8 +1527,27 @@
       x.beginPath(); x.moveTo(8, 0); x.lineTo(-4, -5); x.lineTo(-4, 5); x.closePath(); x.fill();
       x.restore();
       x.restore();
+      // 引导与钩爪共用扫掠和遮挡判断。
+      if(window.__gaps?.length) for(const e of enemies){
+        if(e.dead || e.state!=='gap' || !e._gap) continue;
+        const aligned = first?.e===e && first.hitLen<=other && !hazard;
+        x.save();
+        x.translate(e.x,e.y);
+        x.lineWidth=aligned?2.4:1.7;
+        x.strokeStyle=aligned?'#96ffdc':'#ffe098';
+        const radius=aligned?22:26+Math.sin(visualTime*5)*2;
+        for(const a of [0,Math.PI]){
+          x.beginPath();x.arc(0,0,radius,a-.65,a+.65);x.stroke();
+        }
+        if(aligned||e.age<1.8){
+          x.font='13px NightPlay,sans-serif';x.textAlign='center';
+          x.lineWidth=3;x.strokeStyle='#101c2c';x.fillStyle=aligned?'#96ffdc':'#ffe7ae';
+          const label=aligned?'出钩':'对准缝口';
+          x.strokeText(label,0,-33);x.fillText(label,0,-33);
+        }
+        x.restore();
+      }
     }
-
     // 绳索
     if (state.len > 1) {
       x.save();
@@ -1520,6 +1558,11 @@
       x.strokeStyle = tugging ? (Math.sin(visualTime * 44) > 0 ? '#ffb45e' : '#ffe6ab') : '#c99a55';
       x.lineWidth = tugging ? 3.4 : 2.8;
       x.beginPath(); x.moveTo(ax, ay); x.lineTo(hx, hy); x.stroke();
+      if(state.phase==='out' || state.phase==='back'){
+        x.save();x.lineWidth=1.25;x.strokeStyle='#fff1bc';
+        x.setLineDash([5,17]);x.lineDashOffset=-state.len;
+        x.beginPath();x.moveTo(ax,ay);x.lineTo(hx,hy);x.stroke();x.restore();
+      }
       if (tugging) {
         x.strokeStyle = 'rgba(255,236,180,.9)';
         x.lineWidth = 1.5;

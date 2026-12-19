@@ -2,7 +2,7 @@
 // 双模式：摇杆=准星。点「瞄」开镜（放大清晰、辨真假/见极细小蚊、视野受限、耗能 17/秒，满电约 6 秒够看清找目标）；
 // 再点退镜裸眼（准星小而抖、看不清真假、极细小蚊不可见不可打、视野只剩小圈轮廓）。
 // 「射」连射（裸眼 17ms 间隔耗 5/发，开镜 13ms 间隔耗 6/发）；能量打空自动退镜并强制充能 1.2s，收镜回能 12/秒，击杀真蚊回 4。
-// 伪装蚊（真假蚊外观一致，仅开镜可见一圈白色描边区分，钉在陈设上纹丝不动）打中=报警器尖叫扣睡眠+赔钱；极细小蚊只携碎片不攻击、必开镜才可见可打。
+// 伪装蚊（真假蚊外观一致，开镜后按布面缝线和纽扣眼辨认，钉在陈设上纹丝不动）打中=报警器尖叫扣睡眠+赔钱；极细小蚊只携碎片不攻击、必开镜才可见可打。
 // 打空惊飞附近蚊子；炸弹蚊爆炸杀附近并照亮更大一片，蚊子短暂被光吸引；本夜限时清光
 (function () {
   const G = () => CONFIG.gun;
@@ -16,49 +16,7 @@
   const enemyMoving = (e) => (e.state !== 'hide' && !(e._gap && e.state === 'gap')) || !!e._moving || !!e._noise || !!e._roamObs || isAttacking(e) || (e._dark && e.type === 1);
   // 极细小蚊在裸眼里几乎看不见：只有很淡的一点，且只有在视野圈内
   const tinyHipVisible = (e) => false;
-  const ART_KEY = { 0: 'mosquito', 1: 'flower', 2: 'armor', 3: 'bomb', 12: 'mosquito' };   // 伪装蚊复用家蚊素材，仅多一圈白描边
-
-  // 伪装蚊辨识：在蚊子轮廓外描一圈白（基于像素 alpha，不描到透明区域内侧）。仅在首次构建时读一次像素，之后缓存复用。
-  let _decoyOutline = undefined;   // undefined=未构建；null=素材未就绪待重建；对象=已缓存
-  function buildDecoyOutline() {
-    const img = (typeof ART_IMAGES !== 'undefined') ? ART_IMAGES['mosquito'] : null;
-    if (!img || !img.complete || !img.naturalWidth) return null;
-    try {
-      const aspect = img.naturalWidth / img.naturalHeight;
-      const W0 = 120, H0 = Math.round(W0 / aspect), pad = 10;
-      const cw = W0 + pad * 2, ch = H0 + pad * 2;
-      const oc = document.createElement('canvas'); oc.width = cw; oc.height = ch;
-      const og = oc.getContext('2d', { willReadFrequently: true });
-      og.drawImage(img, pad, pad, W0, H0);
-      const d = og.getImageData(0, 0, cw, ch);
-      const a = d.data, N = cw * ch;
-      const mask = new Uint8Array(N), ring = new Uint8Array(N);
-      for (let i = 0; i < N; i++) mask[i] = a[i * 4 + 3] > 96 ? 1 : 0;   // 仅不透明像素作为轮廓主体
-      const R = 3;
-      for (let y = 0; y < ch; y++) for (let xx = 0; xx < cw; xx++) {
-        const i = y * cw + xx; if (mask[i]) continue;
-        let hit = false;
-        for (let yy = -R; yy <= R && !hit; yy++) for (let xxx = -R; xxx <= R; xxx++) {
-          if (xxx * xxx + yy * yy > R * R) continue;
-          const nx2 = xx + xxx, ny2 = y + yy; if (nx2 < 0 || ny2 < 0 || nx2 >= cw || ny2 >= ch) continue;
-          if (mask[ny2 * cw + nx2]) { hit = true; break; }
-        }
-        if (hit) ring[i] = 1;
-      }
-      const id = og.createImageData(cw, ch), od = id.data;
-      for (let i = 0; i < N; i++) { if (ring[i]) { const p = i * 4; od[p] = 255; od[p + 1] = 255; od[p + 2] = 255; od[p + 3] = 235; } }
-      og.putImageData(id, 0, 0);
-      return { canvas: oc, cw, ch, W0, H0 };
-    } catch (err) { return null; }
-  }
-  function strokeDecoyOutline(cx, cy, w, h) {
-    if (_decoyOutline === undefined || _decoyOutline === null) _decoyOutline = buildDecoyOutline();
-    const c = _decoyOutline; if (!c) return;
-    const dw = w * (c.cw / c.W0), dh = h * (c.ch / c.H0);
-    x.save(); x.globalAlpha = 0.92;
-    x.drawImage(c.canvas, cx - dw / 2, cy - dh / 2, dw, dh);
-    x.restore();
-  }
+  const ART_KEY = { 0: 'mosquito', 1: 'flower', 2: 'armor', 3: 'bomb' };
   const noiseGuardFor = (e) => {
     const pad = B().noiseGuard ?? 8;
     for (const n of (window.__noises || [])) {
@@ -69,14 +27,12 @@
 
   const TYPE_NAME = { 0: '家蚊', 1: '花蚊', 2: '装甲蚊', 3: '炸弹蚊', 12: '伪装蚊', 13: '极细小蚊' };
   const TYPE_SCALE = { 0: 1.04, 1: 0.98, 2: 1.12, 3: 1.04, 12: 1.04, 13: 0.62 };   // 伪装蚊与家蚊同尺寸
-  const drawScale = (e) => TYPE_SCALE[e.type] || 1;
+  const drawScale = (e) => TYPE_SCALE[fieldArt.typeOf(e)] || 1;
   const TYPE_STYLE = {
     0: { col: '#7fe4e8', hot: '#c5f7f4', glow: '90,220,230', hotGlow: '150,235,235', sc: 0.96 },
     1: { col: '#ffd6a6', hot: '#fff0d2', glow: '255,190,120', hotGlow: '255,214,160', sc: 0.9 },
     2: { col: '#ffe2a0', hot: '#fff4cc', glow: '255,214,130', hotGlow: '255,232,170', sc: 1.04 },
     3: { col: '#ffb29c', hot: '#ffd2c0', glow: '255,130,92', hotGlow: '255,170,130', sc: 0.98 },
-    // 玩具蚊裸眼轮廓与家蚊同色同形，只有开镜露出塑料反光才可辨真假
-    12: { col: '#7fe4e8', hot: '#c5f7f4', glow: '90,220,230', hotGlow: '150,235,235', sc: 0.96 },
     13: { col: '#b6f0ea', hot: '#e6fffb', glow: '120,230,220', hotGlow: '170,245,238', sc: 0.62 },
   };
   const PALETTES = {
@@ -245,7 +201,7 @@
       return '攻击型花蚊 · 寻找目标';
     }
     const nm = TYPE_NAME[e.type] || '蚊子';
-    if (e.type === 12) return '伪装蚊 · 别打';
+    if (e.type === 12) return '缝线玩具 · 别打';
     if (e.type === 13) return nm + ' · 携碎片';
     if (e.type === 2) return nm + (e.hp > 1 ? ' · 2 枪' : ' · 破甲');
     if (e.type === 1) return nm + ' · 乱窜';
@@ -260,9 +216,7 @@
     window.__gunFound = (window.__gunFound || 0) + 1;
     window.__gunDiscoveries = (window.__gunDiscoveries || 0) + 1;
     const nm = TYPE_NAME[e.type] || '蚊子';
-    // 裸眼发现一律只报「蚊子」：蚊型要靠开镜才认得出来
-    const showNm = (how === 'scope' || how === 'scan') ? nm : '蚊子';
-    fx.push({ x: e.x, y: e.y - 22, vx: 0, vy: -18, life: .82, maxLife: .82, popup: '发现 ' + showNm + '!', cyan: true, small: true });
+    // 首次发现只闪标记，文字由镜内的短时标签负责。
     fx.push({ x: e.x, y: e.y, vx: 0, vy: 0, life: .38, maxLife: .38, ring: true, ringColor: '#8ef6dc' });
     gunTone(how === 'scan' ? 'scanDone' : 'discover');
     if (how === 'scan') say('识别成功：' + nm + '！');
@@ -754,10 +708,10 @@
   // Downsample the same sprites used by the scope, preserving shape but obscuring fine markings.
   const thermalImages = new Map();
   function drawThermal(e, sx, sy, alpha, moving) {
-    const st = TYPE_STYLE[e.type] || TYPE_STYLE[0];
-    const img = ART_IMAGES[ART_KEY[e.type] || 'mosquito'];
+    const st = TYPE_STYLE[fieldArt.typeOf(e)] || TYPE_STYLE[0];
+    const img = ART_IMAGES[ART_KEY[fieldArt.typeOf(e)] || 'mosquito'];
     if (!img?.naturalWidth) return;
-    let sprite=thermalImages.get(e.type);
+    let sprite=thermalImages.get(fieldArt.typeOf(e));
     if (!sprite) {
       sprite=document.createElement('canvas');
       sprite.width=sprite.height=24;
@@ -768,13 +722,13 @@
       c.globalCompositeOperation='source-in';
       c.fillStyle=st.col;
       c.fillRect(0,0,24,24);
-      thermalImages.set(e.type,sprite);
+      thermalImages.set(fieldArt.typeOf(e),sprite);
     }
     const phase=visualTime*(moving?21:9)+(e.phase||0);
     const size=(e.type===13 ? 28 : 58)*st.sc;
     x.save();
     x.translate(sx,sy);
-    x.rotate(e.type===12 ? -.16 : .12*Math.sin(phase*.26));
+    x.rotate(.12*Math.sin(phase*.26));
     x.scale(1,1+.06*Math.cos(phase));
     x.globalAlpha=alpha;
     x.shadowColor=st.col;
@@ -785,12 +739,12 @@
 
   // 放大下复用已有蚊子素材（家蚊/花蚊/装甲蚊/炸弹蚊）；素材未就绪返回 false 走矢量后备
   function drawArtMosquito(e, sx, sy, sc, alpha) {
-    const key = ART_KEY[e.type];
+    const key = ART_KEY[fieldArt.typeOf(e)];
     const img = key && typeof ART_IMAGES !== 'undefined' ? ART_IMAGES[key] : null;
     if (!img || !img.complete || !img.naturalWidth) return false;
     const ph = e.phase || 0;
     const moving = enemyMoving(e);
-    const st = TYPE_STYLE[e.type] || TYPE_STYLE[0];
+    const st = TYPE_STYLE[fieldArt.typeOf(e)] || TYPE_STYLE[0];
     const stat = e._staticDecoy;
     const flap = stat ? 0 : Math.sin(visualTime * (moving ? 36 : 16) + ph);
     const bob = stat ? 0 : Math.sin(visualTime * (moving ? 14 : 3.4) + ph) * (moving ? 0.9 : 0.35);
@@ -817,7 +771,8 @@
     // 扇翅/鼓动：整体轻微压缩拉伸
     x.save();
     x.scale(1 + flap * 0.05, 1 - flap * 0.045);
-    x.drawImage(img, -w / 2, -h / 2, w, h);
+    const material = isToy(e) && (scope || e._hitDecoy) ? fieldArt.fabric(fieldArt.typeOf(e),img) : img;
+    x.drawImage(material, -w / 2, -h / 2, w, h);
     x.restore();
     if (e.type === 2) {
       x.strokeStyle = 'rgba(255,230,166,.86)';
@@ -839,8 +794,6 @@
       x.beginPath(); x.arc(0, 0, w * 0.58, 0, 7); x.fill();
     }
     x.restore();
-    // 伪装蚊：在蚊子轮廓外侧描一圈白（基于 alpha，不描到透明像素内侧）
-    if (isToy(e)) strokeDecoyOutline(sx, sy + bob, w * 1.08, h * 1.08);
     return true;
   }
 
@@ -994,8 +947,6 @@
     x.lineWidth = 0.9;
     x.beginPath(); x.ellipse(0, 7, 5.8, 11, 0, 0, 7); x.stroke();
     x.restore();
-    // 伪装蚊：矢量绘制后按 alpha 轮廓描一圈白，和真家蚊一样的外形只多这圈白
-    if (isToy(e)) strokeDecoyOutline(sx, sy + bob, 46 * sc, 62 * sc);
   }
 
   // 声纹：蚊子偶尔挪位时发出的可视声音波纹
@@ -1542,7 +1493,7 @@
         if (Math.hypot(p.x - camX, p.y - camY) > lensR) continue;
         drawDetailedMosquito(e, p.x, p.y, drawScale(e), 1);
         if (e._ripple > 0) drawSoundRipple(e, p.x, p.y, 0.85);
-        // 镜片内蚊种标签；玩具蚊标出塑料反光/无翅膜
+        // 镜内限时说明，淡出后保留缝线
         if (e._labelAge != null && e._labelAge < 3) {
           const lbl = typeLabel(e);
           const col = isToy(e) ? '#ffd9a0' : isTiny(e) ? '#c8fff8' : e.type === 2 ? '#ffe6a6' : e.type === 3 ? '#ffc0a4' : e.type === 1 ? '#ffe0b0' : '#c9f8f4';
@@ -1556,19 +1507,8 @@
           x.fillText(lbl, p.x, p.y - 34);
           x.restore();
         }
-        if (isToy(e)) {
-          // 开镜辨识：伪装蚊外画一圈静止虚线圈 + 白描边，提示别打（静止不动）
-          x.save();
-          x.globalAlpha = 0.8;
-          x.fillStyle='#402518';x.beginPath();x.arc(p.x+16,p.y-16,8,0,7);x.fill();
-          x.strokeStyle='#ffcd83';x.lineWidth=2;
-          x.beginPath();x.arc(p.x+16,p.y-16,7,0,7);x.moveTo(p.x+11,p.y-21);x.lineTo(p.x+21,p.y-11);x.stroke();
-          x.strokeStyle = '#ffcf8a'; x.lineWidth = 1.4; x.setLineDash([3, 3]);
-          x.beginPath(); x.arc(p.x, p.y, 22, 0, 7); x.stroke(); x.setLineDash([]);
-          x.restore();
-        }
         if (isTiny(e))drawBracket(p.x,p.y,'#c3fff3',12);
-        if (e._foundT > 0) drawBracket(p.x, p.y, isToy(e) ? '#ffd9a0' : '#9df3e6', 24);
+        if (!isTiny(e) && e._foundT > 1.15) drawBracket(p.x, p.y, isToy(e) ? '#ffd9a0' : '#9df3e6', 24);
       } else {
         if (isAttacking(e)) continue;
         const dist = Math.hypot(e.x - retX, e.y - retY);
@@ -1700,12 +1640,17 @@
     // 限时与镜头电量（固定在顶栏右侧，不随放大/黑暗层消失，也不遮挡寻找区）
     drawGunHud(localLit);
 
-    // 开火瞬间白闪
+    // 准星外侧短促闪光，保持中心及 HUD 可见
     if (shotFlash > 0) {
       x.save();
-      x.globalAlpha = Math.min(0.24, shotFlash * 0.24);
-      x.fillStyle = '#f4feff';
-      x.fillRect(0, 0, 960, 540);
+      x.translate(retX,retY);
+      x.globalAlpha=shotFlash;
+      x.strokeStyle='#fff1bc';x.lineCap='round';x.lineWidth=2.5;
+      const dist=20+16*(1-shotFlash);
+      for(let j=0;j<4;j++){
+        x.rotate(j?Math.PI/2:Math.PI/4);
+        x.beginPath();x.moveTo(dist,0);x.lineTo(dist+10*shotFlash,0);x.stroke();
+      }
       x.restore();
     }
   };
