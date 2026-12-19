@@ -8,8 +8,8 @@
 const SFX_BASE = 'assets/audio/sfx/';
 const SFX_NAMES = ['hit', 'whiff', 'buzz_near', 'wrong', 'coin',
                    'combo', 'clear', 'exhale', 'win', 'lose', 'hand_hit',
-                   'plush_bear','plush_bear_talk','plush_rabbit','plush_rabbit_talk','plush_duck','plush_duck_talk',
-                   'desk_ring','mew0','mew1','mew2','cast_line','hook_latch','reel_in','night_shot','coin_shower',
+                   'voice_bear_short','voice_bear','voice_rabbit_short','voice_rabbit','voice_duck_short','voice_duck',
+                   'desk_ring','mew0','mew1','mew2','cast_line','hook_latch','reel_in','crisp_shot','coin_pouch',
                    'beat_kick','beat_back','beat_tom','beat_lift','beat_hat'];
 
 // 单文件分享版会把音频以 data URI 注入到 window.SFX_DATA，这里优先用它
@@ -74,27 +74,27 @@ window.addEventListener('pointerdown', () => {
 
 // 播放一个音效。opts: vol / rate / pan / loop
 // Only real noise penalties trigger a toy. Let each character speak on its first hit.
-const toyVoices = {'小熊玩偶':'plush_bear','兔子玩偶':'plush_rabbit','小鸭玩偶':'plush_duck'};
+const toyVoices = {'小熊玩偶':'voice_bear','兔子玩偶':'voice_rabbit','小鸭玩偶':'voice_duck'};
 let toyVoice;
 window.soundToy = function(item) {
   const key = toyVoices[item.name];
   if (!key || !sound || SFX.muted) return;
   toyVoice?.stop();
   item.talkNext = !item.talkNext;
-  toyVoice = sfx(key + (item.talkNext ? '_talk' : ''), {vol:.86,pan:panOf(item.x)});
+  toyVoice = sfx(key + (item.talkNext ? '' : '_short'), {vol:.86,pan:panOf(item.x)});
 };
-window.soundPurchase = () => sfx('coin_shower',{vol:.87});
+window.soundPurchase = () => sfx('coin_pouch',{vol:.87});
 
 // UI sounds must continue while the battle AudioContext is suspended.
 const uiClips = new Map(['tap','home','depart'].map(name=>{
-  const clip=new Audio(sfxSrc('ui_'+name));
+  const clip=new Audio(sfxSrc({tap:'ui_pop',home:'ui_return',depart:'ui_go'}[name]));
   clip.preload='auto';
   return [name,clip];
 }));
 function uiFeedback(kind='tap', rate=1) {
   if (!sound || SFX.muted || SFX._volume===0 || document.hidden) return;
   const clip=uiClips.get(kind);
-  clip.volume=(SFX._volume ?? .9)*(kind==='tap' ? .44 : .57);
+  clip.volume=(SFX._volume ?? .9)*(kind==='tap' ? .36 : .45);
   clip.playbackRate=rate;
   clip.currentTime=0;
   clip.play().catch(()=>{});
@@ -104,7 +104,7 @@ document.addEventListener('click',e=>{
   if(!el || el.disabled) return;
   if(el.matches('header b,#backOffice,.res-house,#rsHome')) uiFeedback('home');
   else if(el.matches('.dh-brief-go,#rsNext,#rsAgain')) uiFeedback('depart');
-  else if(el.matches('#dhGear,#setBtn,#pauseBtn,#mClose,#segSide button,#sound')) uiFeedback();
+  else if(el.matches('#dhGear,#setBtn,#pauseBtn,#mClose,#segSide button,#sound,.mode-bar button,.estate-close,.ws-btn,.branch,.sk-close,.roof-back,.night-paper button')) uiFeedback();
 },true);
 
 function sfx(name, opts = {}) {
@@ -424,11 +424,7 @@ update = function (dt) {
         note(240,95,.15,.14,.15,'triangle');
         if(kind==='book')meow(.23);break;
       case 'box':
-        rustle(4100,0,.09,.32);note(980,890,0,.17,.11);
-        note(203,95,.11,.26,.28,'triangle');note(1430,1380,.13,.23,.05);meow(.31);break;
-      case 'tool':case 'skill':
-        note(440,260,0,.09,.15,'triangle');note(870,860,.02,.13,.075);
-        if(kind==='tool')note(1305,1300,.09,.22,.06);break;
+        uiFeedback('tap',.82);rustle(1250,0,.095,.16);meow(.28);break;
       case 'wood':case 'build':
         for(const delay of kind==='build'?[0,.12,.26]:[0,.09]){
           rustle(1300,delay,.09,.33);note(330-delay*520,130,delay,.17,.24,'triangle');
@@ -445,7 +441,7 @@ update = function (dt) {
     const cues={
       'palm-strike':[[.42,'hand_hit']],
       'bench-cast':[[.26,'cast_line'],[.51,'reel_in']],
-      'bench-shot':[[.41,'night_shot']],
+      'bench-shot':[[.41,'crisp_shot']],
       'bench-bounce':[[.40,'beat_kick'],[.70,'beat_back']]
     };
     for(const [beat,name] of cues[event.animationName]||[]){
@@ -462,13 +458,12 @@ update = function (dt) {
   window.stopOfficeRing=stopRing;
   const actions=[
     ['.office-cat','meow'],['.roof-book','book'],['.roof-tools','box'],
-    ['.ws-btn','tool'],['.branch,.sk-close','skill'],
-    ['.estate-open,.estate-close,[data-part]','wood'],
-    ['.dh-client,[data-library],[data-record],[data-bug],[data-profile],[data-visit],.map-pin,.dh-brief-back,.news-slip,.roof-back,.dh-cback','page']
+    ['.estate-open,[data-part]','wood'],
+    ['.dh-client,[data-library],[data-record],[data-bug],[data-profile],[data-visit],.map-pin,.dh-brief-back,.news-slip,.dh-cback','page']
   ];
   document.addEventListener('click',e=>{
     if(!e.target.closest('.demoHome')||e.target.closest('button:disabled'))return;
-    if(e.target.closest('#dhGear,.mode-bar'))stopRing();
+    if(e.target.closest('#dhGear,.mode-bar,.ws-btn,.branch,.sk-close,.estate-close,.roof-back'))stopRing();
     const action=actions.find(([s])=>e.target.closest(s));
     if(action)play(action[1]);
   },true);

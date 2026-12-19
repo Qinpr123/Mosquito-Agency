@@ -203,7 +203,7 @@
         o.start(t0 + d0); o.stop(t0 + d0 + dur + 0.03);
       };
       if (kind === 'shot') {
-        sfx('night_shot',{vol:.70});
+        sfx('crisp_shot',{vol:.66});
       } else if (kind === 'hit') {
         tone('sine', 760, 1240, 0.09, 0.05, 0.01);
         tone('triangle', 1240, 1720, 0.07, 0.022, 0.05);

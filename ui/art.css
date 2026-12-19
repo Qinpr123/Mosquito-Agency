@@ -940,28 +940,40 @@ main.playing #serviceGoals .goal-lines{white-space:pre-line!important;overflow-w
 #overlay .demoHome .resident-page .archive-history button{height:42px}
 .resident-page .archive-history img{height:33px}
 
-/* 水蓝电台 */
+/* 旧电台。把磨损层限制在机身轮廓内，保留文本对比度。 */
 main #modal .mcard{
   width:600px;max-width:96%;height:450px;box-sizing:border-box;position:relative;border:none;
-  padding:69px 89px 50px!important;background:url(../assets/art/ui/pass08/radio.webp) center/100% 100% no-repeat;
+  padding:69px 89px 50px!important;background:transparent;isolation:isolate;
   color:#163750;filter:drop-shadow(0 14px 22px #030d1fb8);box-shadow:none;
   font:16px NightRound,sans-serif;overflow:hidden;
 }
+main #modal .mcard::before,main #modal .mcard::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:center/100% 100% no-repeat;
+}
+main #modal .mcard::before{
+  background-image:url(../assets/art/ui/pass08/radio.webp);
+  filter:saturate(.62) brightness(.86) sepia(.13);
+}
+main #modal .mcard::after{
+  background-image:url(../assets/art/ui/pass09/finish.svg);
+  mask:url(../assets/art/ui/pass08/radio.webp) center/100% 100% no-repeat;
+  mix-blend-mode:soft-light;
+}
 main #modal .mhead{padding-inline:14px;margin:0 0 9px;height:38px}
-main #modal .mhead b{color:#174165;font:25px OfficeDisplay,NightRound,sans-serif;letter-spacing:2px;text-shadow:0 1px #eaffff}
+main #modal .mhead b{color:#153042;font:25px OfficeDisplay,NightRound,sans-serif;letter-spacing:2px;text-shadow:0 1px #eaffff}
 main #modal .msec{gap:4px;margin:0}
 main #modal .mrow{display:flex;height:33px;gap:10px;align-items:center}
-main #modal .mrow>span:first-child{flex-basis:81px;font:15px NightRound,sans-serif;color:#153a54}
-main #modal .mrow>span:last-child{color:#194269;font:14px NightRound,sans-serif}
+main #modal .mrow>span:first-child{flex-basis:81px;font:15px NightRound,sans-serif;color:#122d3e}
+main #modal .mrow>span:last-child{color:#183445;font:14px NightRound,sans-serif}
 main #modal button,main #modal #sound,main #modal #mClose,main #modal #backOffice{
   color:#fff3cf;font:15px NightRound,sans-serif;position:relative;
   padding:0 13px;border-radius:10px;border:1px solid #7392ad;cursor:pointer;
-  background:linear-gradient(#476987,#293f57);box-shadow:inset 0 2px #9bc1db54,0 3px #111b33;
+  background:linear-gradient(#526674,#314552);box-shadow:inset 0 2px #9bc1db54,0 3px #111b33;
   height:31px;white-space:nowrap
 }
 main #modal .seg button.on,main #modal #mClose,main #modal #sound[aria-pressed=true]{
-  background:linear-gradient(#ffebad,#ffbd54);border-color:#ffd678;color:#4f311d;
-  box-shadow:inset 0 2px #fff7da,0 3px #9b551e
+  background:linear-gradient(#e5c991,#b78a49);border-color:#d0ad70;color:#372415;
+  box-shadow:inset 0 2px #f3dfb3,0 3px #765031
 }
 main #modal #mClose{height:34px;min-width:95px;font:17px OfficeDisplay,NightRound,sans-serif}
 main #modal #sound{flex:1;width:auto;margin:0}
@@ -970,12 +982,12 @@ main #modal button:hover{filter:brightness(1.12)}
 main #modal button:active{transform:translateY(2px)}
 main #modal .mrow input[type=range]{
   height:9px;box-sizing:border-box;border:1px solid #182439;border-radius:10px;
-  background:linear-gradient(to right,#f8c360 var(--p),#172642 var(--p));
+  background:linear-gradient(to right,#c89b57 var(--p),#22333e var(--p));
   box-shadow:inset 0 1px 2px #030c2459,0 1px #ffffff30;cursor:pointer
 }
 main #modal input[type=range]::-webkit-slider-thumb{
   width:20px;height:20px;border:2px solid #674722;box-shadow:0 2px 4px #120e1d80;
-  background:radial-gradient(circle at 38% 28%,#fffbea 12%,#ffe6a5 46%,#efa239 77%)
+  background:radial-gradient(circle at 38% 28%,#f0dbab 12%,#d0ac71 46%,#ac7840 77%)
 }
 main #modal .mcard .mfoot{display:flex;justify-content:flex-end;align-items:center;margin:5px 0 0;border-top:1px dashed #22496a50;padding-top:8px}
 main #modal #backOffice{font-size:14px}

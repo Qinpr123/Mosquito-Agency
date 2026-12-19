@@ -32,14 +32,26 @@ async function run(path, offline) {
   check(!visible('.dh-workshop') && !visible('.dh-dispatch'), '首页列表意外展开');
   click('#dhGear');
   check(visible('#modal .mcard') && !d.querySelector('.card-themes'), '电台设置未生效');
-  check(w.getComputedStyle(d.querySelector('#modal .mcard')).backgroundImage !== 'none','设置卡缺少底图');
+  check(w.getComputedStyle(d.querySelector('#modal .mcard'),'::before').backgroundImage !== 'none','设置卡缺少底图');
   click('#mClose');
   if(offline) for(const toy of ['bear','rabbit','duck']){
-    for(const suffix of ['','_talk']) check(w.SFX_DATA['plush_'+toy+suffix]?.startsWith('data:audio/mpeg'), '玩偶声音缺失 '+toy+suffix);
+    for(const suffix of ['','_short']) check(w.SFX_DATA['voice_'+toy+suffix]?.startsWith('data:audio/mpeg'), '玩偶声音缺失 '+toy+suffix);
   }
-  if(offline) for(const name of ['night_shot','ui_tap','ui_home','ui_depart','coin_shower','beat_kick','beat_back','beat_tom','beat_lift','beat_hat']){
+  if(offline) for(const name of ['crisp_shot','ui_pop','ui_return','ui_go','coin_pouch','beat_kick','beat_back','beat_tom','beat_lift','beat_hat']){
     check(w.SFX_DATA[name]?.startsWith('data:audio/mpeg'), '音效未打包 '+name);
   }
+  const rooms = new Set();
+  for(let door=0;door<=4;door++) for(let desk=Math.max(0,door-1);desk<=Math.min(4,door+1);desk++){
+    if(door===desk && door!==3) continue;
+    const tile=d.createElement('div');
+    tile.innerHTML=w.OfficeEstate.render([door,door,desk,door,door]);
+    const url=tile.querySelector('.blend-part').style.backgroundImage.slice(5,-2);
+    const img=new w.Image();img.src=url;
+    await img.decode();
+    check(img.naturalWidth>0,'装修室内图未加载 '+door+desk);
+    rooms.add(url);
+  }
+  check(rooms.size===9,'门窗和工作台组合有缺失');
   click('.roof-tools');
   check(visible('.dh-workshop') && !visible('.dh-dispatch'), '工具间应单独显示');
   check(visible('.book-agent .pet-cat'), '工具间缺少猫咪提示');
