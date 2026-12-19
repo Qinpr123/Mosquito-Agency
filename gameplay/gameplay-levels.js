@@ -1986,9 +1986,16 @@
   };
   const residents=[
     ['孩子',26,72,'抱着旧兔子入睡，床头总留一盏小夜灯。','翻身后，先看清露在被子外的小腿。'],
-    ['加班族',64,74,'忙了一整天，靠在沙发上睡着了。','遥控器和玩偶会发声，落手要避开。'],
+    ['加班族',64,74,'明早有场早会，今晚想多睡一会儿。','遥控器和玩偶会发声，落手要避开。'],
     ['老钓客',16,42,'钓竿还在水边，人已经靠着椅子打盹。','钩鱼时留意马灯和水瓶。'],
     ['音乐人',78,36,'录音棚的灯还亮着，窗外已经升起月亮。','看准收缩环，跟着鼓点落拍。']
+  ];
+  // 旧画像的姓名与年龄仅作档案文案，不改变关卡规则。老钓客尚未登记。
+  const profiles=[
+    ['林豆豆','8 岁','小夜灯、旧兔子玩偶','浅眠，常翻身踢被子','老巷住户 · 孩子'],
+    ['许知夏','26 岁','加班后在沙发上小憩','刚入睡，容易被杂音惊醒','广告策划 · 加班族'],
+    ['老钓客','年龄未登记','点马灯，守着钓竿夜钓','靠椅打盹，怕铃声打扰','河边老钓客 · 姓名未登记'],
+    ['唐节拍','31 岁','戴耳机，听节拍器入睡','随节拍入睡，怕节奏中断','驻唱歌手']
   ];
   const species={
     decoy:['伪装蚊','assets/art/mosquitoes/house/house_big.webp','停在陈设上的假蚊，打错会惊动客户。','钩爪避开静止目标，开镜留意禁拍标志。'],
@@ -1997,7 +2004,7 @@
     flower:['花蚊','assets/art/mosquitoes/flower/flower_big.webp','飞得快，喜欢左右变向。','等它短暂停住，别追着尾巴拍。'],
     armor:['装甲蚊','assets/art/mosquitoes/armor/armor_big.webp','厚甲能挡住第一次拍击。','先破甲，再补一下。节拍关听二连拍。'],
     bomb:['炸弹蚊','assets/art/mosquitoes/bomb/bomb_big.webp','被拍中时爆炸，会惊动附近的客户。','远离客户再引爆，捕蚊钩能安全拆弹。'],
-    bell:['吊钟蚊','assets/art/ui/book/bell-stamp.webp','声音会打扰客户睡眠。','留意扩散的声波，及时出钩。'],
+    bell:['吊钟蚊','assets/art/ui/field/chime.webp','脚下悬着一枚金铃，铃声会惊醒客户。','留意扩散的声波，及时出钩。'],
     cluster:['群聚蚊','assets/art/mosquitoes/house/house_big.webp','成群飞行，单只很小。','等它们聚拢再出手。节拍关连续拍三下。'],
     shadow:['隐身蚊','assets/art/mosquitoes/flower/flower_big.webp','暗处只有一丝折射。','放大观察，停稳准星再开火。'],
     split:['分裂蚊','assets/art/mosquitoes/split/split_big.webp','拍中后分裂，节拍关会换位。','手拍时追小蚊，节拍关换位再拍两下。'],
@@ -2067,13 +2074,18 @@
       const art=k=>people?portrait(commissionOf(k)):specimen(k);
       const notes=people?residents[COMMISSIONS.indexOf(c)].slice(3):species[key].slice(2);
       const nights=people?c.nights:ORDER_CHAIN.filter(n=>nightBugs(n).includes(key)&&!progressLocked(n));
+      const profile=people&&unlocked?profiles[COMMISSIONS.indexOf(c)]:null;
+      const identity=profile?`<strong>${profile[0]} <small>${profile[1]}</small></strong>${art(key)}
+        <dl class="resident-notes"><dt>身份</dt><dd>${profile[4]}</dd>
+        <dt>偏好</dt><dd>${profile[2]}</dd><dt>睡眠</dt><dd>${profile[3]}</dd></dl>`:`<strong>${label(key)}</strong>${art(key)}`;
       modal.innerHTML=`<div class="map-spread archive-book" role="dialog" aria-modal="true" aria-label="${people?'客户档案':'蚊种图鉴'}">
         ${tabs(page)}<button class="dh-brief-back">‹ 返回</button>
-        <div class="archive-left"><strong>${label(key)}</strong>${art(key)}
+        <div class="archive-left">${identity}
         <div class="archive-list">${keys.map(k=>`<button data-record="${k}" aria-label="${label(k)}" aria-pressed="${key===k}">${art(k)}</button>`).join('')}</div></div>
-        <div class="archive-right">${unlocked?`<strong>${people?c.name:'辨认与应对'}</strong><p>${notes[0]}</p><p>${notes[1]}</p>
-        <b>${people?'历史委托 · 已守 '+nights.filter(n=>getProg(n).clears).length+'/'+nights.length+' 夜':'出没关卡 · 已开放'}</b>
-        <div class="archive-history">${nights.map(n=>`<button data-visit="${n}" ${progressLocked(n)?'disabled':''}><img src="${nightArt[n]}" alt="">${levelOf(n).title}<small>${progressLocked(n)?'未解锁':getProg(n).clears?getProg(n).stars+' ★':'可接单'}</small></button>`).join('')||'暂无开放关卡'}</div>`:`<strong>待收录</strong><p>${people?'解锁对应场景后，客户会出现在这里。':'守夜时遇见这种蚊子，就能点亮它的图鉴。'}</p>`}</div>
+        <div class="archive-right ${people?'resident-page':''}">${unlocked?`<strong>${people?c.name:'辨认与应对'}</strong><p>${notes[0]}</p><p>${notes[1]}</p>
+        ${people?`<b>历史委托 · 已守 ${nights.filter(n=>getProg(n).clears).length}/${nights.length} 夜</b>
+        <div class="archive-history">${nights.map(n=>`<button data-visit="${n}" ${progressLocked(n)?'disabled':''}><img src="${nightArt[n]}" alt="">${levelOf(n).title}<small>${progressLocked(n)?'未解锁':getProg(n).clears?getProg(n).stars+' ★':'可接单'}</small></button>`).join('')||'暂无开放关卡'}</div>`:
+        `<b>出没关卡</b><div class="sightings">${nights.map(n=>`<figure><img src="${nightArt[n]}" alt=""><figcaption>${levelOf(n).title}</figcaption></figure>`).join('')||'尚无记录'}</div>`}`:`<strong>待收录</strong><p>${people?'解锁对应场景后，客户会出现在这里。':'守夜时遇见这种蚊子，就能点亮它的图鉴。'}</p>`}</div>
         <div class="map-binding"></div></div>`;
       modal.querySelector('.dh-brief-back').onclick=close;
       modal.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>draw(page,b.dataset.record));
@@ -2121,7 +2133,7 @@
     }).join('');
     veil.innerHTML=`<div class="map-spread" role="dialog" aria-modal="true" aria-label="${scene.name}选夜">
       <div class="map-head"><button class="dh-brief-back">‹ 委托簿</button><strong>${scene.name}</strong><button data-profile aria-label="客户档案">${portrait(scene)}</button><span>已守 ${nights.filter(n=>getProg(n).clears).length} / ${nights.length} 夜</span></div>
-      <div class="map-field" style="background-image:url(${IMG[scene.bgKey]})">
+      <div class="map-field" style="--print:url(&quot;${new URL(IMG[scene.bgKey],location.href).href}&quot;)">
         <svg viewBox="0 0 790 355" aria-hidden="true"><path transform="translate(0 -27)" d="${trail}" fill="none" stroke="#ffda82" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 8"/></svg>
         ${stops}
       </div><div class="map-binding"></div><footer role="status">选择夜晚，查看玩法和目标</footer>
@@ -2143,6 +2155,7 @@
     veil.querySelector('[data-map-night="'+(selected||current||nights[0])+'"]').focus({preventScroll:true});
   }
   function openBrief(lvNo,returnToMap) {
+    window.stopOfficeRing?.();
     const root=overlay.querySelector('.demoHome');
     if (!root) return;
     root.querySelector('.dh-veil')?.remove();
@@ -2223,6 +2236,8 @@
     };
     const stamp=k=>'<img class="stamp" alt="" src="'+stamps[k]+'">';
     function goalArt(label){
+      const mark=/错拍|漏拍/.test(label)?'timing':/连击/.test(label)?'tone':/完美/.test(label)?'star':null;
+      if(mark)return `<img class="stamp" alt="" src="${skillArt[mark]}">`;
       return stamp(/被咬|叮咬/.test(label)?'bite':/误伤|赔偿|易碎/.test(label)?'patch':
         /睡眠/.test(label)?'sleep':/守夜/.test(label)?'moon':/噪音|铃声/.test(label)?'bell':
         /拍|连击|节奏/.test(label)?'music':/碎片|旧物|收集/.test(label)?'lens':
@@ -2277,7 +2292,7 @@
       {
         const agent=document.createElement('div');
         agent.className='office-cat brief-agent';
-        agent.innerHTML='<i class="art-cut"></i><span class="agent-line"></span>';
+        agent.innerHTML='<button type="button" class="art-cut pet-cat" aria-label="摸摸小猫"></button><span class="agent-line"></span>';
         veil.appendChild(agent);
         showHints(no);
       }
@@ -2325,11 +2340,23 @@
   }
   // Pictograms: motion, spread, protection, impact; swivel, reel, cluster, reach;
   // aim, night sight, crosshair, quiet; beat window, rest, hold, sound income.
-  const skillMarks={
-    hand:['M3 7h8M2 12h7M4 17h7M12 5l7 7-7 7M17 5l6 7-6 7','M5 19L2 8Q12 0 22 8L19 19Q12 14 5 19Z M12 18v-7M9 14l3-3 3 3','M12 2L3 6v6q1 7 9 10 8-3 9-10V6Z M8 12l3 3 5-6','M9 6Q2 12 9 18M15 6q7 6 0 12M6 3Q-2 12 6 21M18 3q8 9 0 18M12 11v2'],
-    hook:['M3 12a9 9 0 1 1 9 9M3 6v6h6M12 8v6q4 5 5 0','M2 6h20M2 18h20M6 6v12M18 6v12M7 10h10M7 14h10M10 3h4','M12 2v12q-2 7-7 1l-2-4m18 0-2 4q-5 6-7-1M5 5h1m12 0h1','M2 8V4h5M17 4h5v4M2 16v4h5M17 20h5v-4M12 5v8q-5 8-6 0'],
-    gun:['M2 6h9M2 12h6M3 18h8M21 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M16 3v5M16 16v5','M2 12Q12-2 22 12Q12 26 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v7M12 16v7M1 12h7M16 12h7M12 12h.1','M3 9h4l6-5v16l-6-5H3ZM16 9l6 6M22 9l-6 6'],
-    beat:['M2 12h4l3-9 5 18 4-9h4','M14 3Q3 15 21 16A10 10 0 1 1 14 3ZM17 4v5M15 6h5','M12 2a10 10 0 1 1-9 6M12 7v6l4 3M2 3l1 5 5-1','M8 16V5l12-3v10M8 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M14 19h8M18 16v6']
+  const skillArt={
+    move: 'assets/art/ui/field/move.webp',
+    range: 'assets/art/ui/field/range.webp',
+    acc: 'assets/art/ui/field/acc.webp',
+    shock: 'assets/art/ui/field/shock.webp',
+    aim: 'assets/art/ui/field/aim.webp',
+    reel: 'assets/art/ui/field/reel.webp',
+    grab: 'assets/art/ui/field/grab.webp',
+    magnet: 'assets/art/ui/field/magnet.webp',
+    vision: 'assets/art/ui/field/vision.webp',
+    hit: 'assets/art/ui/field/hit.webp',
+    scare: 'assets/art/ui/field/scare.webp',
+    timing: 'assets/art/ui/field/timing.webp',
+    calm: 'assets/art/ui/field/calm.webp',
+    hold: 'assets/art/ui/field/hold.webp',
+    tone: 'assets/art/ui/field/tone.webp',
+    star: 'assets/art/ui/field/star.webp',
   };
   function palmPreview(){
     const m=computeToolMods('hand');
@@ -2355,13 +2382,13 @@
     const diagram=def.branches.map((b,i)=>{
       const n=skillLv(key,b.id);
       return `<button class="branch" data-index="${i}" aria-pressed="${i===branchIndex}">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="${skillMarks[key][i]}"/></svg><span>${b.short}<small>${!owned?"未解锁":n===3?"已满级":n?"已改装":"未改装"}</small><span class="grade" aria-label="${n}级">${b.levels.map((_,j)=>j<n?"<b></b>":"<i></i>").join("")}</span></span></button>`;
+        <img class="skill-glyph" src="${skillArt[b.id]}" alt=""><span>${b.short}<small>${!owned?"未解锁":n===3?"已满级":n?"已改装":"未改装"}</small><span class="grade" aria-label="${n}级">${b.levels.map((_,j)=>j<n?"<b></b>":"<i></i>").join("")}</span></span></button>`;
     }).join('');
     const price=owned?next?.cost:def.purchase;
     const locked=!owned&&key==='beat';
     const action=locked?'收集零件 '+relicCount()+'/3':owned&&!next?'已达最高级':
       fundNow()<price?'请支付 '+toolPrice(price):(owned?'升级 ':'购入 ')+toolPrice(price);
-    return `<div class="dh-veil sk-veil"><div class="bench" role="dialog" aria-modal="false" aria-label="工具改装">
+    return `<div class="dh-veil sk-veil"><div class="bench" role="dialog" aria-modal="true" aria-label="工具改装">
       <div class="felt"><div class="bench-top"><strong>${T.name}</strong><button class="sk-close">↶ 返回工具间</button><small>${owned?'已升级 '+toolLv(key)+' / '+skillTotal(key):'未解锁'}</small></div>
       <div class="bench-how">${T.how}</div>
       ${key==="hand"?palmPreview():`<div class="preview-action demo-${key}" aria-hidden="true"><img class="demo-bug" alt="" src="assets/art/ui/book/bug-stamp.webp"><img class="display-tool" alt="" src="${shelfArt[key]}"><i></i></div>`}
@@ -2376,6 +2403,7 @@
 
   let selectedComm = '';
   let openToolPanel = null;
+  const toolTip='点工具看改装，选技能再升级！';
   function mountExterior(root) {
     const nights = ORDER_CHAIN.filter(no => !levelOf(no).hidden);
     const pending = nights.map(levelOf).filter(l => !getProg(l.no).clears);
@@ -2482,6 +2510,7 @@
       function choose(no,dir=Math.sign(nights.indexOf(no)-index)){
         if(no==null || no===current.no)return;
         const old=front.style.transform || 'none';
+        window.homeSound?.("card");
         current=levelOf(no);
         renderNight();
         if(!motion || !card.animate)return;
@@ -2528,7 +2557,7 @@
         turn(dir);
       };
       const call=card.querySelector('.roof-call');
-      const accept=()=>needsTool ? desk('tools') : openBrief(lv.no);
+      const accept=()=>{window.homeSound?.('answer');needsTool ? desk('tools') : openBrief(lv.no)};
       let start=null, dragged=false;
       call.onpointerdown=e=>{
         if(!e.isPrimary || e.button!==0)return;
@@ -2562,7 +2591,7 @@
       ? suggestion ? '选「'+levelOf(suggestion).title+'」，我来讲讲怎么玩！' : '挑一夜看看吧，喵！'
       : !pending.length ? '每家都守过啦，想回访哪一家？'
       : '先去「'+lead.name+'」吧！';
-    guide.innerHTML = '<i class="art-cut"></i><span class="agent-line"></span>';
+    guide.innerHTML = '<button type="button" class="art-cut pet-cat" aria-label="摸摸小猫"></button><span class="agent-line"></span>';
     guide.querySelector('span').textContent = tip;
     root.appendChild(guide);
     const back = document.createElement('button');
@@ -2576,6 +2605,7 @@
       }
       root.classList.remove('outside');
       root.classList.toggle('tool-focus', page === 'tools');
+      guide.querySelector('span').textContent=page==='tools'?toolTip:tip;
       root.querySelector(page === 'tools' ? '.ws-btn' : '.dh-client')?.focus({preventScroll:true});
     }
     home.querySelector('.roof-book').onclick = () => desk('book');
@@ -2645,8 +2675,11 @@
       if(+b.dataset.library)library(root,+b.dataset.library);
       else if(selectedComm){selectedComm='';showHome(null,true)}
     });
-    if (!desk && !selectComm) root.classList.add('outside');
-    else if (desk === 'tools') root.classList.add('tool-focus');
+    if (!desk && !selectComm) {root.classList.add('outside');window.homeSound?.('incoming')}
+    else if (desk === 'tools') {
+      root.classList.add('tool-focus');
+      root.querySelector('.book-agent span').textContent=toolTip;
+    }
     const gear = overlay.querySelector('#dhGear');
     if (gear) gear.onclick = () => { if (window.__showSettings) window.__showSettings(); };
     root.querySelectorAll('[data-mode]').forEach(btn=>{
@@ -2713,7 +2746,7 @@
         overlay.querySelector('.estate-open').click();
       };
       root.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeManual();}};
-      skVeil.querySelector('.sk-close').focus({preventScroll:true});
+      focusDialog(skVeil);
     }
   }
 

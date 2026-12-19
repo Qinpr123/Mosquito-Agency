@@ -1,0 +1,10 @@
+{
+  "model": "doubao-seedream-5-5-261028",
+  "size": "2304x1280",
+  "prompt": "透明底，精致手绘2D卡通休闲游戏独立素材，暖金色边光，深棕色清晰勾边，柔和厚涂，无字无框无底座无背景。单个形象，横向构图，一只可爱橘白短毛猫咪，蓝绿色三角领巾，琥珀色眼睛，趴卧前爪平放，下巴轻贴前爪，正面偏右看，橘色尾巴在左侧微微翘起，整体低矮，完整轮廓，像绘本里的小助手。不要书，不要纸，不要地面，画面只有一只完整猫咪。",
+  "response_format": "url",
+  "output_format": "png",
+  "background": "transparent",
+  "stream": false,
+  "watermark": true
+}

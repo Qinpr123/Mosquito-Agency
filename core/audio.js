@@ -116,6 +116,7 @@ window.__sfxSetVolume = function (v) {
 
 window.__sfxSetEnabled = function (v) {
   if (v) { SFX.muted = false; return; }
+  window.stopOfficeRing?.();
   SFX.muted = true;
   if (biteLoop) { biteLoop.stop(); biteLoop = null; }
   if (buzzTrack) { buzzTrack.stop(); buzzTrack = null; }
@@ -304,4 +305,138 @@ update = function (dt) {
 
   // 任意首次点击都尝试解锁音频
   window.addEventListener('pointerdown', () => sfxUnlock(), { once: true });
+})();
+// 天台交互音。所有声音经过同一个音效总线，单文件和离线环境都可用。
+(function officeAudio(){
+  let ringTimer, ringBus, meowIndex=0, noiseBuffer;
+  function stopRing(){
+    clearTimeout(ringTimer);
+    if(ringBus){ringBus.disconnect();ringBus=null;}
+  }
+  function atPhone(){
+    return window.__homeShowing && !document.hidden &&
+      document.querySelector('.demoHome.outside .roof-call') &&
+      !document.querySelector('#intro:not(.gone),#modal.open,.demoHome :is(.renovating,.dh-veil,.archive-modal)');
+  }
+  function queueRing(delay){
+    clearTimeout(ringTimer);
+    ringTimer=setTimeout(()=>{if(atPhone())play('ring')},delay);
+  }
+  function play(kind){
+    if(kind!=='meow')stopRing();
+    if(!sound||SFX.muted||SFX._volume===0||document.hidden)return;
+    if(kind==='incoming'){
+      if(SFX.unlocked)queueRing(400);
+      return;
+    }
+    sfxUnlock();
+    const ctx=SFX.ctx;
+    if(!ctx||!SFX.master)return;
+    const now=ctx.currentTime;
+    let output=SFX.master;
+    function envelope(node,t,duration,peak,attack){
+      const g=ctx.createGain();
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(peak,t+attack);
+      g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      node.connect(g);g.connect(output);
+    }
+    function note(hz,end,delay,duration,peak,type='sine'){
+      const t=now+delay, o=ctx.createOscillator();
+      o.type=type;
+      o.frequency.setValueAtTime(hz,t);
+      o.frequency.exponentialRampToValueAtTime(end,t+duration);
+      envelope(o,t,duration,peak,.005);
+      o.start(t);o.stop(t+duration);
+    }
+    function rustle(hz,delay,duration,peak){
+      if(!noiseBuffer){
+        noiseBuffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+        const samples=noiseBuffer.getChannelData(0);
+        for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+      }
+      const t=now+delay,src=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+      src.buffer=noiseBuffer;src.connect(filter);filter.type='bandpass';
+      filter.frequency.setValueAtTime(hz,t);filter.frequency.exponentialRampToValueAtTime(hz*.38,t+duration);
+      envelope(filter,t,duration,peak,duration*.25);
+      src.start(t,Math.random()*.3,duration);
+    }
+    function meow(delay){
+      if(!sfxThrottle('meow',650))return;
+      // 三种叫声共用鼻音起声和开口、收口的共振峰，音高与时长各自独立。
+      const [start,high,end,len]=[[520,920,455,.48],[420,735,360,.64],[630,1050,680,.31]][meowIndex++%3];
+      const t=now+delay,o=ctx.createOscillator(),v=ctx.createGain();
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(start,t);
+      o.frequency.exponentialRampToValueAtTime(high,t+.26*len);
+      o.frequency.exponentialRampToValueAtTime(high*.92,t+.51*len);
+      o.frequency.exponentialRampToValueAtTime(end,t+len);
+      for(const [a,b,c,vol] of [[650,1220,550,.26],[2650,2120,970,.15],[3700,3420,2400,.055]]){
+        const f=ctx.createBiquadFilter(),g=ctx.createGain();
+        f.type='bandpass';f.Q.value=3;g.gain.value=vol;
+        f.frequency.setValueAtTime(a,t);
+        f.frequency.linearRampToValueAtTime(b,t+len*.35);
+        f.frequency.linearRampToValueAtTime(c,t+len*.88);
+        o.connect(f);f.connect(g);g.connect(v);
+      }
+      v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(1,t+.1*len);
+      v.gain.linearRampToValueAtTime(.82,t+.64*len);v.gain.linearRampToValueAtTime(0,t+len);
+      v.connect(output);o.start(t);o.stop(t+len);
+    }
+    switch(kind){
+      case 'ring':
+        ringBus=ctx.createGain();ringBus.connect(SFX.master);output=ringBus;
+        for(const delay of [0,.41]){
+          for(let i=0;i<5;i++){
+            const hz=i%2?1180:920;
+            note(hz,hz*.993,delay+i*.053,.17,.077);
+            note(hz*2.42,hz*2.39,delay+i*.053,.08,.026);
+          }
+        }
+        break;
+      case 'answer':
+        rustle(1750,0,.06,.34);note(380,125,0,.11,.24,'triangle');
+        note(660,660,.065,.16,.1);note(990,990,.14,.23,.075);break;
+      case 'card':
+        rustle(3000,0,.19,.37);note(490,240,.11,.12,.12,'triangle');queueRing(440);break;
+      case 'page':case 'book':
+        rustle(3500,0,.15,.30);rustle(1700,.056,.22,.36);
+        note(240,95,.15,.14,.15,'triangle');
+        if(kind==='book')meow(.23);break;
+      case 'box':
+        rustle(4100,0,.09,.32);note(980,890,0,.17,.11);
+        note(203,95,.11,.26,.28,'triangle');note(1430,1380,.13,.23,.05);meow(.31);break;
+      case 'tool':case 'skill':
+        note(440,260,0,.09,.15,'triangle');note(870,860,.02,.13,.075);
+        if(kind==='tool')note(1305,1300,.09,.22,.06);break;
+      case 'wood':case 'build':
+        for(const delay of kind==='build'?[0,.12,.26]:[0,.09]){
+          rustle(1300,delay,.09,.33);note(330-delay*520,130,delay,.17,.24,'triangle');
+        }
+        if(kind==='build')note(1050,1300,.31,.26,.1);break;
+      case 'meow':meow(0);break;
+    }
+  }
+  window.homeSound=play;
+  window.stopOfficeRing=stopRing;
+  const actions=[
+    ['.office-cat','meow'],['.roof-book','book'],['.roof-tools','box'],
+    ['.ws-btn','tool'],['.branch,.sk-close','skill'],['.estate-pay,.sk-node','build'],
+    ['.estate-open,.estate-close,[data-part]','wood'],
+    ['.dh-client,[data-library],[data-record],[data-bug],[data-profile],[data-visit],.map-pin,.dh-brief-back,.news-slip,.roof-back,.dh-cback','page']
+  ];
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.demoHome')||e.target.closest('button:disabled'))return;
+    if(e.target.closest('#dhGear,.mode-bar'))stopRing();
+    const action=actions.find(([s])=>e.target.closest(s));
+    if(action)play(action[1]);
+  },true);
+  document.addEventListener('visibilitychange',stopRing);
+  function firstGesture(){
+    window.removeEventListener('pointerdown',firstGesture);
+    window.removeEventListener('keydown',firstGesture);
+    if(atPhone())play('ring');
+  }
+  window.addEventListener('pointerdown',firstGesture);
+  window.addEventListener('keydown',firstGesture);
 })();

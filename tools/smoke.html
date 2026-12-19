@@ -32,6 +32,14 @@ async function run(path, offline) {
   check(!visible('.dh-workshop') && !visible('.dh-dispatch'), '首页列表意外展开');
   click('.roof-tools');
   check(visible('.dh-workshop') && !visible('.dh-dispatch'), '工具间应单独显示');
+  check(visible('.book-agent .pet-cat'), '工具间缺少猫咪提示');
+  for(const tool of ['hand','hook','gun','beat']){
+    click('.ws-btn.'+tool);
+    const icons=Array.from(d.querySelectorAll('.sk-veil .skill-glyph'));
+    check(icons.length===4 && new Set(icons.map(i=>i.src)).size===4,'技能图标重复或缺失 '+tool);
+    await Promise.all(icons.map(i=>i.decode()));
+    click('.sk-close');
+  }
   click('.roof-back');
   click('.roof-book');
   check(d.querySelectorAll('[data-client]').length === 4, '委托簿数量不符');
@@ -41,6 +49,21 @@ async function run(path, offline) {
     check(w.SFX_DATA?.hit && w.BGM_DATA?.night && w.FONT_CN_DATA, '缺少内嵌资源');
     check(!d.querySelector('script[src],link[rel=stylesheet]'), '仍有外链脚本或样式');
   }
+  click('.dh-dispatch [data-library="1"]');
+  for(const {id} of w.__COMMISSIONS){
+    click('[data-record="'+id+'"]');
+    check(d.querySelectorAll('.resident-notes dd').length===3 && d.querySelectorAll('[data-visit]').length===5,'档案不完整 '+id);
+  }
+  click('.archive-book [data-library="2"]');
+  for(const btn of d.querySelectorAll('[data-record]')){
+    click('[data-record="'+btn.dataset.record+'"]');
+    check(!d.querySelector('.archive-modal [data-visit]') && !d.querySelector('.archive-modal').textContent.includes('可接单'),'图鉴应为只读');
+    if(btn.dataset.record==='bell'){
+      check(d.querySelectorAll('.sightings figure').length>1,'缺少吊钟蚊出没记录');
+      await d.querySelector('.archive-left > .bell img').decode();
+    }
+  }
+  click('.archive-book .dh-brief-back');
   const done = new Set();
   for (const {id, nights} of w.__COMMISSIONS) {
     click('[data-client="' + id + '"]');
@@ -48,6 +71,10 @@ async function run(path, offline) {
     for (const no of nights) {
       click('[data-map-night="'+no+'"]');
       check(visible('.goal-page') && visible('.job-scroll'),'双页委托未展开');
+      if(no===15){
+        const stamps=Array.from(d.querySelectorAll('.targets .stamp')).map(i=>i.src);
+        check(new Set(stamps.slice(-3)).size===3, '节拍目标图标重复');
+      }
       click('.dh-brief-go');
       await nextFrame();
       const tool = w.__ALL_LEVELS.find(lv => lv.no === no).defaultTool;

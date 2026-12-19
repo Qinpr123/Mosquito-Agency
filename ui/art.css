@@ -825,3 +825,58 @@ main.playing #serviceGoals .goal-lines{white-space:pre-line!important;overflow-w
  #overlay .demoHome .night-paper button.dh-brief-back{min-width:76px;min-height:44px}
  .demoHome .map-pin{touch-action:manipulation}
 }
+/* 验收 04 · 书页共用纸色和装订阴影，地图油墨只在纸张内显影。 */
+.demoHome .map-spread,.demoHome .spread-job{
+  background:linear-gradient(100deg,#51483b,#323d40 5%,#233445 46%,#121f29 50%,#31414a 55%,#524331);
+  box-shadow:inset 0 0 0 2px #b7966190,inset 0 0 9px #100d0b,0 13px 23px #0409118c;
+}
+.demoHome .map-spread:before,.demoHome .spread-job .book-leaf{
+  background-color:#eed7ab;
+  background-image:radial-gradient(ellipse at 6% 95%,#8c461437,transparent 22%),
+    radial-gradient(ellipse at 97% 12%,#9b572632,transparent 20%),
+    linear-gradient(90deg,#92512132,transparent 6% 41%,#96571412 46%,#69330e44 49.8%,#55250455 50%,#fff2d93b 51%,transparent 58% 94%,#99561238),
+    url(../assets/art/ui/home/deckle.png);
+  background-size:100% 100%,100% 100%,100% 100%,118% 126%;
+  border-radius:16px 13px 20px 12px / 20px 17px 12px 15px;
+  box-shadow:inset 0 0 19px #8b501b80,inset 0 0 3px #71411e,0 3px #b69363,0 5px #745135;
+}
+.demoHome .map-spread .map-binding{top:12px;bottom:14px}
+.demoHome .map-field{border-radius:0}
+.demoHome .map-field:before{
+  inset:0 15px;background:var(--print) center/cover no-repeat;
+  filter:sepia(.46) saturate(.78) contrast(.89) brightness(1.23);
+  mix-blend-mode:multiply;opacity:.78;box-shadow:none;
+  mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(transparent,#000 14% 85%,transparent);
+  mask-composite:intersect;
+}
+.demoHome .map-spread footer{background:transparent;color:#654224;bottom:22px}
+#overlay .demoHome .map-field button.map-pin{margin:-54px 0 0 -65px;transform:none!important;translate:none;transition:filter .15s}
+.demoHome .map-pin :is(span,small){background:#342517dc;text-shadow:0 1px #341e11}
+.demoHome .map-pin.current small{background:#ffcf69;text-shadow:none}
+.demoHome .archive-left>i.profile-face{width:121px;height:121px;margin:12px auto}
+.archive-book strong small{font:17px var(--bold);color:#86502e}
+.resident-notes{margin:12px 12px 13px;display:grid;grid-template-columns:58px 1fr;text-align:left;font:16px/1.82 var(--bold)}
+.resident-notes dt{color:#905525}
+.resident-notes dd{margin:0;border-bottom:1px dashed #98572e51}
+.sightings{margin-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:10px 8px;max-height:178px;overflow-y:auto;scrollbar-width:thin}
+.sightings figure{margin:0;text-align:center;color:#543622;font:14px/1.2 var(--bold)}
+.sightings img{display:block;width:100%;height:53px;object-fit:cover;border:2px solid #fff2cd;box-shadow:0 1px 3px #603d2466;border-radius:5px;margin-bottom:5px;box-sizing:border-box}
+.demoHome .specimen.bell:before{content:none}
+.demoHome .call-veil .brief-agent{left:35px;top:436px;width:112px;height:64px;--icon:112px}
+.demoHome .call-veil .brief-agent span.agent-line{left:111px;bottom:0}
+#overlay .demoHome .brief-agent button.pet-cat{pointer-events:auto;clip-path:none;padding:0;border:0;box-shadow:none;width:100%;height:100%;background:url(../assets/art/ui/field/mascot.webp) center bottom/contain no-repeat;filter:drop-shadow(0 3px 2px #29150780)}
+.demoHome .book-agent{width:89px;height:58px;left:396px;top:263px}
+.demoHome.tool-focus:not(:has(.sk-veil,.renovating)) .book-agent{display:block!important}
+.demoHome.tool-focus .book-agent span.agent-line{max-width:190px;left:29px;font-size:17px}
+.demoHome .dh-veil.sk-veil{inset:0;z-index:60;background:#041528a1;backdrop-filter:blur(7px)}
+.demoHome .sk-veil .bench{left:80px;top:42px;transform-origin:top left;transform:scale(1.22)}
+.demoHome .sk-veil .bench:before{
+  background:radial-gradient(ellipse at 19% 46%,#74cdde65,transparent 38%),linear-gradient(113deg,#326991da,#285c7eea 48%,#346e90ed);
+  box-shadow:inset 0 0 42px #87cde44a,0 15px 32px #03112099;
+}
+#overlay .demoHome .bench button.sk-close{right:-338px;top:318px}
+.bench-rack .skill-glyph{width:36px;height:36px;flex:none;object-fit:contain;filter:drop-shadow(0 1px 2px #12202877)}
+.demoHome .resident-page p{min-height:0;margin:6px 0}
+.demoHome .resident-page .archive-history{height:214px}
+#overlay .demoHome .resident-page .archive-history button{height:42px}
+.resident-page .archive-history img{height:33px}

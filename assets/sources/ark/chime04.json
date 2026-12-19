@@ -1,0 +1,10 @@
+{
+  "model": "doubao-seedream-5-5-261028",
+  "size": "2048x2048",
+  "prompt": "透明底，精致手绘2D卡通休闲游戏独立素材，暖金色边光，深棕色清晰勾边，柔和厚涂，无字无框无底座无背景。单个游戏角色图标。一只飞行中的卡通蚊子，侧面朝左，黑棕细长腹部、长针状口器、六条细腿和两片透明浅蓝翅膀。两只脚下方用一根短细线悬挂金色小铃铛，铃铛小于身体，蚊子为主体占大部分，蚊子和铃铛是一个完整角色。",
+  "response_format": "url",
+  "output_format": "png",
+  "background": "transparent",
+  "stream": false,
+  "watermark": true
+}

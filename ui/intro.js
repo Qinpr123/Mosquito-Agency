@@ -62,6 +62,7 @@
     done = true;
     clearTimeout(timer);
     el.classList.add('gone');
+    window.homeSound?.('incoming');
     setTimeout(() => el.remove(), 420);
   }
 
