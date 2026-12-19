@@ -44,7 +44,7 @@ h1{font-size:30px}
   <div id="stick"><div id="knob"></div></div>
   <button id="hit">拍！</button>
   <div style="display:none"><button id="sound">声音：关</button></div>
-  <div id="msg">守住小朋友的好梦</div>
+  <div id="msg" role="status"></div>
   <p>电脑 WASD/方向键移动/瞄准 · 空格出招 ｜ 手机 摇杆操作 · 点按键出招</p>
   <div id="overlay"></div>
 </main>
@@ -55,7 +55,32 @@ const c=document.querySelector('canvas'),x=c.getContext('2d'),$=s=>document.quer
 let running=false,paused=false,t=0,last=0,wave=1,spawn=0,sleep=100,coins=0,kills=0,combo=0,wrong=0,tool=0,extra=0,cool=0,flash=0,lamp=null,enemies=[],fx=[],audio=null,sound=false,attackId=0,joy={x:0,y:0},hand={x:480,y:250},notice=0;
 const skin={x:259,y:383,r:38},arm={x:298,y:405,r:26};
 
-function say(s){const el=$('#msg');if(el)el.textContent=s;notice=2.5}
+// Keep one message in the sightline. Superseded combat feedback must not queue up.
+let hintTimer, hintHold=0, pendingHint;
+function clearBattleHint(){
+  clearTimeout(hintTimer);
+  pendingHint=null;hintHold=0;
+  $('#msg').replaceChildren();
+}
+function say(s,guide=false){
+  const el=$('#msg');
+  if(!el||!s)return;
+  const now=performance.now();
+  if(now<hintHold&&!guide){pendingHint=s;return}
+  clearTimeout(hintTimer);
+  pendingHint=null;
+  const span=document.createElement('span');
+  if(guide)span.className='coach';
+  span.textContent=s;
+  el.replaceChildren(span);
+  const hold=guide?1850:800;
+  hintHold=now+hold;notice=2.5;
+  function advance(){
+    if(pendingHint){hintHold=0;say(pendingHint)}
+    else hintTimer=setTimeout(clearBattleHint,2500-hold);
+  }
+  hintTimer=setTimeout(advance,hold);
+}
 function tone(f=220){if(!sound)return;try{audio??=new AudioContext();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(70,audio.currentTime+.09);g.gain.setValueAtTime(.09,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.start();o.stop(audio.currentTime+.13)}catch{}}
 function radius(){return (tool?CONFIG.racketRadius:CONFIG.handRadius+((window.__toolMods&&window.__toolMods.hand.radiusAdd)||0))+extra}
 function overlap(p,r,s){return Math.hypot(p.x-s.x,p.y-s.y)<r+s.r}

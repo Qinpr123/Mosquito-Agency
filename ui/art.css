@@ -595,7 +595,7 @@
 .bench{position:absolute;left:27px;top:38px;width:656px;height:338px;color:#fff0ce;font:15px var(--bold);text-shadow:0 1px 3px #132131}
 .bench:before,.bench:after{content:'';position:absolute;pointer-events:none}
 .bench:before{inset:3px 5px;border-radius:16px;background:linear-gradient(95deg,#243f5480,#2c485a99 38%,#284358e6 60%,#314859e6);box-shadow:inset 0 0 28px #abc8d52e,0 10px 22px #0f162966}
-.bench:after{inset:-4px -5px;background:url(../assets/art/ui/pass05/bench.svg) center/100% 100% no-repeat}
+.bench:after{inset:-4px -5px;background:url(../assets/art/ui/pass06/bench.svg) center/100% 100% no-repeat}
 .bench-top,.bench-rack{display:flex;align-items:center;justify-content:space-between}
 .bench .felt,.bench .repair{position:absolute;top:29px;height:204px;rotate:0deg}
 .bench .felt{left:36px;width:275px}
@@ -709,14 +709,14 @@
 .map-pin.current b,.map-pin:hover b,.map-pin:focus-visible b{background:#ffca50;box-shadow:inset 0 0 0 2px #f39927,0 0 0 4px #ffc54dbb,0 0 22px 6px #ffbf44}
 .map-pin.current small{background:#ffcd61;color:#492912;text-shadow:none}
 .spread-job .book-rings i,.spread-job .book-rings:before,.spread-job:after{display:none}
-.spread-job .job-head{width:350px;padding:0;height:55px}
-.spread-job .book-photo{width:350px;margin:0;height:190px}
-.spread-job .book-content{width:350px;height:141px;margin-top:12px}
-.spread-job .goal-page{position:absolute;left:429px;right:27px;top:13px;font:23px var(--display);text-align:center}
+.spread-job .job-head{width:340px;padding:0;height:55px}
+.spread-job .book-photo{width:340px;margin:0;height:190px}
+.spread-job .book-content{width:340px;height:141px;margin-top:12px}
+.spread-job .goal-page{position:absolute;left:429px;right:44px;top:13px;font:23px var(--display);text-align:center}
 .spread-job .targets{margin-top:12px;height:242px;text-align:left}
 .spread-job .targets>div{height:47px;font:17px var(--bold)}
-.spread-job .job-actions{left:427px;right:24px;bottom:17px;height:63px}
-.spread-job .job-lock{left:427px;right:24px;bottom:83px}
+.spread-job .job-actions{left:427px;right:43px;bottom:22px;height:63px}
+.spread-job .job-lock{left:427px;right:43px;bottom:87px}
 .demoHome .call-veil .brief-agent{left:86px;top:442px}
 .call-veil .brief-agent span.agent-line{left:64px;bottom:-6px;transform:none;font-size:16px;max-width:320px;padding:6px 13px}
 .call-veil .brief-agent span.agent-line:before,.call-veil .brief-agent span.agent-line:after{display:none}
@@ -788,8 +788,19 @@ main.playing #sleepbar #sleepval{font:13px var(--bold)!important;text-shadow:0 1
 main.playing #sleeprow.sleep-loss #sleepbar{animation:nightLoss .48s ease-out}
 @keyframes nightLoss{0%,35%{box-shadow:0 0 0 3px #fa7058,0 0 17px #ef542a;translate:-4px}18%,55%{translate:4px}100%{translate:0}}
 @media(prefers-reduced-motion:reduce){main.playing #sleeprow.sleep-loss #sleepbar{animation:none}}
-main.playing .field-guide{position:absolute;z-index:38;top:94px;left:50%;transform:translateX(-50%);background:#fff1cee8;border:2px solid #6e4125;box-shadow:0 3px 8px #0005;padding:7px 14px;border-radius:18px;color:#523219;font:14px var(--bold);max-width:350px;pointer-events:none}
-main:not(.playing) .field-guide{display:none}
+/* All combat prompts share the space just below the counters. */
+main.playing #msg{position:absolute!important;inset:87px 174px auto!important;z-index:37;padding:0!important;pointer-events:none}
+main.playing #msg span{display:inline-block;box-sizing:border-box;max-width:100%;padding:4px 13px;
+  font:14px/1.25 NightRound,sans-serif;background:#122336d9;border:1px solid #f6c78599;border-radius:12px;
+  text-shadow:0 1px 1px #170e07;color:#ffefc3;text-wrap:balance;animation:field-note 2.5s both}
+main.playing #msg .coach{color:#523219;background:#fff1ceed;text-shadow:none}
+main.playing.beat-mode #msg{top:89px!important;line-height:16px}
+main.playing.beat-mode #msg span{font-size:12px;line-height:14px;padding:0 10px;vertical-align:top}
+@keyframes field-note{0%{opacity:0}6%,86%{opacity:1}100%{opacity:0}}
+body main.playing #serviceGoals{padding:6px 8px!important;max-width:155px!important;border-radius:10px!important}
+body main.playing #serviceGoals>b{font-size:12px!important}
+body main.playing #serviceGoals .goal-stars img{width:10px!important;height:10px!important}
+body main.playing #serviceGoals .goal-lines{font:11.5px/1.34 NightRound,sans-serif!important}
 .book-photo .vinyl-tag{position:absolute;right:6px;bottom:4px;padding:4px 8px;border-radius:7px;background:#37241dd9;color:#ffda82;font:13px var(--bold)}
 @media(prefers-reduced-motion:no-preference){
 main.enter-night.playing canvas{animation:arrival .42s ease-out}
@@ -830,24 +841,24 @@ main.playing #serviceGoals .goal-lines{white-space:pre-line!important;overflow-w
   border:3px solid transparent;background:none;box-shadow:none;border-radius:0;isolation:isolate;
 }
 .demoHome .map-spread:before,.demoHome .spread-job:before{
-  content:'';position:absolute;inset:-6px -13px -9px;z-index:-1;pointer-events:none;
-  background:url(../assets/art/ui/pass05/journal.webp) center/100% 100% no-repeat;
+  content:'';position:absolute;inset:-6px -28px -9px;z-index:-1;pointer-events:none;
+  background:url(../assets/art/ui/pass06/blue.webp) center/100% 100% no-repeat;
   box-shadow:none;border:none;border-radius:0;filter:drop-shadow(0 8px 10px #070b11bf);
 }
-.demoHome .spread-job .book-leaf{background:none;clip-path:none;box-shadow:none;border-radius:0}
+.demoHome .spread-job .book-leaf{padding-left:42px;background:none;clip-path:none;box-shadow:none;border-radius:0}
 .demoHome .spread-job .book-leaf:before,.demoHome .map-binding,.demoHome .spread-job .book-rings{display:none}
 .demoHome .map-spread .map-head strong{left:24%}
-.demoHome .map-spread .map-head{inset:19px 54px auto 41px}
-.demoHome .map-spread footer{left:52%;right:6%;bottom:53px;font-size:15px}
+.demoHome .map-spread .map-head{inset:18px 53px auto 55px}
+.demoHome .map-spread footer{left:52%;right:6%;bottom:31px;min-height:32px;display:grid;place-items:center;font-size:14px;text-wrap:balance}
 .demoHome .map-field{top:57px}
-.demoHome .archive-book{top:57px}
-.demoHome .archive-book .archive-tabs{top:-32px;right:59px;width:394px;gap:4px}
+.demoHome .map-spread{top:57px}
+.demoHome .map-spread .archive-tabs{position:absolute;top:-32px;right:59px;width:394px;gap:4px;z-index:3}
 #overlay .demoHome .archive-tabs button{gap:4px;white-space:nowrap}
 .archive-tabs img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px #70421466)}
 .archive-tabs [data-library="1"] img{border-radius:50%}
 #overlay .demoHome .dh-dispatch .archive-tabs button{font-size:14px;gap:1px}
 .dh-dispatch .archive-tabs img{width:17px;height:17px}
-.archive-book .dh-brief-back{left:47px;top:27px}
+.archive-book .dh-brief-back{left:56px;top:27px}
 .archive-book .archive-left{left:54px}
 .archive-book .archive-right{left:448px;width:315px}
 .archive-book .archive-left>strong,.archive-book .archive-right>strong{display:block;height:36px;line-height:36px}
@@ -870,7 +881,7 @@ main.playing #serviceGoals .goal-lines{white-space:pre-line!important;overflow-w
 .demoHome .sightings{gap:4px 6px;height:auto;max-height:181px;padding:2px}
 .demoHome .map-field{border-radius:0}
 .demoHome .map-field:before{
-  inset:0 21px 7px;background:var(--print) center/cover no-repeat;
+  inset:0 36px 7px;background:var(--print) center/cover no-repeat;
   filter:sepia(.46) saturate(.78) contrast(.89) brightness(1.23);
   mix-blend-mode:multiply;opacity:.78;box-shadow:none;
   mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(transparent,#000 14% 85%,transparent);
@@ -900,7 +911,7 @@ main.playing #serviceGoals .goal-lines{white-space:pre-line!important;overflow-w
 .demoHome .dh-veil.sk-veil{inset:0;z-index:60;background:#041528a1;backdrop-filter:blur(7px)}
 .demoHome .sk-veil .bench{left:80px;top:42px;transform-origin:top left;transform:scale(1.22)}
 .demoHome .sk-veil .bench:before{
-  background:radial-gradient(ellipse at 19% 46%,#74cdde65,transparent 38%),linear-gradient(113deg,#326991da,#285c7eea 48%,#346e90ed);
+  background:radial-gradient(ellipse at 56% 50%,transparent 58%,#8e755440 92%),radial-gradient(ellipse at 19% 46%,#74cdde65,transparent 38%),linear-gradient(113deg,#326991da,#285c7eea 48%,#346e90ed);
   box-shadow:inset 0 0 42px #87cde44a,0 15px 32px #03112099;
 }
 #overlay .demoHome .bench button.sk-close{right:-338px;top:318px}

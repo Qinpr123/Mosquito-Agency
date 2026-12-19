@@ -272,14 +272,14 @@
       ' = 资金 ' + signed(fundGain) + '；声望 +' + repGain;
 
     const btns =
-      '<button class="res-btn again" id="rsAgain"><span class="b1">↻ 再来一次</span></button>' +
-      (nextTxt ? '<button class="res-btn next" id="rsNext" title="' + nextTxt + '"><span class="b1">下一单 ›</span></button>' : '') +
-      '<button class="res-btn home" id="rsHome"><span class="b1"><img class="btn-ic" src="assets/art/ui/result/ic_home.webp" alt="">回事务所</span></button>';
+      '<button class="res-btn again" id="rsAgain"><span class="b1"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff1bc" stroke="#844116" stroke-width="2" stroke-linejoin="round" d="M8 6L4 2v13h13l-5-5a8 8 0 1 1-3 10l-6 1a14 14 0 1 0 5-15Z"/></svg>再来一次</span></button>' +
+      (nextTxt ? '<button class="res-btn next" id="rsNext" title="' + nextTxt + '"><span class="b1"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#805019" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="6" width="28" height="20" rx="3" fill="#ffe3a3"/><path fill="#fff4d1" d="M3 8l13 11L29 8Z"/><circle cx="16" cy="18" r="4" fill="#ea6842"/></g></svg>下一单</span></button>' : '') +
+      '<button class="res-btn home" id="rsHome"><span class="b1"><img class="btn-ic" src="assets/art/ui/pass06/home.webp" alt="">回事务所</span></button>';
 
     const html =
       '<section class="result2"' + bgAttr + '>' +
         '<div class="res-topbar">' +
-          '<button type="button" class="res-house" aria-label="回事务所" title="回事务所"><img src="assets/art/ui/home/warm-house.png" alt=""></button>' +
+          '<button type="button" class="res-house" aria-label="回事务所" title="回事务所"><img src="assets/art/ui/pass06/home.webp" alt=""></button>' +
           '<span class="res-chapter">' + chapterTxt + '</span>' +
           '<span class="res-res" title="事务所累计资金"><img src="' + ICONS.fund + '" alt="资金"><em>' + totalFund + '</em></span>' +
           '<span class="res-res rep" title="事务所累计声望"><img src="' + ICONS.rep + '" alt="声望"><em>' + totalRep + '</em></span>' +
@@ -393,7 +393,9 @@
   .res-house{display:grid;place-items:center;width:44px;height:44px;flex:none;cursor:pointer;background:transparent;border:0;padding:1px}
   .res-house img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
   .res-house:hover{filter:brightness(1.18)}
-  .result2 .res-bottom{justify-content:center;text-align:center}
+  .result2 .res-bottom{display:flex;justify-content:center;align-items:center;text-align:center;
+    flex:none;min-height:28px;font-size:14px;color:#f0dcae;letter-spacing:.02em;
+    border-top:1px solid rgba(255,214,150,.18)}
   .res-topbar .archive-toast{position:static;transform:none;box-sizing:border-box;max-width:360px;flex-shrink:1;
     background:#ffe1a2;color:#562e17;border:2px solid #ae7337;border-radius:10px;
     font:15px/1.15 NightRound,GameCN,sans-serif;padding:6px 10px;text-align:center;box-shadow:0 2px 6px #040b1d99}
@@ -462,25 +464,23 @@
   .rr-num.pen{color:#d24b3a;text-shadow:0 2px 0 #ffe3d6;font-size:22px}
 
   .res-side{flex:0 0 142px;display:flex;flex-direction:column;justify-content:center;gap:12px}
-  .res-btn{font-family:var(--font-display);font-weight:700;border-radius:12px;
-    padding:10px 8px;font-size:18px;line-height:1.15;display:flex;flex-direction:column;min-height:56px;justify-content:center;
-    align-items:center;gap:3px;
-    border:2px solid #8a4a12;color:#5a2e08;background:linear-gradient(180deg,#fff0c0,#f7c94f);
-    box-shadow:0 5px 0 #6f430f,inset 0 1px 0 rgba(255,255,255,.6);cursor:pointer;white-space:nowrap}
-  .res-btn:active{transform:translateY(1px);box-shadow:0 2px 0 #6f430f}
-  .res-btn .b1{display:inline-flex;align-items:center;gap:6px}
-  .res-btn .btn-ic{width:19px;height:19px;object-fit:contain;flex:0 0 auto}
-  .res-btn.home .btn-ic{width:21px;height:21px}
-  .res-btn.next{background:linear-gradient(180deg,#bfe6a0,#69c24a);border-color:#3f7a26;color:#22400f;
-    box-shadow:0 5px 0 #2f5a1a,inset 0 1px 0 rgba(255,255,255,.5)}
-  .res-btn.home{background:linear-gradient(180deg,#efe6d0,#cdbb98);border-color:#8a7550;color:#3a2c14;
-    box-shadow:0 4px 0 #6b5a3a,inset 0 1px 0 rgba(255,255,255,.5)}
-
-  .res-bottom{flex:0 0 auto;height:28px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px;box-sizing:border-box;
-    font-size:var(--fs-sm);color:#f0dcae;letter-spacing:.02em;
-    border-top:1px solid rgba(255,214,150,.18)}
-  .res-bottom span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-
+  .result2 .res-comment{font:14px/1.32 NightRound,GameCN,sans-serif;text-wrap:balance;line-break:strict}
+  .res-btn{
+    --rim:#96530d;--depth:#6c370f;--top:#ffe9a2;--low:#f6ae38;
+    position:relative;min-height:54px;display:grid;place-items:center;cursor:pointer;
+    border-radius:18px;padding:8px 6px;border:2px solid var(--rim);white-space:nowrap;
+    color:#542e14;background:linear-gradient(var(--top),var(--low));
+    box-shadow:inset 0 3px 1px #fff9,0 5px var(--depth),0 8px 8px #140f1577;
+  }
+  .res-btn:before{content:"";position:absolute;inset:4px;border:1px dashed #79421865;border-radius:12px}
+  .res-btn .b1{font:18px/1 OfficeDisplay,NightRound,sans-serif;text-shadow:0 1px #fff7;display:inline-flex;align-items:center}
+  .res-btn svg,.res-btn .btn-ic{width:23px;height:23px;object-fit:contain;filter:drop-shadow(0 1px 1px #48250855)}
+  .res-btn.next{--top:#c7f4ac;--low:#77c476;--depth:#205136;--rim:#3f7a43;color:#153e27}
+  .res-btn.home{--top:#477697;--low:#26435e;--rim:#dca968;--depth:#7f562b;color:#fff1c6}
+  .res-btn.home .b1{text-shadow:0 2px #122538}
+  .res-btn.home:before{border-color:#efce8999}
+  .res-btn:hover{filter:brightness(1.07)}
+  .res-btn:active{transform:translateY(3px);box-shadow:0 2px var(--depth)}
 
   main.result-mode header,main.result-mode #sleeprow,main.result-mode #sleepbar,
   main.result-mode #msg,main.result-mode #stick,main.result-mode #hit,main.result-mode nav,

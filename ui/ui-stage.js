@@ -147,7 +147,7 @@
     background:none!important;border-bottom:0!important
   }
   main.playing header > b[role=button]{grid-area:lg;width:46px!important;height:44px!important;
-    background:transparent url(assets/art/ui/home/warm-house.png) center/contain no-repeat!important;
+    background:transparent url(assets/art/ui/pass06/home.webp) center/contain no-repeat!important;
     font-size:0!important;cursor:pointer;filter:drop-shadow(0 2px 2px #14182488);transition:transform .08s ease-out,filter .12s ease-out}
   main.playing header > b:focus-visible{outline:2px solid #ffda86;border-radius:6px}
   main.playing header > b:active{transform:scale(.94);filter:brightness(1.1)}

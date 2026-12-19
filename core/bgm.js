@@ -68,6 +68,7 @@
   }
 
   function syncEnabled() {
+    if (enabled && (suppressed || pausedForGame)) return;
     if (enabled) {
       const el = loadTrack(cur);
       ensurePlay(el);
@@ -84,7 +85,8 @@
 
   // 首次用户手势后解锁播放（iOS / Chrome 自动播放策略）
   function unlock() {
-    if (!enabled) return;
+    // Each input type can arrive for the first time halfway through a song.
+    if (!enabled || suppressed || pausedForGame) return;
     const el = loadTrack(cur);
     ensurePlay(el);
     if (enabled) fadeTo(el, BASE, 600);
@@ -125,7 +127,7 @@
   window.__bgmSetVolume = function (v) {
     BASE = Math.max(0, Math.min(1, Number(v) || 0));
     try { localStorage.setItem('mosq.bgmVol', String(BASE)); } catch (e) {}
-    if (enabled) fadeTo(tracks[cur], BASE, 120);
+    if (enabled && !suppressed && !pausedForGame) fadeTo(tracks[cur], BASE, 120);
   };
   window.__bgmState = function () {
     return {

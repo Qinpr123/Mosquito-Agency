@@ -1,0 +1,5 @@
+Meow of a pleading cat — Heismark
+https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga
+Public domain. Original recording saved as cat-source.oga.
+mew0.mp3, mew1.mp3 and mew2.mp3 are short, pitch-adjusted extracts.
+See tools/score06.py for clip timing and processing.

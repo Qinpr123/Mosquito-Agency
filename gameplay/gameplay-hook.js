@@ -183,7 +183,7 @@
     state.beatFlash = 0.3;
     impact = 0.5; flash = 0.12; hitStop = 0.045;
     try { hookTone('catch'); } catch (e) {}
-    try { sfx('hit', { vol: 0.8, rate: 0.9 }); } catch (e) {}
+    try { sfx('hook_latch', { vol: 0.8, rate: 0.9 }); } catch (e) {}
     fx.push({ x: f.x, y: f.y - 18, vx: 0, vy: -26, life: .8, maxLife: .8, popup: '钩住了！按住「钩」稳住' });
     say('钩住青蛙了！它挂在钩上拼命蹬腿——摆到中间稳住时按「钩」，拽稳 ' + state.catchNeed + ' 次就驯服它');
   }
@@ -199,8 +199,7 @@
     state.grabbed = null;
     state.catchFlash = 0.4;
     impact = 0.7; flash = 0.16; hitStop = 0.06;
-    try { hookTone('reel'); } catch (e) {}
-    try { sfx('hit', { vol: 0.95, rate: 1.15 }); } catch (e) {}
+    try { sfx('hook_latch', { vol: 0.95, rate: 1.15 }); } catch (e) {}
     try { navigator.vibrate && navigator.vibrate([14, 30, 18]); } catch (e) {}
     const s = f || frogs[0];
     if (s) fx.push({ x: s.x, y: s.y - 20, vx: 0, vy: -34, life: 1.1, maxLife: 1.1, popup: '青蛙驯服了！', color: '#8fce6b' });
@@ -221,7 +220,7 @@
       state.catchFlash = Math.max(state.catchFlash, 0.12);
       state.len = Math.max(40, state.len - 14);
       try { hookTone('catch'); } catch (e) {}
-      try { sfx('hit', { vol: 0.45, rate: 1.5 }); } catch (e) {}
+      try { sfx('hook_latch', { vol: 0.45, rate: 1.5 }); } catch (e) {}
       try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
       if (state.catchGot >= state.catchNeed) frogCaptureDone();
       else say('踩准了！拽稳 ' + state.catchGot + '/' + state.catchNeed + '，接着趁它摆到中间再按');
@@ -402,6 +401,10 @@
   }
 
   function hookTone(kind) {
+    if(kind==='launch'||kind==='reel'){
+      sfx(kind==='launch'?'cast_line':'reel_in',{vol:kind === 'launch' ? .88 : .58});
+      return;
+    }
     if (!sound) return;
     try {
       audio ??= new (window.AudioContext || window.webkitAudioContext)();
@@ -418,9 +421,7 @@
         o.connect(g); g.connect(audio.destination);
         o.start(t0 + delay); o.stop(t0 + delay + dur + 0.04);
       };
-      if (kind === 'launch') { mk('sawtooth', 560, 210, 0.16, 0.055); mk('triangle', 920, 640, 0.12, 0.03); }
-      else if (kind === 'catch') { mk('triangle', 880, 1320, 0.09, 0.065); mk('square', 440, 660, 0.06, 0.022); }
-      else if (kind === 'reel') { mk('sine', 220, 80, 0.13, 0.07); mk('triangle', 520, 360, 0.08, 0.03, 0.02); }
+      if (kind === 'catch') { mk('triangle', 880, 1320, 0.09, 0.065); mk('square', 440, 660, 0.06, 0.022); }
       else if (kind === 'miss') { mk('sine', 260, 160, 0.09, 0.035); }
       else if (kind === 'break') { mk('sawtooth', 330, 90, 0.2, 0.06); mk('square', 180, 60, 0.16, 0.03, 0.03); }
       else if (kind === 'fish') { mk('triangle', 660, 990, 0.12, 0.07); mk('sine', 330, 520, 0.14, 0.045, 0.03); }
@@ -458,6 +459,7 @@
     flash = 0.14;
     window.__hits = 0;
     window.__misjudged = false;
+    state.reelPlayed = false;
     hookTone('launch');
     return true;
   };
@@ -479,7 +481,7 @@
       state.beatFlash = 0.2;
       state.catchFlash = Math.max(state.catchFlash, 0.12);
       hookTone('catch');
-      try { sfx('hit', { vol: 0.4, rate: 1.5 }); } catch (e) {}
+      try { sfx('hook_latch', { vol: 0.4, rate: 1.5 }); } catch (e) {}
       try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
       if (state.tug <= 0) say('踩准了！吊钟蚊被拉稳，收线恢复正常');
       else say('踩中中点，拉回一节！');
@@ -756,7 +758,7 @@
       fx.push({ x: f.x, y: f.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, life: 0.3 + Math.random() * 0.2, color: '#bfe8ff' });
     }
     hookTone('fish');
-    try { sfx('hit', { vol: 0.8, rate: 1.2 }); } catch (e) {}
+    try { sfx('hook_latch', { vol: 0.8, rate: 1.2 }); } catch (e) {}
     try { navigator.vibrate && navigator.vibrate(14); } catch (e) {}
     say('钩住跳鱼了！拖回来薪资 +' + f.reward);
   }
@@ -843,7 +845,7 @@
       hitStop = 0.045;
       fx.push({ x: hit.x, y: hit.y, vx: 0, vy: -34, life: 0.62, maxLife: 0.62, popup: '拆弹中!' });
       hookTone('catch');
-      try { sfx('hit', { vol: 0.85, rate: 1.05 }); } catch (e) {}
+      try { sfx('hook_latch', { vol: 0.85, rate: 1.05 }); } catch (e) {}
       try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
       say('钩住炸弹蚊：按住「钩」原地拆解，拆完才收回——中途松手它会受惊飞走');
       return;
@@ -881,7 +883,7 @@
       const pop = isClutter ? '钩到杂物!' : (R && R.pop) || (hit.type === 5 ? '挂住了!' : hit._hookFromGap ? '窄缝钩中!' : '钩中!');
       fx.push({ x: hit.x, y: hit.y, vx: 0, vy: -34, life: 0.62, maxLife: 0.62, popup: pop });
       hookTone('catch');
-      try { sfx('hit', { vol: 0.85, rate: hit.type === 5 ? 0.85 : hit.type === 6 ? 1.3 : 1.05 }); } catch (e) {}
+      try { sfx('hook_latch', { vol: 0.85, rate: hit.type === 5 ? 0.85 : hit.type === 6 ? 1.3 : 1.05 }); } catch (e) {}
       try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
       if (isClutter) say(hit._noise ? ('钩到' + hit.name + '（发声物），拖回会吵醒客户…') : ('钩到' + hit.name + '——杂物又重又没用，白拖一趟'));
       else if (hit.type === 5) say('吊钟蚊上钩！它会吊在线上左右挣扎——荡回连线中点时按「钩」，踩准才拉回一节；踩空撞响铃铛');
@@ -1042,6 +1044,10 @@
         }
         sp *= mul;
       }
+      if (sp > 0 && !state.reelPlayed) {
+        hookTone('reel');
+        state.reelPlayed = true;
+      }
       state.len = Math.max(0, state.len - sp * dt);
       if (g) {
         g.age = (g.age || 0) + dt;
@@ -1069,7 +1075,7 @@
             fx.push({ x: anchor.x, y: anchor.y - 10, vx: Math.cos(a) * s2, vy: Math.sin(a) * s2 - 30, life: 0.35 + Math.random() * 0.25, color: i % 2 ? '#bfe8ff' : '#ffe6ab' });
           }
           hookTone('fish');
-          try { sfx('hit', { vol: 0.9, rate: 1.25 }); } catch (e) {}
+          try { sfx('hook_latch', { vol: 0.9, rate: 1.25 }); } catch (e) {}
           try { navigator.vibrate && navigator.vibrate([12, 30, 16]); } catch (e) {}
           say('钩到一条跳鱼！薪资 +' + reward);
           fishNext = Math.max(fishNext, 2.4);
@@ -1087,8 +1093,7 @@
           state.catchFlash = 0.35;
           impact = 0.66; flash = 0.12; hitStop = 0.055;
           fx.push({ x: anchor.x, y: anchor.y - 34, vx: 0, vy: -36, life: .85, maxLife: .85, popup: '小群 +' + n });
-          hookTone('reel');
-          try { sfx('hit', { vol: 0.9, rate: 1.3 }); } catch (e) {}
+          try { sfx('hook_latch', { vol: 0.9, rate: 1.3 }); } catch (e) {}
           try { navigator.vibrate && navigator.vibrate([12, 26, 16]); } catch (e) {}
           if (rest > 0 && n > 1) say('拖回一小群！×' + n + '，剩下的群聚小蚊继续绕飞');
           else if (rest > 0) say('群聚小蚊到手！剩下的继续绕飞');
@@ -1138,7 +1143,6 @@
           impact = 0.6;
           hitStop = 0.05;
           die(caught);
-          hookTone('reel');
           try { navigator.vibrate && navigator.vibrate(18); } catch (e) {}
           if (caught.type === 5) say('吊钟蚊到手！赏金 +' + P.reward);
           else if (caught.type === 3) {
@@ -1176,8 +1180,7 @@
             impact = 0.5; flash = 0.12; hitStop = 0.05;
             combo += 1;
             fx.push({ x: g.x, y: g.y, vx: 0, vy: -30, life: .7, maxLife: .7, popup: '拆弹完成!' });
-            hookTone('reel');
-            try { sfx('hit', { vol: 0.8, rate: 1.3 }); } catch (e) {}
+            try { sfx('hook_latch', { vol: 0.8, rate: 1.3 }); } catch (e) {}
             try { navigator.vibrate && navigator.vibrate([14, 26, 14]); } catch (e) {}
             say('拆弹完成！炸弹蚊已安全解除，正在收回');
           }
@@ -1258,6 +1261,8 @@
   };
 
   // ---------- 绘制 ----------
+  const reelArt = new Image();
+  reelArt.src = 'assets/art/ui/pass06/reel.webp';
   const hookArt = new Image();
   hookArt.src = 'assets/art/ui/home/kit-hook.webp';
   function drawHookHead(hx, hy, angle, closed) {
@@ -1530,21 +1535,11 @@
     x.translate(ax, ay);
     x.fillStyle = 'rgba(6,12,20,.55)';
     x.beginPath(); x.ellipse(0, 9, 30, 12, 0, 0, 7); x.fill();
-    x.fillStyle = '#2b3b4d'; x.strokeStyle = '#0d1721'; x.lineWidth = 3;
-    x.beginPath(); x.arc(0, 0, 21, 0, 7); x.fill(); x.stroke();
-    x.fillStyle = '#b98b45'; x.strokeStyle = '#6a4a1b'; x.lineWidth = 2;
-    x.beginPath(); x.arc(0, 0, 15, 0, 7); x.fill(); x.stroke();
     const spin = state.phase === 'aim' ? Math.sin(visualTime * 1.6) * 0.15
       : visualTime * (state.phase === 'out' ? 8 : -7);
     x.save(); x.rotate(spin);
-    x.strokeStyle = '#5d3f16'; x.lineWidth = 2.4; x.lineCap = 'round';
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2;
-      x.beginPath(); x.moveTo(Math.cos(a) * 4, Math.sin(a) * 4); x.lineTo(Math.cos(a) * 14, Math.sin(a) * 14); x.stroke();
-    }
+    if(reelArt.naturalWidth)x.drawImage(reelArt,-23,-23,46,46);
     x.restore();
-    x.fillStyle = '#ffe6ab'; x.strokeStyle = '#6a4a1b'; x.lineWidth = 1.5;
-    x.beginPath(); x.arc(0, 0, 4.4, 0, 7); x.fill(); x.stroke();
     // 可发射时的脉动环
     if (state.phase === 'aim' && cool <= 0 && running) {
       const pulse = 0.5 + 0.5 * Math.sin(visualTime * 5);

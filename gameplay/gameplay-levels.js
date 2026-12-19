@@ -26,7 +26,7 @@
     bedroomTurn: 'assets/art/scenes/01-bedroom/background_after_turnover.webp',
     livingroom: 'assets/art/scenes/02-livingroom/background_final.webp',
     river: 'assets/art/ui/pass05/river.webp',
-    music: 'local-assets/night/studio.webp',
+    music: 'assets/art/ui/pass06/studio.webp',
   };
   const sceneImg = {};
   for (const k of Object.keys(IMG)) {
@@ -784,6 +784,7 @@
       skin: { x: 800, y: 322, r: 38 },
       arm: { x: 760, y: 372, r: 24 },
       beatData: {
+        audio: 'assets/audio/bgm/stage16.mp3',
         waves: [
           {
             name: '单拍 · 装甲', theme: 'intro', devices: 1, bpm: 80, energy: 0.4,
@@ -828,6 +829,7 @@
       skin: { x: 800, y: 322, r: 38 },
       arm: { x: 760, y: 372, r: 24 },
       beatData: {
+        audio: 'assets/audio/bgm/stage17.mp3',
         waves: [
           {
             name: '双轨 · 分裂', theme: 'verse', devices: 2, bpm: 86, energy: 0.55,
@@ -872,6 +874,7 @@
       skin: { x: 800, y: 322, r: 38 },
       arm: { x: 760, y: 372, r: 24 },
       beatData: {
+        audio: 'assets/audio/bgm/stage18.mp3',
         waves: [
           {
             name: '连线 · 双轨', theme: 'verse', devices: 2, bpm: 86, energy: 0.55,
@@ -922,6 +925,7 @@
       skin: { x: 800, y: 322, r: 38 },
       arm: { x: 760, y: 372, r: 24 },
       beatData: {
+        audio: 'assets/audio/bgm/stage19.mp3',
         waves: [
           {
             name: '长按 · 动机', theme: 'break', devices: 2, bpm: 90, energy: 0.45,
@@ -1953,7 +1957,7 @@
     'assets/art/ui/home/night-9.webp',
     'assets/art/ui/pass05/night-10.webp',
     'assets/art/ui/home/night-11.webp',
-    'assets/art/ui/home/night-12.webp',
+    'assets/art/ui/pass06/studio.webp',
     'assets/art/ui/home/night-13.webp',
     'assets/art/ui/home/night-14.webp',
     'assets/art/ui/home/night-15.webp',
@@ -2031,15 +2035,8 @@
     return [...new Set(types.map(bugKey).filter(k=>species[k]))];
   }
   const seen=new Set(),fresh=new Set();
-  let hintExpiry;
   function fieldHint(text){
-    const old=main.querySelector('.field-guide');
-    if(old)return;
-    const guide=document.createElement('div');
-    guide.className='field-guide';guide.setAttribute('role','status');
-    guide.textContent='猫老师　'+text;main.appendChild(guide);
-    clearTimeout(hintExpiry);
-    hintExpiry=setTimeout(()=>guide.remove(),3000);
+    say('猫老师　'+text,true);
   }
   try{
     const saved=window.gameSave.getItem('atlas.v1');
@@ -2103,7 +2100,11 @@
       modal.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>draw(page,b.dataset.record));
       modal.querySelectorAll('[data-library]').forEach(b=>b.onclick=()=>{
         const next=+b.dataset.library;
-        if(next)draw(next);else{close();showHome(null,true)}
+        if(next)draw(next);
+        else{
+          close();
+          if(!host.classList.contains('night-map'))showHome(null,true);
+        }
       });
       modal.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{
         const n=+b.dataset.visit;
@@ -2144,6 +2145,7 @@
         <small>${locked?'<i></i>未解锁':p.clears?starsHtml(p.stars):state}</small></button>`;
     }).join('');
     veil.innerHTML=`<div class="map-spread" role="dialog" aria-modal="true" aria-label="${scene.name}选夜">
+      ${tabs(0)}
       <div class="map-head"><button class="dh-brief-back">‹ 委托簿</button><strong>${scene.name}</strong><button data-profile aria-label="客户档案">${portrait(scene)}</button><span>已守 ${nights.filter(n=>getProg(n).clears).length} / ${nights.length} 夜</span></div>
       <div class="map-field" style="--print:url(&quot;${new URL(IMG[scene.bgKey],location.href).href}&quot;)">
         <svg viewBox="0 0 790 355" aria-hidden="true"><path transform="translate(0 -27)" d="${trail}" fill="none" stroke="#ffda82" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 8"/></svg>
@@ -2152,6 +2154,11 @@
     </div>`;
     root.append(veil);
     bindArchive(veil,scene);
+    veil.querySelectorAll('[data-library]').forEach(btn=>btn.onclick=()=>{
+      const tab=Number(btn.dataset.library);
+      if(tab===1)library(veil,1,scene.id);
+      if(tab===2)library(veil,2,nights.flatMap(nightBugs).find(known));
+    });
     const close=()=>{veil.remove();root.querySelector('[data-client="'+scene.id+'"]')?.focus({preventScroll:true});};
     veil.querySelector('.dh-brief-back').onclick=close;
     veil.onclick=e=>{if(e.target===veil)close();};
@@ -2638,7 +2645,7 @@
   function showHome(selectComm, desk = false) {
     if (!desk && !selectComm) { selectedComm = ""; openToolPanel = null; }
     running = false; paused = false;
-    main.querySelector('.field-guide')?.remove();
+    clearBattleHint();
     window.__homeShowing = true;
     window.__currentOrder = 0;
     if (selectComm) selectedComm = commissionOf(selectComm).id;
@@ -2791,7 +2798,7 @@
     const comm = commissionOf(lv.no);
     window.__homeShowing = false;
     fresh.clear();
-    main.querySelector('.field-guide')?.remove();
+    clearBattleHint();
     main.classList.remove('enter-night');void main.offsetWidth;main.classList.add('enter-night');
     window.__currentLevel = lv.no;
     window.__currentChapter = lv.no;
@@ -2868,7 +2875,7 @@
     _end(win);
     const lvNo = window.__currentLevel || window.__currentChapter || 1;
     const toolKey = window.__currentTool || 'hand';
-    main.querySelector('.field-guide')?.remove();
+    clearBattleHint();
     const first=win && window.__lastStars>0 && !commissionOf(lvNo).nights.some(n=>getProg(n).clears);
     const panel=document.querySelector('body > .result2');
     if(panel && (first||fresh.size)){

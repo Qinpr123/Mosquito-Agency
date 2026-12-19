@@ -1,0 +1,10 @@
+{
+  "model": "doubao-seedream-5-5-261028",
+  "size": "2048x2048",
+  "prompt": "一枚精美卡通游戏UI图标，透明底，回到首页 Home 符号。正面平视，极简五边形小房子剪影，金黄色柔和高光的厚屋顶，暖奶油色房身，中央一个深海军蓝色拱形门洞，深巧克力色粗轮廓，轻微立体倒角，圆润的角。缩小到32px仍一目了然。无窗无工具无锤子无烟囱无地面无背景无圆形底无文字，居中一个图标。",
+  "response_format": "url",
+  "output_format": "png",
+  "stream": false,
+  "watermark": false,
+  "background": "transparent"
+}

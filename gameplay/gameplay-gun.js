@@ -132,7 +132,7 @@
   let localRevealUntil = 0;
   let localRevealX = 0, localRevealY = 0, localRevealR = 0;
 
-  let gunAC = null, noiseBuf = null;
+  let gunAC = null;
 
   let snapCanvas = null;
   function getSnap() {
@@ -202,23 +202,7 @@
         o.start(t0 + d0); o.stop(t0 + d0 + dur + 0.03);
       };
       if (kind === 'shot') {
-        tone('triangle', 230, 58, 0.13, 0.095);
-        tone('sawtooth', 900, 240, 0.05, 0.032);
-        if (!noiseBuf && c.createBuffer) {
-          noiseBuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.1), c.sampleRate);
-          const d = noiseBuf.getChannelData(0);
-          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
-        }
-        if (noiseBuf) {
-          const src = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
-          src.buffer = noiseBuf;
-          f.type = 'highpass';
-          f.frequency.setValueAtTime(520, t0);
-          g.gain.setValueAtTime(0.07, t0);
-          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
-          src.connect(f); f.connect(g); g.connect(c.destination);
-          src.start(t0);
-        }
+        sfx('air_shot',{vol:.66});
       } else if (kind === 'hit') {
         tone('sine', 760, 1240, 0.09, 0.05, 0.01);
         tone('triangle', 1240, 1720, 0.07, 0.022, 0.05);
@@ -581,7 +565,12 @@
     hitBtn.addEventListener('pointercancel', () => { fireHeld = false; });
     hitBtn.addEventListener('pointerleave', () => { fireHeld = false; });
   }
-  window.addEventListener('pointerup', () => { fireHeld = false; });
+  function releaseTrigger(){fireHeld=false;}
+  window.addEventListener('pointerup',releaseTrigger);
+  window.addEventListener('keyup',e=>{if(e.code==='Space')releaseTrigger()},true);
+  window.addEventListener('blur',releaseTrigger);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseTrigger()});
+
   installScopeButton();
 
   // 移动准星 + 状态递减 + 停电夜限时 + 找茬发现

@@ -126,8 +126,9 @@
   }
   function soundOn() { return typeof sound === 'undefined' ? true : !!sound; }
   function beep(freq, dur, vol, type, slideTo, delay) {
-    if (!soundOn() || hasMusic) return;
     if (!soundOn()) return;
+    // Keep timing feedback audible under the score.
+    if (hasMusic && !musicFailed && T >= 0) vol *= 0.48;
     const c = audioCtx();
     if (!c) return;
     try {
@@ -147,6 +148,7 @@
     beep(accent ? 900 : 640, 0.055, accent ? 0.07 : 0.042, 'sine', accent ? 660 : 480);
   }
   function callTone(type) {
+    if (hasMusic && !musicFailed) return;
     const seq = CALL_MOTIFS[type] || CALL_MOTIFS.single;
     for (const n of seq) beep(n[0], 0.11, 0.03, 'triangle', null, n[1]);
   }
@@ -203,7 +205,7 @@
         a.preload = 'auto';
         a.loop = false;
         a.src = musicSrc;
-        a.addEventListener('error', function () { musicFailed = true; musicStarted = false; });
+        a.addEventListener('error', function () { if(musicAudio===a){musicFailed=true;musicStarted=false;} });
         musicAudio = a;
       } catch (e) { musicAudio = null; musicFailed = true; }
     }
@@ -374,7 +376,12 @@
     const raw = (data.waves || data.sections || []).slice();
     if (!raw.length) return false;
     hasMusic = !!(data.audio && String(data.audio).length);
-    musicSrc = hasMusic ? String(data.audio) : '';
+    const nextSource = hasMusic ? String(data.audio) : '';
+    if (musicAudio && musicAudio.getAttribute('src') !== nextSource) {
+      musicAudio.pause();
+      musicAudio = null;
+    }
+    musicSrc = nextSource;
     musicOffset = hasMusic ? Math.max(0, Number(data.audioOffset) || 0) : 0;
     musicFailed = false;
     const pre = B.preBeats || 4;
@@ -661,6 +668,7 @@
     audioCtx();
     if (holding) return;
     if (T < -0.08) return; // 起拍倒数内不惩罚误触
+    sfx('pulse_box',{vol:.5,rate:1+selected*.125});
     const mods = modsNow();
     const good = Math.max(B.goodWindow || 0.18, 0.20) * mods.windowMul;
     const perfect = Math.max(B.perfectWindow || 0.09, 0.10) * mods.windowMul;
@@ -1091,7 +1099,7 @@
       const ck = clicks[clickIdx];
       const cbl = sections[ck.sec].beatLen;
       if (T - ck.t <= Math.max(0.14, cbl * 0.55)) {
-        if (!hasMusic) clickBeat(ck.accent);
+        if (!hasMusic || musicFailed || T<0) clickBeat(ck.accent);
         for (let i = 0; i < devices; i++) devPulse[i] = Math.max(devPulse[i] || 0, ck.accent ? 0.9 : 0.55);
         lastClick = ck;
         lastClickT = ck.t;
@@ -2086,7 +2094,7 @@
     const sec = sections[curSecIdx] || sections[0];
     if (!sec) return;
     const pal = stagePalette();
-    const cx = 478, cy = 114, w = 316, h = 26;
+    const cx = 478, cy = 123, w = 316, h = 26;
     const pulse = beatGlow;
     const txtCol = rgba(mixRGB(pal.accent, [255, 246, 232], 0.5), 1);
     x.save();

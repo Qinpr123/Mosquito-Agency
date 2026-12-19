@@ -50,6 +50,11 @@ def build():
     if song not in html:
         raise ValueError("找不到终章音乐引用，请核对关卡配置")
     html = html.replace(song, uri(song))
+    for stage in range(16, 20):
+        track = f"assets/audio/bgm/stage{stage}.mp3"
+        if track not in html:
+            raise ValueError(f"Missing music for stage {stage}")
+        html = html.replace(track, uri(track))
     audio = ROOT / "assets/audio"
     values = {
         "SFX_DATA": {p.stem: uri(p) for p in sorted((audio / "sfx").glob("*.mp3"))},

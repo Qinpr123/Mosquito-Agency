@@ -7,7 +7,8 @@
 
 const SFX_BASE = 'assets/audio/sfx/';
 const SFX_NAMES = ['hit', 'whiff', 'buzz_near', 'wrong', 'coin',
-                   'combo', 'clear', 'exhale', 'win', 'lose', 'hand_hit'];
+                   'combo', 'clear', 'exhale', 'win', 'lose', 'hand_hit',
+                   'desk_ring','mew0','mew1','mew2','cast_line','hook_latch','reel_in','air_shot','pulse_box'];
 
 // 单文件分享版会把音频以 data URI 注入到 window.SFX_DATA，这里优先用它
 function sfxSrc(name) {
@@ -188,6 +189,7 @@ attack = function () {
   const beforeSleep = sleep;
   const beforeId = attackId;
   _attackBase();
+  if (window.__hookMode || window.__gunMode || window.__beatMode) return;
   if (attackId === beforeId) return;   // 冷却中，没真打出去
 
   const hits = window.__hits || 0;
@@ -311,7 +313,7 @@ update = function (dt) {
   let ringTimer, ringBus, meowIndex=0, noiseBuffer;
   function stopRing(){
     clearTimeout(ringTimer);
-    if(ringBus){ringBus.disconnect();ringBus=null;}
+    if(ringBus){ringBus.stop();ringBus=null;}
   }
   function atPhone(){
     return window.__homeShowing && !document.hidden &&
@@ -363,36 +365,16 @@ update = function (dt) {
     }
     function meow(delay){
       if(!sfxThrottle('meow',650))return;
-      // 三种叫声共用鼻音起声和开口、收口的共振峰，音高与时长各自独立。
-      const [start,high,end,len]=[[520,920,455,.48],[420,735,360,.64],[630,1050,680,.31]][meowIndex++%3];
-      const t=now+delay,o=ctx.createOscillator(),v=ctx.createGain();
-      o.type='sawtooth';
-      o.frequency.setValueAtTime(start,t);
-      o.frequency.exponentialRampToValueAtTime(high,t+.26*len);
-      o.frequency.exponentialRampToValueAtTime(high*.92,t+.51*len);
-      o.frequency.exponentialRampToValueAtTime(end,t+len);
-      for(const [a,b,c,vol] of [[650,1220,550,.26],[2650,2120,970,.15],[3700,3420,2400,.055]]){
-        const f=ctx.createBiquadFilter(),g=ctx.createGain();
-        f.type='bandpass';f.Q.value=3;g.gain.value=vol;
-        f.frequency.setValueAtTime(a,t);
-        f.frequency.linearRampToValueAtTime(b,t+len*.35);
-        f.frequency.linearRampToValueAtTime(c,t+len*.88);
-        o.connect(f);f.connect(g);g.connect(v);
-      }
-      v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(1,t+.1*len);
-      v.gain.linearRampToValueAtTime(.82,t+.64*len);v.gain.linearRampToValueAtTime(0,t+len);
-      v.connect(output);o.start(t);o.stop(t+len);
+      const key='mew'+(meowIndex++%3);
+      setTimeout(()=>{if(window.__homeShowing&&!document.hidden)sfx(key,{vol:.69})},delay*1000);
     }
     switch(kind){
       case 'ring':
-        ringBus=ctx.createGain();ringBus.connect(SFX.master);output=ringBus;
-        for(const delay of [0,.41]){
-          for(let i=0;i<5;i++){
-            const hz=i%2?1180:920;
-            note(hz,hz*.993,delay+i*.053,.17,.077);
-            note(hz*2.42,hz*2.39,delay+i*.053,.08,.026);
-          }
-        }
+        ringBus=sfx('desk_ring',{vol:.63});
+        // The initial gesture also starts decoding. Retry only while the call is visible.
+        if(!ringBus)ringTimer=setTimeout(()=>{
+          if(atPhone())ringBus=sfx('desk_ring',{vol:.63});
+        },300);
         break;
       case 'answer':
         rustle(1750,0,.06,.34);note(380,125,0,.11,.24,'triangle');
@@ -417,6 +399,27 @@ update = function (dt) {
       case 'meow':meow(0);break;
     }
   }
+  // Sync to the actual animation cycle, including the adjusted palm speed.
+  function demoSound(event){
+    const tool=event.target;
+    if(!tool.matches('.preview-action .display-tool'))return;
+    const ms=parseFloat(getComputedStyle(tool).animationDuration)*1000;
+    const cues={
+      'palm-strike':[[.42,'hand_hit']],
+      'bench-cast':[[.26,'cast_line'],[.51,'reel_in']],
+      'bench-shot':[[.41,'air_shot']],
+      'bench-bounce':[[.40,'pulse_box'],[.70,'pulse_box']]
+    };
+    for(const [beat,name] of cues[event.animationName]||[]){
+      setTimeout(()=>{
+        if(tool.isConnected&&tool.offsetWidth&&!document.hidden&&window.__homeShowing&&!document.querySelector('#modal.open')){
+          sfx(name,{vol:.43,rate:beat===.70?1.25:1});
+        }
+      },ms*beat);
+    }
+  }
+  document.addEventListener('animationstart',demoSound);
+  document.addEventListener('animationiteration',demoSound);
   window.homeSound=play;
   window.stopOfficeRing=stopRing;
   const actions=[

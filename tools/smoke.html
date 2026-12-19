@@ -67,10 +67,15 @@ async function run(path, offline) {
     }
   }
   click('.archive-book .dh-brief-back');
-  const done = new Set();
+  const done = new Set(), tracks = new Set();
   for (const {id, nights} of w.__COMMISSIONS) {
     click('[data-client="' + id + '"]');
     check(d.querySelectorAll('.map-pin').length===5, id+' 地图关卡数错误');
+    check(d.querySelectorAll('.night-map [data-library]').length===3, '场景地图缺少导航');
+    click('.night-map [data-library="1"]');
+    click('.archive-book [data-library="2"]');
+    click('.archive-book [data-library="0"]');
+    check(visible('[data-map-night="'+nights[0]+'"]'), '图鉴返回后场景丢失');
     for (const no of nights) {
       click('[data-map-night="'+no+'"]');
       check(visible('.goal-page') && visible('.job-scroll'),'双页委托未展开');
@@ -83,7 +88,26 @@ async function run(path, offline) {
       const tool = w.__ALL_LEVELS.find(lv => lv.no === no).defaultTool;
       check(w.__currentLevel === no && w.__currentTool === tool && !w.__homeShowing, '进入关卡失败 L' + no);
       check(d.querySelector('#hit').offsetWidth, '缺少操作键 L' + no);
-      if (offline && no === 16) check(w.__beatData.audio.startsWith('data:audio/mpeg'), '缺少终章曲目');
+      if(tool === 'beat'){
+        const song = w.__beatData.audio;
+        check(song && !tracks.has(song), '曲目缺失或重复 L'+no);
+        if(offline) check(song.startsWith('data:audio/mpeg'), '离线曲目缺失 L'+no);
+        if (!tracks.size) {
+          await new Promise(resolve => setTimeout(resolve, 300));
+          w.dispatchEvent(new w.Event('touchstart'));
+          await nextFrame();
+          const bg = w.__bgmState();
+          check(bg.night.paused && bg.office.paused, '首次触摸重启了节拍关的环境音乐');
+        }
+        tracks.add(song);
+      }
+      if(tool === 'gun'){
+        const space = type => w.dispatchEvent(new w.KeyboardEvent(type,{code:'Space',key:' '}));
+        space('keydown');
+        check(w.__gunState().fireHeld,'空格按下未开火');
+        space('keyup');
+        check(!w.__gunState().fireHeld,'松开空格仍连射');
+      }
       click('header b');
       check(w.__homeShowing, '返回失败 L' + no);
       check(!errors.length, 'L' + no + ' ' + errors.join(', '));
@@ -92,6 +116,7 @@ async function run(path, offline) {
       done.add(no);
     }
   }
+  check(tracks.size===5, "节拍曲目数错误");
   check(done.size === 20, '有遗漏关卡');
   if (offline) check(!w.performance.getEntriesByType('resource').some(r => /^https?:/.test(r.name)), '离线包请求外部文件');
   log((offline ? '单文件' : '源码') + '通过 · 4 个委托人、20 关接单与返回');
