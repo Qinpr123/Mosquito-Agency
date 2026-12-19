@@ -84,7 +84,7 @@
     bedroom: {win: 'assets/art/ui/pass05/bedroom-win.webp', low: 'assets/art/ui/pass05/bedroom-low.webp', lose: 'assets/art/ui/pass05/bedroom-lose.webp'},
     livingroom: {win: 'assets/art/ui/pass05/livingroom-win.webp', low: 'assets/art/ui/pass05/livingroom-low.webp', lose: 'assets/art/ui/pass05/livingroom-lose.webp'},
     river: {win: 'assets/art/ui/pass05/river-win.webp', low: 'assets/art/ui/pass05/river-low.webp', lose: 'assets/art/ui/pass05/river-lose.webp'},
-    music: {win: 'assets/art/ui/pass05/music-win.webp', low: 'assets/art/ui/pass05/music-low.webp', lose: 'assets/art/ui/pass05/music-lose.webp'},
+    music: {win: 'assets/art/ui/pass08/music-win.webp', low: 'assets/art/ui/pass08/music-low.webp', lose: 'assets/art/ui/pass08/music-lose.webp'},
   };
 
   const ICONS = {

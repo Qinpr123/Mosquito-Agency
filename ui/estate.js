@@ -55,6 +55,23 @@
         transform-origin:${ox/7}% ${oy/3.94}%;transform:skewY(${undo}rad);background-image:url(${art[from]})"></i>
       </i>`;
   }
+  // Desks have their own alpha layer. The lower crop follows the foreground rail.
+  const counters = [null,'assets/art/ui/pass08/desk1.webp','assets/art/ui/pass08/desk2.webp',
+    'assets/art/ui/pass08/desk3.webp','assets/art/ui/pass08/desk4.webp'];
+  const deskSlots = [[257,179,40,32],[202,150,76,39],[216,149,57,46],
+                     [178,148,77,47],[220,202,93,49]];
+  function counter(desk,wall,door) {
+    const [dx,dy,dw,dh]=deskSlots[wall];
+    const narrow=wall===2 && door===2;
+    const x=narrow?222:dx, w=narrow?52:dw;
+    const lower=wall===0?'100% 100%,0 100%':'100% 83%,0 97%';
+    const mullion = wall===3 && door===3
+      ? 'linear-gradient(90deg,#000 43%,transparent 44% 48%,#000 49%)'
+      : wall===4 && door===4 ? 'linear-gradient(90deg,#000 12%,transparent 13% 16%,#000 17%)' : 'none';
+    return `<i class="counter" style="left:${x/7}%;top:${dy/3.94}%;width:${w/7}%;height:${dh/3.94}%;
+      clip-path:polygon(0 0,100% 0,${lower});mask-image:${mullion};background-image:url(${counters[desk]});
+      filter:brightness(${wall<3?1.12:.93}) saturate(.76) drop-shadow(1px 2px 2px #341e1499)"></i>`;
+  }
   function render(levels) {
     const [sign,door,desk,stairs,wall]=levels;
     const dst=rects[wall];
@@ -70,11 +87,10 @@
       }else html+=patch(door,rects[door][1],dst[1],'2% 1%,98% 1%,99% 94%,3% 99%');
       html+=patch(door,windows[door],windows[wall]);
     }
-    if(wall===0 && door===1 && desk===0){
+    // The glazed office illustration has a plain counter. Keep monitors visible at full upgrade.
+    if (desk && (desk!==door || desk===3 || wall!==door)) html+=counter(desk,wall,door);
+    else if (!desk && door===1) {
       html+=patch(0,[257,181,39,36],[256,182,42,35],'0 12%,58% 0,100% 7%,100% 89%,58% 100%,0 83%');
-    }else if(desk!==door) {
-      const [x,y,w,h]=rects[door][1], [sx,sy,sw,sh]=rects[door][2], [a,b,c,d]=dst[1];
-      html+=patch(desk,rects[desk][2],[a+(sx-x)*c/w,b+(sy-y)*d/h,sw*c/w,sh*d/h]);
     }
     if(stairs!==wall) {
       // Feather across both sloped edges, keeping the original landing and railing.

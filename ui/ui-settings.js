@@ -42,23 +42,6 @@
       '<div class="mfoot"><button id="backOffice" type="button">回到事务所</button></div>' +
     '</div>';
   main.appendChild(modal);
-  const themes = ['帆布','电台','手账'];
-  const themeRow = document.createElement('div');
-  themeRow.className = 'card-themes';
-  themeRow.setAttribute('role','group');
-  themeRow.setAttribute('aria-label','设置卡样式');
-  modal.querySelector('.mfoot').prepend(themeRow);
-  function changeTheme(i) {
-    modal.dataset.theme=String(i);
-    Array.from(themeRow.children).forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
-  }
-  themes.forEach((name,i)=>{
-    const button=document.createElement('button');
-    button.textContent=name;
-    button.onclick=()=>{cfg.theme=i;changeTheme(i);save();};
-    themeRow.appendChild(button);
-  });
-  changeTheme(themes[cfg.theme]?cfg.theme:0);
   modal.querySelectorAll('input[type=range]').forEach(input=>{
     input.setAttribute('aria-label',input.previousElementSibling.textContent);
     if (!input.nextElementSibling) input.insertAdjacentHTML('afterend','<span></span>');
@@ -68,6 +51,7 @@
       input.nextElementSibling.textContent=input.value;
     };
     input.addEventListener('input',paint);
+    input.addEventListener('change',()=>uiFeedback('tap',.83+Number(input.value)/300));
     queueMicrotask(paint);
   });
 
@@ -174,7 +158,7 @@
       soundToggle.textContent = sound ? '声音：开' : '声音：关';
       if (window.__bgmSetEnabled) window.__bgmSetEnabled(sound);
       if (window.__sfxSetEnabled) window.__sfxSetEnabled(sound);
-      if (sound && typeof sfx === 'function') sfx('coin', { vol: 0.35 });
+      if (sound) uiFeedback();
     };
   }
 

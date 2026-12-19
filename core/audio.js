@@ -8,8 +8,9 @@
 const SFX_BASE = 'assets/audio/sfx/';
 const SFX_NAMES = ['hit', 'whiff', 'buzz_near', 'wrong', 'coin',
                    'combo', 'clear', 'exhale', 'win', 'lose', 'hand_hit',
-                   'toy_bear','toy_bear_talk','toy_rabbit','toy_rabbit_talk','toy_duck','toy_duck_talk',
-                   'desk_ring','mew0','mew1','mew2','cast_line','hook_latch','reel_in','air_shot','pulse_box'];
+                   'plush_bear','plush_bear_talk','plush_rabbit','plush_rabbit_talk','plush_duck','plush_duck_talk',
+                   'desk_ring','mew0','mew1','mew2','cast_line','hook_latch','reel_in','night_shot','coin_shower',
+                   'beat_kick','beat_back','beat_tom','beat_lift','beat_hat'];
 
 // 单文件分享版会把音频以 data URI 注入到 window.SFX_DATA，这里优先用它
 function sfxSrc(name) {
@@ -68,12 +69,12 @@ function sfxUnlock() {
 
 // 每次点按都尝试恢复（切后台/来电后 iOS 会把 ctx 挂起）
 window.addEventListener('pointerdown', () => {
-  if (SFX.ctx && SFX.ctx.state === 'suspended' && sound) SFX.ctx.resume().catch(() => {});
+  if (!paused && SFX.ctx && SFX.ctx.state === 'suspended' && sound) SFX.ctx.resume().catch(() => {});
 }, { passive: true });
 
 // 播放一个音效。opts: vol / rate / pan / loop
 // Only real noise penalties trigger a toy. Let each character speak on its first hit.
-const toyVoices = {'小熊玩偶':'toy_bear','兔子玩偶':'toy_rabbit','小鸭玩偶':'toy_duck'};
+const toyVoices = {'小熊玩偶':'plush_bear','兔子玩偶':'plush_rabbit','小鸭玩偶':'plush_duck'};
 let toyVoice;
 window.soundToy = function(item) {
   const key = toyVoices[item.name];
@@ -82,12 +83,29 @@ window.soundToy = function(item) {
   item.talkNext = !item.talkNext;
   toyVoice = sfx(key + (item.talkNext ? '_talk' : ''), {vol:.86,pan:panOf(item.x)});
 };
-window.soundPurchase = function(){
-  if(!sound || SFX.muted)return;
-  for (const [ms, rate] of [[0,.82],[62,1.04],[126,1.25],[214,1.58]]) {
-    setTimeout(()=>sfx('coin',{rate,vol:ms === 214 ? .54 : .32}),ms);
-  }
-};
+window.soundPurchase = () => sfx('coin_shower',{vol:.87});
+
+// UI sounds must continue while the battle AudioContext is suspended.
+const uiClips = new Map(['tap','home','depart'].map(name=>{
+  const clip=new Audio(sfxSrc('ui_'+name));
+  clip.preload='auto';
+  return [name,clip];
+}));
+function uiFeedback(kind='tap', rate=1) {
+  if (!sound || SFX.muted || SFX._volume===0 || document.hidden) return;
+  const clip=uiClips.get(kind);
+  clip.volume=(SFX._volume ?? .9)*(kind==='tap' ? .44 : .57);
+  clip.playbackRate=rate;
+  clip.currentTime=0;
+  clip.play().catch(()=>{});
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,header b');
+  if(!el || el.disabled) return;
+  if(el.matches('header b,#backOffice,.res-house,#rsHome')) uiFeedback('home');
+  else if(el.matches('.dh-brief-go,#rsNext,#rsAgain')) uiFeedback('depart');
+  else if(el.matches('#dhGear,#setBtn,#pauseBtn,#mClose,#segSide button,#sound')) uiFeedback();
+},true);
 
 function sfx(name, opts = {}) {
   if (!sound || SFX.muted) return;         // sound 是主脚本里的全局开关
@@ -285,7 +303,7 @@ update = function (dt) {
   updateBiteLoop();
   updateBuzz();
   // 本波清空 → 清场音
-  if (enemies.length === 0 && kills > 0 && !SFX._cleared) {
+  if (!window.__beatMode && enemies.length === 0 && kills > 0 && !SFX._cleared) {
     SFX._cleared = true;
     sfx('clear', { vol: 0.6 });
   } else if (enemies.length > 0) {
@@ -427,13 +445,13 @@ update = function (dt) {
     const cues={
       'palm-strike':[[.42,'hand_hit']],
       'bench-cast':[[.26,'cast_line'],[.51,'reel_in']],
-      'bench-shot':[[.41,'air_shot']],
-      'bench-bounce':[[.40,'pulse_box'],[.70,'pulse_box']]
+      'bench-shot':[[.41,'night_shot']],
+      'bench-bounce':[[.40,'beat_kick'],[.70,'beat_back']]
     };
     for(const [beat,name] of cues[event.animationName]||[]){
       setTimeout(()=>{
         if(tool.isConnected&&tool.offsetWidth&&!document.hidden&&window.__homeShowing&&!document.querySelector('#modal.open')){
-          sfx(name,{vol:.43,rate:beat===.70?1.25:1});
+          sfx(name,{vol:.43,rate:1});
         }
       },ms*beat);
     }
@@ -444,7 +462,7 @@ update = function (dt) {
   window.stopOfficeRing=stopRing;
   const actions=[
     ['.office-cat','meow'],['.roof-book','book'],['.roof-tools','box'],
-    ['.ws-btn','tool'],['.branch,.sk-close','skill'],['.estate-pay,.sk-node','build'],
+    ['.ws-btn','tool'],['.branch,.sk-close','skill'],
     ['.estate-open,.estate-close,[data-part]','wood'],
     ['.dh-client,[data-library],[data-record],[data-bug],[data-profile],[data-visit],.map-pin,.dh-brief-back,.news-slip,.roof-back,.dh-cback','page']
   ];

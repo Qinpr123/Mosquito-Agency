@@ -184,6 +184,7 @@
   }
   function gunTone(kind) {
     if (typeof sound !== 'undefined' && !sound) return;
+    if (SFX._volume === 0) return;
     const c = audioCtxForGun();
     if (!c) return;
     try { if (c.state === 'suspended') c.resume(); } catch (e) {}
@@ -196,13 +197,13 @@
         o.frequency.setValueAtTime(f0, t0 + d0);
         o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + d0 + dur);
         g.gain.setValueAtTime(0.0001, t0 + d0);
-        g.gain.exponentialRampToValueAtTime(vol, t0 + d0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(vol * (SFX._volume ?? .9), t0 + d0 + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + d0 + dur);
         o.connect(g); g.connect(c.destination);
         o.start(t0 + d0); o.stop(t0 + d0 + dur + 0.03);
       };
       if (kind === 'shot') {
-        sfx('air_shot',{vol:.66});
+        sfx('night_shot',{vol:.70});
       } else if (kind === 'hit') {
         tone('sine', 760, 1240, 0.09, 0.05, 0.01);
         tone('triangle', 1240, 1720, 0.07, 0.022, 0.05);
@@ -244,8 +245,8 @@
       return '攻击型花蚊 · 寻找目标';
     }
     const nm = TYPE_NAME[e.type] || '蚊子';
-    if (e.type === 12) return '伪装蚊 · 假的!别打';
-    if (e.type === 13) return nm + ' · 极小 · 携碎片';
+    if (e.type === 12) return '伪装蚊 · 别打';
+    if (e.type === 13) return nm + ' · 携碎片';
     if (e.type === 2) return nm + (e.hp > 1 ? ' · 2 枪' : ' · 破甲');
     if (e.type === 1) return nm + ' · 乱窜';
     if (e.type === 3) return nm + ' · 闪光(近客户扣睡)';
@@ -670,9 +671,17 @@
       const retY = aimP0.y;
       const sightTime = b.sightTime || 0.16;
 
+      // Keep identification text only for the first three seconds of each approach.
+      function trackLabel(target) {
+        const distance = Math.hypot(target.x - camX, target.y - camY) * zoom;
+        if (!scope || distance > lensR * .87) target._labelAge = null;
+        else if (distance < lensR * .72 || target._labelAge != null) target._labelAge = (target._labelAge || 0) + dt;
+      }
       // —— 找茬发现：开镜镜片内一眼认出（含玩具真假/极小蚊显形）；裸眼需准星贴近停留才逐渐显形 ——
       for (const e of enemies) {
         if (e.dead || e._hitDecoy) continue;
+        // Reset only after leaving the focus area, so small aim jitter cannot restart a label.
+        trackLabel(e);
         if (e._foundT > 0) e._foundT = Math.max(0, e._foundT - dt);
         const d = Math.hypot(e.x - retX, e.y - retY);
         if (scope) {
@@ -700,6 +709,7 @@
         const aimP = aimWorld();
         for (const h of hiddenList) {
           if (h.found) continue;
+          trackLabel(h);
           if (scope) {
             const hx = (h.x - camX) * zoom, hy = (h.y - camY) * zoom;
             const inLens = Math.hypot(hx, hy) <= lensR;
@@ -741,58 +751,35 @@
 
   // ---------- 黑暗 + 夜视轮廓 + 声纹 + 小蚊清晰样式渲染 ----------
   // 常规视角：只画夜视轮廓（准星范围内）；不同蚊种用不同色调/特征区分
+  // Downsample the same sprites used by the scope, preserving shape but obscuring fine markings.
+  const thermalImages = new Map();
   function drawThermal(e, sx, sy, alpha, moving) {
     const st = TYPE_STYLE[e.type] || TYPE_STYLE[0];
-    const col = moving ? st.hot : st.col;
-    const glowBase = moving ? st.hotGlow : st.glow;
-    x.save();
-    x.translate(sx, sy);
-    x.globalAlpha = alpha;
-    const g = x.createRadialGradient(0, 0, 1, 0, 0, 17);
-    g.addColorStop(0, 'rgba(' + glowBase + ',' + (0.52 * alpha) + ')');
-    g.addColorStop(1, 'rgba(' + glowBase + ',0)');
-    x.fillStyle = g;
-    x.beginPath(); x.arc(0, 0, 17, 0, 7); x.fill();
-
-    x.save();
-    x.scale(st.sc * 0.95, st.sc * 0.95);
-    const ph = e.phase || 0;
-    const flap = Math.sin(visualTime * (moving ? 30 : 10) + ph);
-    x.strokeStyle = col;
-    x.fillStyle = 'rgba(120,220,230,.28)';
-    x.lineWidth = 1.35;
-    x.lineCap = 'round';
-    // 双翼
-    x.beginPath(); x.ellipse(-7, -4, 9, 3.4 + Math.abs(flap), -0.45, 0, 7); x.stroke();
-    x.beginPath(); x.ellipse(7, -4, 9, 3.4 + Math.abs(flap), 0.45, 0, 7); x.stroke();
-    // 身体与头
-    x.beginPath(); x.ellipse(0, 1, 4, 6.8, 0, 0, 7); x.fill(); x.stroke();
-    x.beginPath(); x.arc(0, -6, 3.4, 0, 7); x.fill(); x.stroke();
-    // 腿与口器
-    x.beginPath();
-    x.moveTo(-2, 5); x.lineTo(-8, 10);
-    x.moveTo(2, 5); x.lineTo(8, 10);
-    x.moveTo(0, 7); x.lineTo(0, 13);
-    x.stroke();
-    // 蚊种特征
-    if (e.type === 2) {
-      x.strokeStyle = 'rgba(255,228,160,.92)';
-      x.lineWidth = 1.5;
-      x.beginPath(); x.arc(0, 1, 9.2, -2.45, 2.45); x.stroke();
-      x.beginPath(); x.arc(0, 1, 11.2, -1.9, 1.9); x.stroke();
-    } else if (e.type === 3) {
-      const pl = 0.5 + 0.5 * Math.sin(visualTime * 10 + ph);
-      x.strokeStyle = 'rgba(255,138,100,' + (0.45 + 0.4 * pl) + ')';
-      x.lineWidth = 1.3;
-      x.beginPath(); x.arc(0, 1, 10.5 + pl * 1.5, 0, 7); x.stroke();
-      x.fillStyle = 'rgba(255,176,120,' + (0.6 + 0.35 * pl) + ')';
-      x.beginPath(); x.arc(0, 8.6, 1.8, 0, 7); x.fill();
-    } else if (e.type === 1) {
-      x.strokeStyle = 'rgba(255,238,210,.85)';
-      x.lineWidth = 1.3;
-      x.beginPath(); x.moveTo(-3.2, 0.5); x.lineTo(3.2, 0.5); x.stroke();
+    const img = ART_IMAGES[ART_KEY[e.type] || 'mosquito'];
+    if (!img?.naturalWidth) return;
+    let sprite=thermalImages.get(e.type);
+    if (!sprite) {
+      sprite=document.createElement('canvas');
+      sprite.width=sprite.height=24;
+      const c=sprite.getContext('2d');
+      const ratio=Math.sqrt(img.naturalWidth/img.naturalHeight);
+      const w=Math.min(21,17*ratio), h=Math.min(21,17/ratio);
+      c.drawImage(img,12-w/2,12-h/2,w,h);
+      c.globalCompositeOperation='source-in';
+      c.fillStyle=st.col;
+      c.fillRect(0,0,24,24);
+      thermalImages.set(e.type,sprite);
     }
-    x.restore();
+    const phase=visualTime*(moving?21:9)+(e.phase||0);
+    const size=(e.type===13 ? 28 : 58)*st.sc;
+    x.save();
+    x.translate(sx,sy);
+    x.rotate(e.type===12 ? -.16 : .12*Math.sin(phase*.26));
+    x.scale(1,1+.06*Math.cos(phase));
+    x.globalAlpha=alpha;
+    x.shadowColor=st.col;
+    x.shadowBlur=7;
+    x.drawImage(sprite,-size/2,-size/2,size,size);
     x.restore();
   }
 
@@ -1082,10 +1069,10 @@
     x.textAlign = 'left';
     x.textBaseline = 'middle';
     const mm = Math.floor(leftT / 60), ss = Math.floor(leftT % 60);
-    x.font = '14px NightRound,sans-serif';
+    x.font = '12px NightPlay,sans-serif';
     x.fillStyle = lowT ? '#ff9c86' : '#ffe6ab';
     x.fillText(hasTime ? ('限时 ' + mm + ':' + String(ss).padStart(2, '0')) : '清光蚊群', -57, 13);
-    x.font = '11.5px NightRound,sans-serif';
+    x.font = '12px NightPlay,sans-serif';
     let sub, subCol;
     if (atk) { sub = '花蚊来袭!'; subCol = '#ff9c86'; }
     else if (localLit) { sub = '爆炸照亮'; subCol = '#ffd08c'; }
@@ -1097,10 +1084,10 @@
       subCol = combo >= 2 ? '#ffe07a' : 'rgba(207,234,240,.86)';
     }
     x.fillStyle = subCol;
-    x.fillText(sub, -57, 42);
+    x.fillText(sub, -57, 42, 114);
 
     // 右：能量 / 强制充能
-    x.font = '11.5px NightRound,sans-serif';
+    x.font = '12px NightPlay,sans-serif';
     x.fillStyle = cooling ? '#ffb29c' : lowE ? '#ffcf8a' : '#cfeeff';
     x.fillText(cooling ? '强制充能' : '能量', -57, 70);
     x.textAlign = 'right';
@@ -1484,7 +1471,8 @@
           x.fillStyle = g;
           x.beginPath(); x.arc(p.x, p.y, 30, 0, 7); x.fill();
           drawHiddenIcon(h.relic?'vinyl':h.kind, p.x, p.y, 15, 0.95);
-          x.font = 'bold 11px "Microsoft YaHei",system-ui';
+          x.globalAlpha = h._labelAge == null ? 0 : Math.max(0, Math.min(1, (3 - h._labelAge) / .55));
+          x.font = '12px NightPlay,sans-serif';
           x.textAlign = 'center';
           x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(14,9,4,.9)';
           const lbl = h.relic?'唱片碎片':h.name;
@@ -1555,16 +1543,19 @@
         drawDetailedMosquito(e, p.x, p.y, drawScale(e), 1);
         if (e._ripple > 0) drawSoundRipple(e, p.x, p.y, 0.85);
         // 镜片内蚊种标签；玩具蚊标出塑料反光/无翅膜
-        const lbl = typeLabel(e);
-        const col = isToy(e) ? '#ffd9a0' : isTiny(e) ? '#c8fff8' : e.type === 2 ? '#ffe6a6' : e.type === 3 ? '#ffc0a4' : e.type === 1 ? '#ffe0b0' : '#c9f8f4';
-        x.save();
-        x.font = 'bold 11px "Microsoft YaHei",system-ui';
-        x.textAlign = 'center';
-        x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,10,16,.9)';
-        x.strokeText(lbl, p.x, p.y - 34);
-        x.fillStyle = col;
-        x.fillText(lbl, p.x, p.y - 34);
-        x.restore();
+        if (e._labelAge != null && e._labelAge < 3) {
+          const lbl = typeLabel(e);
+          const col = isToy(e) ? '#ffd9a0' : isTiny(e) ? '#c8fff8' : e.type === 2 ? '#ffe6a6' : e.type === 3 ? '#ffc0a4' : e.type === 1 ? '#ffe0b0' : '#c9f8f4';
+          x.save();
+          x.globalAlpha = Math.min(1, (3 - e._labelAge) / .55);
+          x.font = '12px NightPlay, sans-serif';
+          x.textAlign = 'center';
+          x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,10,16,.9)';
+          x.strokeText(lbl, p.x, p.y - 34);
+          x.fillStyle = col;
+          x.fillText(lbl, p.x, p.y - 34);
+          x.restore();
+        }
         if (isToy(e)) {
           // 开镜辨识：伪装蚊外画一圈静止虚线圈 + 白描边，提示别打（静止不动）
           x.save();
@@ -1580,19 +1571,11 @@
         if (e._foundT > 0) drawBracket(p.x, p.y, isToy(e) ? '#ffd9a0' : '#9df3e6', 24);
       } else {
         if (isAttacking(e)) continue;
-        // 极细小蚊裸眼几乎看不见：只在视野圈内留一个几乎忽略的小脏点
+        const dist = Math.hypot(e.x - retX, e.y - retY);
         if (isTiny(e)) {
-          const dist = Math.hypot(e.x - retX, e.y - retY);
-          if (dist <= vR) {
-            x.save();
-            x.globalAlpha = 0.16 + 0.05 * Math.sin(visualTime * 2 + (e.phase || 0));
-            x.fillStyle = '#9fb8b4';
-            x.beginPath(); x.arc(p.x, p.y, 1.2, 0, 7); x.fill();
-            x.restore();
-          }
+          if (dist <= vR) drawThermal(e,p.x,p.y,.30*(1-dist/vR),moving);
           continue;
         }
-        const dist = Math.hypot(e.x - retX, e.y - retY);
         if (dist > vR) continue;
         // 轮廓按“准星停留时间”渐显：快速扫过只留很淡的残影，停住盯一会儿才清晰圈定
         const dwell = e._found ? 1 : Math.max(0, Math.min(1, (e._scanT || 0) / (b.sightTime || 0.5)));
@@ -1603,16 +1586,6 @@
         drawThermal(e, p.x, p.y, alpha, moving);
         if (e._foundT > 0) {
           drawBracket(p.x, p.y, '#9df3e6', 18);
-          // 裸眼只认出"蚊子"，蚊型要开镜才分得清
-          const lbl = '蚊子';
-          x.save();
-          x.font = 'bold 11px "Microsoft YaHei",system-ui';
-          x.textAlign = 'center';
-          x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,10,16,.88)';
-          x.strokeText(lbl, p.x, p.y - 30);
-          x.fillStyle = '#bff7ee';
-          x.fillText(lbl, p.x, p.y - 30);
-          x.restore();
         }
       }
     }
@@ -1667,16 +1640,18 @@
         x.beginPath(); x.arc(camX, camY, 60 + pr * 180, 0, 7); x.stroke();
         x.globalAlpha = 1;
       }
-      // 提示文字（镜内上缘）
-      x.font = 'bold 14px "Microsoft YaHei",system-ui';
-      x.textAlign = 'center';
-      x.lineJoin = 'round'; x.lineWidth = 4; x.strokeStyle = 'rgba(4,10,16,.9)';
-      if (t < 10) {
-      x.globalAlpha *= (.65+.35*Math.cos(t*4))*Math.min(1,10-t);
-      const tip = scopeLock > 0 ? ('充能中 ' + scopeLock.toFixed(1) + 's') : cooldown > 0 ? '枪口冷却中…' : (scopeEnergy <= 20 ? '能量偏低 · 退出即充能' : '点准星键退镜 · 按「射」射击');
-      x.strokeText(tip, camX, camY - Math.min(lensR - 26, 218));
-      x.fillStyle = '#d9f6f7';
-      x.fillText(tip, camX, camY - Math.min(lensR - 26, 218));
+      // 镜头靠上时把操作提示放在下沿，避开波次和教学提示。
+      const offset = Math.min(lensR - 26, 218);
+      const tipY = camY - offset >= 160 ? camY - offset : Math.min(506, camY + offset);
+      if (t < 10 && Math.abs(tipY - camY) > 128) {
+        x.font = '12px NightPlay,sans-serif';
+        x.textAlign = 'center';
+        x.lineJoin = 'round'; x.lineWidth = 4; x.strokeStyle = 'rgba(4,10,16,.9)';
+        x.globalAlpha *= (.65+.35*Math.cos(t*4))*Math.min(1,10-t);
+        const tip = scopeLock > 0 ? ('充能中 ' + scopeLock.toFixed(1) + 's') : cooldown > 0 ? '枪口冷却中…' : (scopeEnergy <= 20 ? '能量偏低 · 退出即充能' : '点准星键退镜 · 按「射」射击');
+        x.strokeText(tip, camX, tipY);
+        x.fillStyle = '#d9f6f7';
+        x.fillText(tip, camX, tipY);
       }
       x.textAlign = 'left';
       x.restore();

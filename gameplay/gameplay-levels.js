@@ -374,7 +374,7 @@
       noises: [
         { name: '小熊玩偶', x: 333, y: 156, r: 34, sleep: 6, kind: 'toy' },
         { name: '兔子玩偶', x: 462, y: 206, r: 30, sleep: 6, kind: 'toy' },
-        { name: '小鸭玩偶', x: 572, y: 168, r: 30, sleep: 6, kind: 'toy' },
+        { name: '小鸭玩偶', x: 593, y: 159, r: 30, sleep: 6, kind: 'toy' },
         { name: '遥控器', x: 713, y: 388, r: 30, sleep: 8, kind: 'remote' },
       ],
       goals: [
@@ -412,7 +412,7 @@
       noises: [
         { name: '小熊玩偶', x: 333, y: 156, r: 34, sleep: 6, kind: 'toy' },
         { name: '兔子玩偶', x: 462, y: 206, r: 30, sleep: 6, kind: 'toy' },
-        { name: '小鸭玩偶', x: 572, y: 168, r: 30, sleep: 6, kind: 'toy' },
+        { name: '小鸭玩偶', x: 593, y: 159, r: 30, sleep: 6, kind: 'toy' },
         { name: '遥控器', x: 713, y: 388, r: 30, sleep: 8, kind: 'remote' },
       ],
       goals: [
@@ -440,7 +440,7 @@
       metaL: '3 波 · 14 只 · 限时 90 秒',
       metaR: '裸眼/开镜 双模式 / 伪装蚊 / 极细小蚊',
       intro: '全城熄灯，客厅漆黑：90 秒清光 14 只；裸眼摸索、点准星键开镜看清再射；伪装蚊、小脏点都要开镜辨；炸弹离客户远打爆可照明',
-      brief: ['点准星键开镜：看清真假蚊/极细小蚊，但耗能且视野窄；松「瞄」裸眼连射但瞄不准，打空会惊飞附近蚊子', '伪装蚊（假的）别打，会扣睡眠还得结算赔钱、打烂的假蚊留在原地；裸眼只认得出「蚊子」、蚊型要开镜辨；红环攻击型花蚊扑人前先出声纹；装甲蚊要补一枪；书架暗格下沿有前夜拍落的唱片碎片'],
+      brief: ['点准星键开镜：看清真假蚊/极细小蚊，但耗能且视野窄；松「瞄」裸眼连射但瞄不准，打空会惊飞附近蚊子', '伪装蚊（假的）别打，会扣睡眠还得结算赔钱、打烂的假蚊留在原地；裸眼只能看见模糊轮廓、蚊型要开镜辨；红环攻击型花蚊扑人前先出声纹；装甲蚊要补一枪；书架暗格下沿有前夜拍落的唱片碎片'],
       bgKey: 'livingroom',
       mask: 'none',
       maskActive: false,
@@ -452,7 +452,7 @@
       noises: [
         { name: '小熊玩偶', x: 333, y: 156, r: 34, sleep: 6, kind: 'toy' },
         { name: '兔子玩偶', x: 462, y: 206, r: 30, sleep: 6, kind: 'toy' },
-        { name: '小鸭玩偶', x: 572, y: 168, r: 30, sleep: 6, kind: 'toy' },
+        { name: '小鸭玩偶', x: 593, y: 159, r: 30, sleep: 6, kind: 'toy' },
         { name: '遥控器', x: 713, y: 388, r: 30, sleep: 8, kind: 'remote' },
       ],
       obstacles: [
@@ -492,7 +492,7 @@
       metaL: '3 波 · 16 只 · 限时 110 秒',
       metaR: '伪装蚊/极小蚊更多 / 装甲补枪 / 炸弹诱光',
       intro: '凌晨两点，回到客厅：110 秒清光 16 只；伪装蚊和小脏点变多，先开镜扫一圈再射；装甲蚊要补一枪',
-      brief: ['点准星键开镜辨真假蚊、看极细小蚊；裸眼只认得出「蚊子」，打空会惊飞附近蚊子', '伪装蚊别打，扣睡眠还要结算赔钱；装甲蚊补一枪；炸弹蚊引爆的光会把附近蚊子吸引过去；红环攻击型花蚊抢打'],
+      brief: ['点准星键开镜辨真假蚊、看极细小蚊；裸眼只能看见模糊轮廓，打空会惊飞附近蚊子', '伪装蚊别打，扣睡眠还要结算赔钱；装甲蚊补一枪；炸弹蚊引爆的光会把附近蚊子吸引过去；红环攻击型花蚊抢打'],
       bgKey: 'livingroom',
       mask: 'none',
       maskActive: false,
@@ -1151,7 +1151,7 @@
         // 发声玩偶：钩中拖回会被拉响、然后放回原位
         { name: '小熊玩偶', x: 333, y: 156, r: 20, noise: true, sleep: 6, kind: 'toy' },
         { name: '兔子玩偶', x: 462, y: 206, r: 18, noise: true, sleep: 6, kind: 'toy' },
-        { name: '小鸭玩偶', x: 572, y: 168, r: 18, noise: true, sleep: 6, kind: 'toy' },
+        { name: '小鸭玩偶', x: 593, y: 159, r: 18, noise: true, sleep: 6, kind: 'toy' },
         { name: '遥控器', x: 713, y: 388, r: 16, noise: true, sleep: 8, kind: 'remote' },
         // 普通杂物：能钩，但没用、又重
         { name: '纸箱', x: 250, y: 432, r: 22 },
@@ -1756,7 +1756,7 @@
       c.save();
       c.textAlign = 'center';
       const hint = t < 5 && !window.__gunMode ? (.66+.31*Math.cos(t*5))*Math.min(1,(5-t)*2) : 0;
-      c.globalAlpha = lit ? 1 : 0.53 * hint;
+      c.globalAlpha = lit ? 1 : window.__gunMode ? 0 : .42 + .23*Math.cos(t*3.8);
       c.strokeStyle = lit ? '#ff6b5e' : (n.kind === 'remote' ? '#ff9d6d' : '#ffb17a');
       c.lineWidth = lit ? 3.5 : 2;
       c.setLineDash(lit ? [] : [5, 5]);
@@ -2299,7 +2299,7 @@
       };
       veil.innerHTML=`<div class="job-sheet spread-job" role="dialog" aria-modal="true" aria-label="委托详情">
         <div class="book-leaf">
-          <div class="job-head"><button class="dh-brief-back">‹ ${returnToMap?'地图':fromHome?'天台':'返回'}</button><strong>${lv.title}</strong><span>${jobNumber(lv.no)}/${ORDER_CHAIN.length}</span></div>
+          <div class="job-head"><button class="dh-brief-back">‹ ${returnToMap?'地图':fromHome?'事务所':'返回'}</button><strong>${lv.title}</strong><span>${jobNumber(lv.no)}/${ORDER_CHAIN.length}</span></div>
           <div class="book-photo"><img alt="${comm.name} 第${lv.night}夜" src="${scene}">
             ${(lv.no===5||lv.no===17)?'<i class="shelf-risk">玩偶</i><i class="remote-risk">遥控器</i>':''}
             <small>${lv.metaL}</small>

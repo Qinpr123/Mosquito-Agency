@@ -128,6 +128,8 @@
   function beep(freq, dur, vol, type, slideTo, delay) {
     if (!soundOn()) return;
     // Keep timing feedback audible under the score.
+    vol *= (SFX._volume ?? .9);
+    if (vol <= 0) return;
     if (hasMusic && !musicFailed && T >= 0) vol *= 0.48;
     const c = audioCtx();
     if (!c) return;
@@ -152,15 +154,19 @@
     const seq = CALL_MOTIFS[type] || CALL_MOTIFS.single;
     for (const n of seq) beep(n[0], 0.11, 0.03, 'triangle', null, n[1]);
   }
-  function toneOk(perfect, holdStart) {
-    if (holdStart) { beep(520, 0.09, 0.048, 'triangle', 660); return; }
-    if (perfect) { beep(784, 0.1, 0.065, 'sine', 1175); beep(1175, 0.12, 0.032, 'triangle', 1568); }
-    else beep(660, 0.09, 0.05, 'sine', 880);
+  // Trigger drums on the judged subdivisions, including the inner steps of a phrase.
+  function drumHit(st, perfect) {
+    const sec=sections[st.phrase.sec];
+    const eighth=Math.round(2*(st.at-sec.startT)/sec.beatLen);
+    // The introductory score lands on beats 2, 4, 6... Alternate kick and backbeat there.
+    const pattern = ['back','lift','tom','lift','kick','tom','back','lift'];
+    const drum=st.kind==='hold' ? 'tom' : pattern[eighth & 7];
+    sfx('beat_'+drum,{vol:perfect ? .74 : .54,rate:1+.026*st.dev});
+    if (perfect) sfx('beat_hat',{vol:.17,rate:1+.04*st.dev});
   }
   function toneHoldDone() {
-    beep(523, 0.09, 0.05, 'triangle');
-    beep(784, 0.1, 0.05, 'triangle', null, 0.07);
-    beep(1047, 0.16, 0.042, 'triangle', null, 0.14);
+    sfx('beat_lift',{vol:.65});
+    sfx('beat_hat',{vol:.24});
   }
   function toneJoin() {
     beep(523, 0.1, 0.042, 'triangle');
@@ -669,7 +675,6 @@
     audioCtx();
     if (holding) return;
     if (T < -0.08) return; // 起拍倒数内不惩罚误触
-    sfx('pulse_box',{vol:.5,rate:1+selected*.125});
     const mods = modsNow();
     const good = Math.max(B.goodWindow || 0.18, 0.20) * mods.windowMul;
     const perfect = Math.max(B.perfectWindow || 0.09, 0.10) * mods.windowMul;
@@ -704,6 +709,7 @@
   }
 
   function hitStep(st, perfect) {
+    drumHit(st,perfect);
     const ph = st.phrase;
     const mods = modsNow();
     const sec = sections[ph.sec];
@@ -720,7 +726,6 @@
         endT: st.at + (st.holdBeats || 2) * sec.beatLen * mods.holdMul,
       };
       ph.status = 'active';
-      toneOk(perfect, true);
       pop(p.x, p.y - 84, '按住', '#9fffe6', 0.7);
       addRing(p.x, p.y - 42, col, 14, 46, 0.32, 3.2, 0.9);
       burstAt(p.x, p.y - 44, 6, col, false);
@@ -739,7 +744,6 @@
     if (ph.type === 'armor' && st.kind === 'armor1') {
       ph.status = 'active';
       ph.firstDone = true;
-      toneOk(perfect);
       pop(p.x, p.y - 84, '装甲裂开', '#bfe6ff', 0.62);
       addRing(p.x, p.y - 42, col, 14, 48, 0.3, 3.4, 0.9);
       burstAt(p.x, p.y - 44, 9, '#bfe6ff', false);
@@ -767,7 +771,6 @@
         ph.splitDone = true;
         ph.splitT = T;
         const tp = layout[ph.to] || p;
-        toneOk(perfect);
         pop(p.x, p.y - 84, '分裂 · 飞向另一台', '#ff9ad0', 0.72);
         addRing(p.x, p.y - 42, col, 12, 46, 0.28, 3, 0.85);
         addRing(tp.x, tp.y - 42, col, 12, 46, 0.34, 3, 0.85, 0.14);
@@ -777,7 +780,6 @@
         say('分裂蚊一分为二飞向另一台！准备跟拍两下');
         return;
       }
-      toneOk(perfect);
       pop(p.x, p.y - 82, perfect ? '★ 完美' : '合格', perfect ? '#ffe08a' : '#c8f6d0', 0.5);
       addRing(p.x, p.y - 42, col, 12, 40, 0.26, 2.6, 0.8);
       burstAt(p.x + 4, p.y - 46, 5, col, false);
@@ -836,7 +838,6 @@
     kills += count;
     const gain = Math.max(1, Math.round(count * (B.coinBase || 1) * mods.coinMul));
     coins += gain;
-    if (!isHold) toneOk(perfect);
     const txt = count > 1 ? (perfect ? '完美群吞' : '群吞') + ' +' + gain : (perfect ? '★ 完美' : '合格') + ' +' + gain;
     pop(p.x, p.y - 84, txt, perfect ? '#ffe08a' : '#c8f6d0', 0.64);
     addRing(p.x, p.y - 42, col, 14, 56, 0.4, 3.6, 0.95);

@@ -1,0 +1,25 @@
+{
+  "tool": "image_gen",
+  "images": [
+    {
+      "name": "cat",
+      "prompt": "Extract only the original sitting orange cat clerk holding a letter in both paws. Exactly preserve its face and proportions, blue scarf, brown outline and paper, tail and paws as drawn in the reference. No white sticker outline, no text, remove background, bubble, floor, shadows, environment. Isolated sprite cut out with transparent background, clean anti-aliased edge."
+    },
+    {
+      "name": "desk",
+      "prompt": "A clean game sprite atlas with four separate small reception counters arranged in a strict 2x2 grid equal cells, landscape aspect 3:2, transparent background. Each item isolated with breathing space. Consistent viewing angle for all 4: ONLY a straight-on front view of the back of the desk as seen by a customer through a shop window, eye level, looking very slightly down upon it. Each desk is horizontal across, twice as wide as high. Warm lamplit muted ochre, hand-painted soft gouache storybook style for a small Chinese office game at night, subtly textured, delicate dark warm outlines and soft shadows ON the furniture. Upper left: simple rustic warm pine desk with a small vintage lit lamp on the left. Upper right: deeper brown polished oak reception counter with a tiny cash box on top. Lower left: warm brown wooden desk with TWO clearly separate dark blue computer monitors facing us, golden highlights, small keyboard. Lower right: cream marble luxury reception counter with brushed gold metal trim and a tiny plant. No floors or bases, no walls, no glass, no backdrop, no other props, no writing, no labels."
+    },
+    {
+      "name": "radio",
+      "prompt": "Precisely isolate this blue and gold retro radio game panel on a truly transparent background, keeping its rounded navy enamel case, gold inset rim, screws and vent slots untouched. Remove everything else outside the case and everything overlapping it (leaves, vines, lights, lamp, books, rope and tabletop). Change the large blank inset purple screen to a soft light watery sky BLUE #a5d5eb with very subtle painted texture. Keep that blue area opaque, completely blank, no text or controls. Flat front view exactly like original, single full device, uncut, almost fills 4:3 canvas, small transparent margin."
+    },
+    {
+      "name": "paper",
+      "prompt": "An isolated horizontal blank sheet of thin vintage newsprint for the reading pane of a cozy Chinese hand-illustrated night shift game. Landscape aspect 1.5:1, flat overhead orthographic, perfectly axis-aligned. Broad pale warm gray ivory recycled paper with very faint newspaper ink ghost printing in indistinct columns barely visible through the back, faint central fold crease and slight horizontal crease, natural paper fiber and ink grain. A few thin misregistered stacked sheets behind visible only at left and bottom, finely uneven paper-cut edges. All corners flat and intact, NO folded corners. Keep entire front blank for readable text to be typeset by the game. No markings, no rules, no letters, no other objects, no burn marks, no rolled edges. Sheet should nearly fill canvas. Transparent outside edge."
+    },
+    {
+      "name": "portraits",
+      "prompt": "Draw ONE extra-wide 3:1 triptych (three equally wide square full bleed illustrations in a single horizontal row absolutely no borders or gaps) for three end states of a Chinese storybook game. Use first two reference pictures ONLY as painting style references — loose warm hand-drawn editorial gouache, visible chalk grain and dry pencil contours, simple shapes, soft almond eyes with dark irises, warm amber light against cooler slate, minimal rounded face details. All 3 panels depict ONLY the same 31 year old Chinese male rooftop singer from reference three with messy black hair, big charcoal headphones, brown sweatshirt, olive easy chair, soft lights and dark night sky. Redesign his face and rendering away from anime to look like an ordinary adult in a Chinese illustrated storybook. Slightly broader adult face, reduce eye size, no sparkly highlights, no glossy gradients. 3 distinct states left to right: 1 sleeping deeply in armchair, eyes closed peaceful smile; 2 fitful doze, brows slightly furrowed, eyes closed, hand holding one earcup; 3 awake after bad night, tired and disappointed rubbing forehead, eyes open, frown. Heads and shoulders big, centered in EACH third, face in upper center of each panel. No writing or decoration."
+    }
+  ]
+}

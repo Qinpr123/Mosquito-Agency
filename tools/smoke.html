@@ -31,18 +31,14 @@ async function run(path, offline) {
   const visible = selector => d.querySelector(selector).offsetWidth > 0;
   check(!visible('.dh-workshop') && !visible('.dh-dispatch'), '首页列表意外展开');
   click('#dhGear');
-  const themes=d.querySelectorAll('#modal .card-themes button');
-  check(themes.length===3, '设置卡数量错误');
-  const initial=d.querySelector('#modal').dataset.theme;
-  for(const [i,button] of themes.entries()) {
-    check(button.offsetWidth && button.offsetHeight, '设置卡切换被隐藏');
-    button.click();
-    check(d.querySelector('#modal').dataset.theme===String(i), '设置卡切换失败');
-  }
-  themes[initial].click();
+  check(visible('#modal .mcard') && !d.querySelector('.card-themes'), '电台设置未生效');
+  check(w.getComputedStyle(d.querySelector('#modal .mcard')).backgroundImage !== 'none','设置卡缺少底图');
   click('#mClose');
   if(offline) for(const toy of ['bear','rabbit','duck']){
-    for(const suffix of ['','_talk']) check(w.SFX_DATA['toy_'+toy+suffix]?.startsWith('data:audio/mpeg'), '玩偶声音缺失 '+toy+suffix);
+    for(const suffix of ['','_talk']) check(w.SFX_DATA['plush_'+toy+suffix]?.startsWith('data:audio/mpeg'), '玩偶声音缺失 '+toy+suffix);
+  }
+  if(offline) for(const name of ['night_shot','ui_tap','ui_home','ui_depart','coin_shower','beat_kick','beat_back','beat_tom','beat_lift','beat_hat']){
+    check(w.SFX_DATA[name]?.startsWith('data:audio/mpeg'), '音效未打包 '+name);
   }
   click('.roof-tools');
   check(visible('.dh-workshop') && !visible('.dh-dispatch'), '工具间应单独显示');
