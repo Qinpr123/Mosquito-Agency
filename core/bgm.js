@@ -109,6 +109,19 @@
   };
   window.__bgmSetEnabled = function (v) { enabled = !!v; if (suppressed) return; syncEnabled(); };
   window.__bgmResetOffice = function () { play('office'); };
+  // 暂停/设置时停 BGM：立即静音并暂停两条轨；恢复时按 enabled/suppressed 重新起播
+  let pausedForGame = false;
+  window.__bgmPause = function () {
+    pausedForGame = true;
+    try { if (tracks.office.src) { tracks.office.volume = 0; tracks.office.pause(); } } catch (e) {}
+    try { if (tracks.night.src) { tracks.night.volume = 0; tracks.night.pause(); } } catch (e) {}
+  };
+  window.__bgmResume = function () {
+    if (!pausedForGame) return;
+    pausedForGame = false;
+    if (!enabled || suppressed) return;
+    play(cur);
+  };
   window.__bgmSetVolume = function (v) {
     BASE = Math.max(0, Math.min(1, Number(v) || 0));
     try { localStorage.setItem('mosq.bgmVol', String(BASE)); } catch (e) {}

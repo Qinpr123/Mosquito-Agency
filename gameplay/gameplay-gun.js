@@ -1,19 +1,64 @@
 // 夜视蚊枪：停电夜专属工具
-// 常规视角初始夜视范围较小；会飞的蚊子偶尔自然飞过发声物旁，出保护圈才可打，圈内开火会误击发声物
-// 隐身蚊静止拟态，常规视角只剩极淡折射雾晕与偶发微光，准星停留可识别、放大镜片看破拟态
-// 按「射」一次放大，只有镜片内的小蚊清晰可见（复用已有素材）并看破拟态，再按「射」开火；放大耗电，耗尽自动冷却
-// 最后一波有攻击型花蚊带红环预警扑向客户，需优先打掉；打偏会惊飞附近蚊子；本夜限时清光 12 只
+// 双模式：摇杆=准星。点「瞄」开镜（放大清晰、辨真假/见极细小蚊、视野受限、耗能 17/秒，满电约 6 秒够看清找目标）；
+// 再点退镜裸眼（准星小而抖、看不清真假、极细小蚊不可见不可打、视野只剩小圈轮廓）。
+// 「射」连射（裸眼 17ms 间隔耗 5/发，开镜 13ms 间隔耗 6/发）；能量打空自动退镜并强制充能 1.2s，收镜回能 12/秒，击杀真蚊回 4。
+// 伪装蚊（真假蚊外观一致，仅开镜可见一圈白色描边区分，钉在陈设上纹丝不动）打中=报警器尖叫扣睡眠+赔钱；极细小蚊只携碎片不攻击、必开镜才可见可打。
+// 打空惊飞附近蚊子；炸弹蚊爆炸杀附近并照亮更大一片，蚊子短暂被光吸引；本夜限时清光
 (function () {
   const G = () => CONFIG.gun;
   const B = () => CONFIG.blackout || {};
   const gunMods = () => (window.__toolMods && window.__toolMods.gun) || { moveMul: 1, visionAdd: 0, hitRadiusAdd: 0, scareAdd: 0, scopeMaxAdd: 0 };
   const gunMaxEnergy = () => (G().scopeMax || 100) + (gunMods().scopeMaxAdd || 0);
-  const isDark = (e) => !!(e && (e._dark || e.type === 8));
+  const isDark = (e) => !!(e && e._dark);
   const isAttacking = (e) => !!(e && e._attacker && e._atkMode && e._atkMode !== 'idle');
+  const isToy = (e) => !!(e && e.type === 12);   // 伪装蚊：真假蚊外观一致，静止贴在陈设上，开镜细看才辨真假
+  const isTiny = (e) => !!(e && e.type === 13);  // 极细小蚊：裸眼几乎不可见，开镜才显形
   const enemyMoving = (e) => (e.state !== 'hide' && !(e._gap && e.state === 'gap')) || !!e._moving || !!e._noise || !!e._roamObs || isAttacking(e) || (e._dark && e.type === 1);
-  // 隐身蚊拟态期在常规夜视里几乎不可见（仅极淡折射疑点）；被惊飞/换位时短暂显形；放大镜片下始终清晰
-  const stealthExposed = (e) => e.type !== 8 || !e._cloak || e._moving || e.state === 'startled';
-  const ART_KEY = { 0: 'mosquito', 1: 'flower', 2: 'armor', 3: 'bomb' };
+  // 极细小蚊在裸眼里几乎看不见：只有很淡的一点，且只有在视野圈内
+  const tinyHipVisible = (e) => false;
+  const ART_KEY = { 0: 'mosquito', 1: 'flower', 2: 'armor', 3: 'bomb', 12: 'mosquito' };   // 伪装蚊复用家蚊素材，仅多一圈白描边
+
+  // 伪装蚊辨识：在蚊子轮廓外描一圈白（基于像素 alpha，不描到透明区域内侧）。仅在首次构建时读一次像素，之后缓存复用。
+  let _decoyOutline = undefined;   // undefined=未构建；null=素材未就绪待重建；对象=已缓存
+  function buildDecoyOutline() {
+    const img = (typeof ART_IMAGES !== 'undefined') ? ART_IMAGES['mosquito'] : null;
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    try {
+      const aspect = img.naturalWidth / img.naturalHeight;
+      const W0 = 120, H0 = Math.round(W0 / aspect), pad = 10;
+      const cw = W0 + pad * 2, ch = H0 + pad * 2;
+      const oc = document.createElement('canvas'); oc.width = cw; oc.height = ch;
+      const og = oc.getContext('2d', { willReadFrequently: true });
+      og.drawImage(img, pad, pad, W0, H0);
+      const d = og.getImageData(0, 0, cw, ch);
+      const a = d.data, N = cw * ch;
+      const mask = new Uint8Array(N), ring = new Uint8Array(N);
+      for (let i = 0; i < N; i++) mask[i] = a[i * 4 + 3] > 96 ? 1 : 0;   // 仅不透明像素作为轮廓主体
+      const R = 3;
+      for (let y = 0; y < ch; y++) for (let xx = 0; xx < cw; xx++) {
+        const i = y * cw + xx; if (mask[i]) continue;
+        let hit = false;
+        for (let yy = -R; yy <= R && !hit; yy++) for (let xxx = -R; xxx <= R; xxx++) {
+          if (xxx * xxx + yy * yy > R * R) continue;
+          const nx2 = xx + xxx, ny2 = y + yy; if (nx2 < 0 || ny2 < 0 || nx2 >= cw || ny2 >= ch) continue;
+          if (mask[ny2 * cw + nx2]) { hit = true; break; }
+        }
+        if (hit) ring[i] = 1;
+      }
+      const id = og.createImageData(cw, ch), od = id.data;
+      for (let i = 0; i < N; i++) { if (ring[i]) { const p = i * 4; od[p] = 255; od[p + 1] = 255; od[p + 2] = 255; od[p + 3] = 235; } }
+      og.putImageData(id, 0, 0);
+      return { canvas: oc, cw, ch, W0, H0 };
+    } catch (err) { return null; }
+  }
+  function strokeDecoyOutline(cx, cy, w, h) {
+    if (_decoyOutline === undefined || _decoyOutline === null) _decoyOutline = buildDecoyOutline();
+    const c = _decoyOutline; if (!c) return;
+    const dw = w * (c.cw / c.W0), dh = h * (c.ch / c.H0);
+    x.save(); x.globalAlpha = 0.92;
+    x.drawImage(c.canvas, cx - dw / 2, cy - dh / 2, dw, dh);
+    x.restore();
+  }
   const noiseGuardFor = (e) => {
     const pad = B().noiseGuard ?? 8;
     for (const n of (window.__noises || [])) {
@@ -22,15 +67,17 @@
     return null;
   };
 
-  const TYPE_NAME = { 0: '家蚊', 1: '花蚊', 2: '装甲蚊', 3: '炸弹蚊', 8: '隐身蚊' };
-  const TYPE_SCALE = { 0: 1.04, 1: 0.98, 2: 1.12, 3: 1.04, 8: 1.12 };
+  const TYPE_NAME = { 0: '家蚊', 1: '花蚊', 2: '装甲蚊', 3: '炸弹蚊', 12: '伪装蚊', 13: '极细小蚊' };
+  const TYPE_SCALE = { 0: 1.04, 1: 0.98, 2: 1.12, 3: 1.04, 12: 1.04, 13: 0.62 };   // 伪装蚊与家蚊同尺寸
   const drawScale = (e) => TYPE_SCALE[e.type] || 1;
   const TYPE_STYLE = {
     0: { col: '#7fe4e8', hot: '#c5f7f4', glow: '90,220,230', hotGlow: '150,235,235', sc: 0.96 },
     1: { col: '#ffd6a6', hot: '#fff0d2', glow: '255,190,120', hotGlow: '255,214,160', sc: 0.9 },
     2: { col: '#ffe2a0', hot: '#fff4cc', glow: '255,214,130', hotGlow: '255,232,170', sc: 1.04 },
     3: { col: '#ffb29c', hot: '#ffd2c0', glow: '255,130,92', hotGlow: '255,170,130', sc: 0.98 },
-    8: { col: '#8ff0c8', hot: '#c9ffe6', glow: '110,240,190', hotGlow: '170,250,220', sc: 0.96 },
+    // 玩具蚊裸眼轮廓与家蚊同色同形，只有开镜露出塑料反光才可辨真假
+    12: { col: '#7fe4e8', hot: '#c5f7f4', glow: '90,220,230', hotGlow: '150,235,235', sc: 0.96 },
+    13: { col: '#b6f0ea', hot: '#e6fffb', glow: '120,230,220', hotGlow: '170,245,238', sc: 0.62 },
   };
   const PALETTES = {
     0: {
@@ -53,10 +100,15 @@
       wing: ['rgba(255,230,220,.66)', 'rgba(230,150,130,.22)'], wingStroke: 'rgba(255,208,190,.9)', wingVein: 'rgba(255,240,232,.55)',
       body: ['#d55c40', '#8c3225', '#4c1b16'], thorax: '#a83e2c', head: '#421914', rim: 'rgba(255,170,140,.66)', eye: '#ffe17a',
     },
-    8: {
-      halo: ['rgba(110,244,196,.34)', 'rgba(70,205,170,.13)', 'rgba(40,160,140,0)'],
-      wing: ['rgba(224,255,240,.74)', 'rgba(140,228,198,.28)'], wingStroke: 'rgba(188,252,226,.92)', wingVein: 'rgba(238,253,255,.62)',
-      body: ['#6ea890', '#35655a', '#1e3d38'], thorax: '#5c8f7e', head: '#294740', rim: 'rgba(170,250,216,.62)', eye: '#ffd56b',
+    12: {
+      halo: ['rgba(255,224,170,.30)', 'rgba(220,180,120,.13)', 'rgba(150,110,60,0)'],
+      wing: ['rgba(255,248,236,.5)', 'rgba(235,205,160,.18)'], wingStroke: 'rgba(240,215,175,.8)', wingVein: 'rgba(250,240,225,.4)',
+      body: ['#cda678', '#8c6a48', '#4c3626'], thorax: '#a8825a', head: '#3e2e20', rim: 'rgba(255,222,170,.6)', eye: '#ffe6a0',
+    },
+    13: {
+      halo: ['rgba(170,244,238,.30)', 'rgba(110,210,205,.12)', 'rgba(60,150,150,0)'],
+      wing: ['rgba(230,255,252,.62)', 'rgba(150,225,220,.22)'], wingStroke: 'rgba(200,250,246,.9)', wingVein: 'rgba(240,255,253,.6)',
+      body: ['#7fb0aa', '#4d7a74', '#2a4a46'], thorax: '#659590', head: '#28443f', rim: 'rgba(180,250,240,.6)', eye: '#ffffff',
     },
   };
 
@@ -68,8 +120,13 @@
   let timeLeft = 0;
   let timedOut = false;
   let shotKick = 0;
-  let scopeEnergy = 100;   // 镜头电量：放大时持续消耗，耗尽强制退出并冷却
-  let scopeLock = 0;       // 镜头冷却（电量耗尽后暂时不能放大）
+  let scopeEnergy = 100;   // 单条能量预算：开镜与射击抢同一条
+  let scopeLock = 0;       // 打空后的强制充能倒计时（期间不能开枪/开镜）
+  // —— 输入状态：瞄键点击=切换开镜（点一次持续放大，再点退回裸眼）；射键按住=连射 ——
+  let aimHeld = false;     // 当前是否处于「开镜」意图（切换态）
+  let fireHeld = false;    // 「射」键是否按住（连射）
+  let fireTimer = 0;       // 连射间隔计时
+  let hipShakeT = 0;       // 裸眼抖动相位
 
   // 炸弹蚊局部闪光照明
   let localRevealUntil = 0;
@@ -94,10 +151,22 @@
       y: Math.cos(swayPhase * 3.1) * g.aimSway * 0.8,
     };
   }
+  // 裸眼抖动：幅度更大、频率更快，明显发飘、瞄不准
+  function hipOffsets() {
+    const g = G();
+    const amp = g.hipSway || 6;
+    return {
+      x: (Math.sin(hipShakeT * 5.3) + Math.sin(hipShakeT * 2.1) * 0.5) * amp * 0.6,
+      y: (Math.cos(hipShakeT * 4.7) + Math.sin(hipShakeT * 7.9) * 0.4) * amp * 0.6,
+    };
+  }
 
-  // 实际瞄准点（世界坐标）：常规=准星，放大=带轻微摇晃的准星
+  // 实际瞄准点（世界坐标）：裸眼=带明显抖动的准星；开镜=带极轻摇晃的准星
   function aimWorld() {
-    if (!scope) return { x: hand.x, y: hand.y };
+    if (!scope) {
+      const h = hipOffsets();
+      return { x: hand.x + h.x, y: hand.y + h.y };
+    }
     const s = swayOffsets();
     const z = G().aimZoom;
     return { x: hand.x + s.x / z, y: hand.y + s.y / z };
@@ -191,7 +260,8 @@
       return '攻击型花蚊 · 寻找目标';
     }
     const nm = TYPE_NAME[e.type] || '蚊子';
-    if (e.type === 8) return nm + ' · 静止拟态';
+    if (e.type === 12) return '伪装蚊 · 假的!别打';
+    if (e.type === 13) return nm + ' · 极小 · 携碎片';
     if (e.type === 2) return nm + (e.hp > 1 ? ' · 2 枪' : ' · 破甲');
     if (e.type === 1) return nm + ' · 乱窜';
     if (e.type === 3) return nm + ' · 闪光(近客户扣睡)';
@@ -205,7 +275,9 @@
     window.__gunFound = (window.__gunFound || 0) + 1;
     window.__gunDiscoveries = (window.__gunDiscoveries || 0) + 1;
     const nm = TYPE_NAME[e.type] || '蚊子';
-    fx.push({ x: e.x, y: e.y - 22, vx: 0, vy: -18, life: .82, maxLife: .82, popup: '发现 ' + nm + '!', cyan: true, small: true });
+    // 裸眼发现一律只报「蚊子」：蚊型要靠开镜才认得出来
+    const showNm = (how === 'scope' || how === 'scan') ? nm : '蚊子';
+    fx.push({ x: e.x, y: e.y - 22, vx: 0, vy: -18, life: .82, maxLife: .82, popup: '发现 ' + showNm + '!', cyan: true, small: true });
     fx.push({ x: e.x, y: e.y, vx: 0, vy: 0, life: .38, maxLife: .38, ring: true, ringColor: '#8ef6dc' });
     gunTone(how === 'scan' ? 'scanDone' : 'discover');
     if (how === 'scan') say('识别成功：' + nm + '！');
@@ -221,12 +293,12 @@
     coins += val;
     const rc = window.__relicCollect ? window.__relicCollect(h.relic || h.kind) : null;
     const justDone = !!(rc && rc.first && rc.all);
-    fx.push({ x: h.x, y: h.y - 18, vx: 0, vy: -26, life: justDone ? 1.25 : .95, maxLife: justDone ? 1.25 : .95, popup: justDone ? '旧物集齐！拼成「节拍诱蚊盒」' : '旧物 · ' + h.short + ' +' + val + ' 金币', cyan: justDone });
+    fx.push({ x: h.x, y: h.y - 18, vx: 0, vy: -26, life: justDone ? 1.25 : .95, maxLife: justDone ? 1.25 : .95, popup: justDone ? '唱片集齐！解锁天台节拍委托' : '唱片碎片 · ' + h.short + ' +' + val + ' 金币', cyan: justDone });
     fx.push({ x: h.x, y: h.y, vx: 0, vy: 0, life: .55, maxLife: .55, ring: true, ringColor: '#ffe3a0' });
     gunTone('treasure');
-    if (justDone) say('三件旧物集齐，已拼成新工具「节拍诱蚊盒」！天台录音棚的音乐人发来了委托');
-    else if (rc && rc.first) say('找回' + h.name + '！金币 +' + val + ' · 旧镜零件 ' + rc.count + '/3 已入库');
-    else say('找回' + h.name + '！金币 +' + val + (rc ? ' · 旧物 ' + rc.count + '/3' : ''));
+    if (justDone) say('三块唱片碎片集齐，拼成一张唱片！天台录音棚音乐人的节拍委托已点亮');
+    else if (rc && rc.first) say('找回' + h.name + '！金币 +' + val + ' · 唱片碎片 ' + rc.count + '/3');
+    else say('找回' + h.name + '！金币 +' + val + (rc ? ' · 唱片碎片 ' + rc.count + '/3' : ''));
   }
 
   function noiseHit(aim, hitR, forceNoise) {
@@ -257,18 +329,37 @@
     return false;
   }
 
+  // 准星点是否落在委托人皮肤上（与手拍误伤判定一致：优先用像素蒙版）
+  function onSkin(px, py) {
+    const s = window.__skin;
+    if (window.__maskActive !== false && s && s.ready) {
+      const r = s.hit(px, py);
+      if (r !== null) return !!r;
+    }
+    return Math.hypot(px - skin.x, py - skin.y) < skin.r || Math.hypot(px - arm.x, py - arm.y) < arm.r;
+  }
+
   function fire() {
     const gun = G();
     const mod = gunMods();
-    const hitR = gun.hitRadius + (mod.hitRadiusAdd || 0);
+    const scoped = scope;
+    const hitR = scoped ? (gun.hitRadius + (mod.hitRadiusAdd || 0)) : (gun.hipHitRadius + (mod.hitRadiusAdd || 0) * 0.5);
     const aim = aimWorld();
 
-    // 开火后立刻回到常规视角
-    scope = false;
-    cooldown = gun.shootCooldown;
-    cool = gun.shootCooldown;
+    // 单条能量：每一枪都扣能；扣到 0 自动退镜并强制充能
+    const cost = scoped ? (gun.scopeShotCost || 6) : (gun.hipShotCost || 5);
+    if (scopeEnergy <= 0) return;
+    scopeEnergy = Math.max(0, scopeEnergy - cost);
+    if (scopeEnergy <= 0) {
+      scope = false; aimHeld = false;
+      scopeLock = gun.emptyCooldown || 1.2;
+      gunTone('empty');
+      say('能量打空！已退出开镜，强制充能 ' + scopeLock.toFixed(1) + ' 秒');
+    }
+    cooldown = scoped ? (gun.scopeShotInterval || 0.13) : (gun.hipShotInterval || 0.17);
+    cool = cooldown;
     attackId++;
-    shotFlash = 1;
+    shotFlash = scoped ? 1 : 0.55;
     flash = 0.14;
     shotKick = 1;
     window.__gunShots = (window.__gunShots || 0) + 1;
@@ -276,15 +367,35 @@
     window.__misjudged = false;
     gunTone('shot');
 
-    // 1) 命中蚊子
+    // 1) 命中：裸眼判定半径小且不含极细小蚊（看不见就打不中）
     let hit = null, best = 1e9;
     for (const e of enemies) {
-      if (e.dead || e._hooked) continue;
-      const rr = hitR + (e.type === 2 ? 10 : 5);
+      if (e.dead || e._hooked || e._hitDecoy) continue;
+      if (!scoped && isTiny(e)) continue;            // 极细小蚊只有开镜才打得中
+      const rr = hitR + (e.type === 2 ? 8 : 4);
       const d = Math.hypot(e.x - aim.x, e.y - aim.y);
       if (d <= rr && d < best) { best = d; hit = e; }
     }
     if (hit) {
+      // 玩具蚊：开镜才能辨真假；打中=报警器尖叫，扣睡眠 + 赔钱，不算击杀
+      if (isToy(hit)) {
+        hit._revealed = true;
+        const loss = gun.toySleep || 8;
+        const comp = gun.toyCoins || 4;
+        sleep = Math.max(0, sleep - loss);
+        combo = 0;
+        // 赔偿不在当下扣金币，记在结算里事后赔付
+        window.__toyComp = (window.__toyComp || 0) + comp;
+        window.__toyHits = (window.__toyHits || 0) + 1;
+        gunTone('break');
+        if (typeof window.__addTrauma === 'function') window.__addTrauma(0.3);
+        fx.push({ x: hit.x, y: hit.y, vx: 0, vy: 0, life: .5, maxLife: .5, ring: true, ringColor: '#ff5a4a' });
+        fx.push({ x: hit.x, y: hit.y - 20, vx: 0, vy: -30, life: 1.0, maxLife: 1.0, popup: '打到伪装蚊·假的! 睡眠 -' + loss + ' 事后赔 ' + comp, red: true });
+        // 伪装蚊被打中后留在原位（像坏掉的假蚊陈设），不再飞走，也不再算可反复误击的目标（已识破）
+        hit._hitDecoy = true; hit._revealed = true;
+        if (running && sleep <= 0) end(false);
+        return;
+      }
       // 还在发声物保护圈内的蚊子不能打：这一枪会误击发声物并吓醒客户
       const guard = noiseGuardFor(hit);
       if (guard) {
@@ -295,7 +406,16 @@
         fx.push({ x: aim.x, y: aim.y, vx: 0, vy: 0, life: .28, maxLife: .28, ring: true, ringColor: '#ff8d70' });
         return;
       }
-      const center = best <= (hitR + (hit.type === 2 ? 10 : 5)) * 0.42;
+      const center = best <= (hitR + (hit.type === 2 ? 8 : 4)) * 0.42;
+      // 打中正在吸血的蚊子：它就贴在委托人皮肤上，这一枪同时伤到了客户
+      const biting = !!hit.bite || hit._atkMode === 'bite';
+      if (biting) {
+        const bl = gun.biteShotSleep || 4;
+        sleep = Math.max(0, sleep - bl);
+        window.__biteShotHits = (window.__biteShotHits || 0) + 1;
+        fx.push({ x: hit.x, y: hit.y - 20, vx: 0, vy: -26, life: .9, maxLife: .9, popup: '误伤客户! 睡眠 -' + bl, red: true });
+        if (running && sleep <= 0) { die(hit); enemies = enemies.filter(e => !e.dead); end(false); return; }
+      }
       window.__gunHits = (window.__gunHits || 0) + 1;
       window.__hits = 1;
       combo += 1;
@@ -322,16 +442,31 @@
         say('装甲弹开了！它受惊换位——再补一枪');
       } else {
         const sleepBefore = sleep;
+        const isTinyKill = isTiny(hit);
+        const tinyVal = isTinyKill ? (gun.tinyValue || 6) : 0;
         die(hit);
+        // 击杀真蚊回能（奖励准头）
+        scopeEnergy = Math.min(gunMaxEnergy(), scopeEnergy + (gun.killRefund || 4));
+        if (isTinyKill) {
+          window.__tinyKills = (window.__tinyKills || 0) + 1;
+          coins += tinyVal;
+          fx.push({ x: hx, y: hy - 22, vx: 0, vy: -30, life: .9, maxLife: .9, popup: '碎片到手 +' + tinyVal, cyan: true });
+        }
         gunTone('hit');
         if (isBomb) {
           const b = B();
+          // 炸弹照明：照亮比爆炸更大一片，并把附近蚊子短暂吸引到光里
           localRevealUntil = t + (b.bombRevealTime || 1.5);
-          localRevealX = hx; localRevealY = hy; localRevealR = b.bombRevealRadius || 285;
+          localRevealX = hx; localRevealY = hy; localRevealR = (b.bombRevealRadius || 285) * 1.25;
           fx.push({ x: hx, y: hy, vx: 0, vy: 0, life: .6, maxLife: .6, explode: true });
           gunTone('boom');
+          let lured = 0;
+          for (const e of enemies) {
+            if (e.dead || e._hooked || isToy(e)) continue;
+            if (Math.hypot(e.x - hx, e.y - hy) <= localRevealR) { e._lure = { x: hx, y: hy, t: 1.6 }; lured++; }
+          }
           if (sleep < sleepBefore) say('炸弹在客户旁边炸了！睡眠 -' + Math.round(sleepBefore - sleep) + '，爆炸闪光暂时照亮了暗处');
-          else say((window.__hiddenItems || []).some(h => !h.found) ? '引爆闪光！照亮附近暗处与旧物' : '引爆闪光！照亮附近——趁机看清蚊群');
+          else say(lured ? ('引爆闪光！照亮一片，' + lured + ' 只蚊子被光吸引靠近') : '引爆闪光！照亮附近——趁机看清蚊群');
         } else {
           const wasAttacker = !!hit._attacker;
           say(wasAttacker ? '击落攻击型花蚊！客户安全了' : (center ? '正中目标！' : '命中！'));
@@ -340,6 +475,7 @@
       }
       if (combo >= 3 && combo % 3 === 0) {
         coins += 1;
+        scopeEnergy = Math.min(gunMaxEnergy(), scopeEnergy + 1);
         fx.push({ x: hx, y: hy + 16, vx: 0, vy: -24, life: .7, maxLife: .7, popup: '连中奖励 +1' });
       }
       enemies = enemies.filter(e => !e.dead);
@@ -349,6 +485,21 @@
     // 落空：连击清零
     combo = 0;
 
+    // 2a) 直接射中委托人：准星落在皮肤上，睡眠损失（先于发声物判定）
+    if (onSkin(aim.x, aim.y)) {
+      const sl = gun.skinShotSleep || 4;
+      sleep = Math.max(0, sleep - sl);
+      window.__skinShotHits = (window.__skinShotHits || 0) + 1;
+      gunTone('break');
+      if (typeof window.__addTrauma === 'function') window.__addTrauma(0.25);
+      fx.push({ x: aim.x, y: aim.y, vx: 0, vy: 0, life: .45, maxLife: .45, ring: true, ringColor: '#ff6a52' });
+      fx.push({ x: aim.x, y: aim.y - 18, vx: 0, vy: -28, life: .85, maxLife: .85, popup: '打到客户了! 睡眠 -' + sl, red: true });
+      try { navigator.vibrate?.(36); } catch (e) {}
+      say('这一枪打在了客户身上！睡眠 -' + sl + '（瞄准时避开躺在床上的委托人）');
+      if (running && sleep <= 0) end(false);
+      return;
+    }
+
     // 2) 误击发声物（比蚊子更近/同圈时也会触发，需主动避开）
     if (noiseHit(aim, hitR)) {
       gunTone('miss');
@@ -356,11 +507,12 @@
       return;
     }
 
-    // 3) 纯打偏：惊飞附近蚊子换位置
-    const sr = gun.scareRadius + (mod.scareAdd || 0);
+    // 3) 纯打空：惊飞附近蚊子换位置（裸眼打空更容易惊走——因为本来就瞄不准）
+    const sr = (gun.scareRadius + (mod.scareAdd || 0)) * (scoped ? 1 : 1.15);
     let scared = 0;
     for (const e of enemies) {
-      if (e.dead || e._hooked) continue;
+      if (e.dead || e._hooked || e._hitDecoy) continue;
+      if (isToy(e)) continue;   // 伪装蚊是静止摆设，打空不会惊飞它
       if (Math.hypot(e.x - aim.x, e.y - aim.y) > sr) continue;
       if (window.__startleMosquito && window.__startleMosquito(e, aim.x, aim.y)) scared++;
     }
@@ -368,39 +520,69 @@
     gunTone('miss');
     if (typeof window.__addTrauma === 'function') window.__addTrauma(0.1);
     fx.push({ x: aim.x, y: aim.y, vx: 0, vy: 0, life: .3, maxLife: .3, ring: true, ringColor: '#9db6c2' });
-    fx.push({ x: aim.x, y: aim.y, vx: 0, vy: -30, life: .75, maxLife: .75, popup: scared ? '惊飞 x' + scared : '打偏', cyan: true, small: true });
-    say(scared ? ('打偏了！附近 ' + scared + ' 只蚊子惊飞换位') : '打偏了！');
+    fx.push({ x: aim.x, y: aim.y, vx: 0, vy: -30, life: .75, maxLife: .75, popup: scared ? '惊飞 x' + scared : '打空', cyan: true, small: true });
+    say(scared ? ('打空了！附近 ' + scared + ' 只蚊子惊飞换位') : '打空了！');
   }
 
-  // 两段式输入：放大 → 开火
+  // 松开镜头（能量打空或主动松手都会走这里）
+  function closeScope() {
+    if (scope) scopeFlash = Math.max(scopeFlash, 0.4);
+    scope = false;
+  }
+  function tryOpenScope() {
+    if (!window.__gunMode) return;
+    if (scopeLock > 0) return;
+    if (scopeEnergy < (G().scopeMinOpen || 10)) {
+      say('能量不足，等它回一点再开镜'); gunTone('empty');
+      return;
+    }
+    if (!scope) { scope = true; scopeFlash = 1; flash = 0.06; gunTone('reveal'); }
+  }
+
+  // 射键：按下=立即开一枪（若可），并进入连射保持；长按由 update 里的 fireTimer 连续开火
   const prevOverride = window.__attackOverride;
   window.__attackOverride = function () {
     if (!window.__gunMode) return prevOverride ? prevOverride() : false;
     if (!running || paused) return true;
-    if (cooldown > 0) return true;
-    if (scopeLock > 0) {
-      say('镜头冷却中 ' + scopeLock.toFixed(1) + 's，稍等再放大');
-      gunTone('empty');
-      return true;
-    }
-    if (!scope) {
-      const gun = G();
-      const minOpen = gun.scopeMinOpen || 12;
-      if (scopeEnergy < minOpen) {
-        say('镜头电量不足，等它回一点电');
-        gunTone('empty');
-        return true;
-      }
-      scope = true;
-      scopeFlash = 1;
-      flash = 0.08;
-      gunTone('reveal');
-      say('已放大瞄准 · 电量有限，镜片内清晰可见；再按「射」开火');
-      return true;
-    }
-    fire();
+    if (scopeLock > 0) { gunTone('empty'); return true; }
+    fireHeld = true;
+    if (cooldown <= 0 && scopeEnergy > 0) fire();
     return true;
   };
+
+  // —— 「瞄」小按钮：点击切换开镜/闭镜（点一次持续放大，再点一次退回裸眼）——
+  function installScopeButton() {
+    const mainEl = document.querySelector('main');
+    const hitBtn = document.querySelector('#hit');
+    if (!mainEl || !hitBtn || document.getElementById('gunAimBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'gunAimBtn';
+    btn.type = 'button';
+    btn.textContent = '瞄';
+    btn.setAttribute('aria-label', '点击切换开镜瞄准');
+    mainEl.appendChild(btn);
+    const toggle = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!window.__gunMode || !running || paused) return;
+      if (scope) {
+        // 已开镜 → 退回裸眼
+        aimHeld = false;
+        closeScope();
+      } else {
+        // 未开镜 → 尝试开镜并保持
+        aimHeld = true;
+        tryOpenScope();
+        if (!scope) aimHeld = false;   // 能量不足等开镜失败，回退
+      }
+    };
+    btn.addEventListener('pointerdown', toggle);
+    // 射键松手：停止连射
+    hitBtn.addEventListener('pointerup', () => { fireHeld = false; });
+    hitBtn.addEventListener('pointercancel', () => { fireHeld = false; });
+    hitBtn.addEventListener('pointerleave', () => { fireHeld = false; });
+  }
+  window.addEventListener('pointerup', () => { fireHeld = false; });
+  installScopeButton();
 
   // 移动准星 + 状态递减 + 停电夜限时 + 找茬发现
   const _update = update;
@@ -416,22 +598,37 @@
       scopeFlash = Math.max(0, scopeFlash - dt * 4);
       shotKick = Math.max(0, shotKick - dt * 7.5);
       swayPhase += dt;
+      hipShakeT += dt;
 
-      // 镜头电量：放大持续耗电，耗尽自动退出并进入冷却；关镜冷却结束后回电
+      // 单条能量：开镜持续耗能（较慢，够看清找目标）；收镜被动回能；能量打空自动退镜并强制充能
       const eMax = gunMaxEnergy();
-      if (scope) {
-        scopeEnergy = Math.max(0, scopeEnergy - (gun.scopeDrain || 20) * dt);
+      if (scopeLock > 0) {
+        // 强制充能期间缓慢回一点，充能结束才能继续开枪/开镜
+        scopeEnergy = Math.min(eMax, scopeEnergy + (gun.regen || 12) * 0.5 * dt);
+      } else if (scope) {
+        scopeEnergy = Math.max(0, scopeEnergy - (gun.scopeDrain || 17) * dt);
         if (scopeEnergy <= 0) {
-          scope = false;
-          scopeLock = gun.scopeCooldown || 1;
+          scope = false; aimHeld = false;
+          scopeLock = gun.emptyCooldown || 1.2;
           gunTone('empty');
-          say('镜头电量耗尽，冷却 ' + scopeLock.toFixed(1) + ' 秒');
+          say('能量打空！已退出开镜，强制充能 ' + scopeLock.toFixed(1) + ' 秒');
         }
-      } else if (scopeLock <= 0) {
-        scopeEnergy = Math.min(eMax, scopeEnergy + (gun.scopeRegen || 22) * dt);
+      } else {
+        scopeEnergy = Math.min(eMax, scopeEnergy + (gun.regen || 12) * dt);
       }
       window.__gunEnergy = scopeEnergy;
       window.__gunScopeLock = scopeLock;
+
+      // 按住射键 = 连射（受冷却/能量/充能限制）
+      if (fireHeld) {
+        fireTimer -= dt;
+        if (fireTimer <= 0 && cooldown <= 0 && scopeLock <= 0 && scopeEnergy > 0) {
+          fire();
+          fireTimer = cooldown || (scope ? (gun.scopeShotInterval || 0.13) : (gun.hipShotInterval || 0.17));
+        }
+      } else {
+        fireTimer = 0;
+      }
 
       let a = 0, b = 0;
       if (keys.has('ArrowRight') || keys.has('d')) a += 1;
@@ -455,6 +652,18 @@
       shotKick = 0;
       scopeLock = 0;
       scopeEnergy = gunMaxEnergy();
+      aimHeld = false; fireHeld = false; fireTimer = 0;
+    }
+
+    // 炸弹照明吸引：被光吸引的蚊子短暂靠近光心
+    if (window.__gunMode && running && !paused) {
+      for (const e of enemies) {
+        if (e.dead || e._hooked || !e._lure) continue;
+        e._lure.t -= dt;
+        if (e._lure.t <= 0) { e._lure = null; continue; }
+        const dx = e._lure.x - e.x, dy = e._lure.y - e.y, dd = Math.hypot(dx, dy) || 1;
+        if (dd > 26) { const step = Math.min(dd - 20, 70 * dt); e.x += dx / dd * step; e.y += dy / dd * step; }
+      }
     }
 
     _update(dt);
@@ -465,35 +674,27 @@
       const vR = gun.visionRadius + (mod.visionAdd || 0);
       const lensR = b.lensRadius || 246;
       const zoom = gun.aimZoom;
-      const sw = swayOffsets();
       const camX = hand.x, camY = hand.y;
-      const retX = scope ? hand.x + sw.x : hand.x;
-      const retY = scope ? hand.y + sw.y : hand.y;
-      const scanR = b.scanRadius || 26;
-      const scanTime = b.scanTime || 0.45;
+      const aimP0 = aimWorld();
+      const retX = aimP0.x;
+      const retY = aimP0.y;
       const sightTime = b.sightTime || 0.16;
 
-      // —— 找茬发现：放大镜片内一眼认出；常规视角显形蚊进入夜视圈 / 准星停留识别拟态蚊 ——
+      // —— 找茬发现：开镜镜片内一眼认出（含玩具真假/极小蚊显形）；裸眼需准星贴近停留才逐渐显形 ——
       for (const e of enemies) {
-        if (e.dead) continue;
+        if (e.dead || e._hitDecoy) continue;
         if (e._foundT > 0) e._foundT = Math.max(0, e._foundT - dt);
-        const cloaked = !stealthExposed(e);
         const d = Math.hypot(e.x - retX, e.y - retY);
         if (scope) {
           const dx = (e.x - camX) * zoom;
           const dy = (e.y - camY) * zoom;
           if (Math.hypot(dx, dy) <= lensR + 6) { if (!e._found) discover(e, 'scope'); }
           e._scanT = 0;
-        } else if (cloaked) {
-          // 拟态隐身蚊只有准星贴近（scanRadius）并停留才逐渐识别，扫过不算
-          if (d <= scanR) {
-            e._scanT = (e._scanT || 0) + dt;
-            if (e._scanT >= scanTime && !e._found) discover(e, 'scan');
-          } else {
-            e._scanT = Math.max(0, (e._scanT || 0) - dt * 2.5);
-          }
-        } else if (stealthExposed(e) && d <= vR) {
-          // 显形小蚊需要准星停留确认：越靠近准星中心累积越快，快速扫过只会留淡影
+        } else if (isTiny(e)) {
+          // 极细小蚊裸眼几乎不可见，也不会被裸眼显形识别（必须开镜）
+          e._scanT = 0;
+        } else if (d <= vR) {
+          // 裸眼：显形小蚊需准星停留确认，越靠近越易识别；玩具蚊裸眼也像真蚊
           e._scanT = (e._scanT || 0) + dt * (0.65 + 0.85 * (1 - d / vR));
           if (e._scanT >= sightTime && !e._found) discover(e, 'sight');
         } else {
@@ -605,53 +806,6 @@
     x.restore();
   }
 
-  // 静止隐身蚊的“视觉疑点”：没有蚊形轮廓，只有像背景被轻轻折射的一小团雾晕、断续波纹和偶发微光
-  // 需要贴近/用准星停留识别，或开镜放大才能看清并看破拟态
-  function drawCloakShimmer(e, sx, sy, strength) {
-    const ph = e.phase || 0;
-    const k = strength == null ? 1 : Math.max(0.2, Math.min(1, strength));
-    const breath = 0.5 + 0.5 * Math.sin(visualTime * 2.1 + ph);
-    const a = (0.055 + 0.055 * breath) * k;
-    x.save();
-    x.translate(sx, sy);
-    // 折射雾晕：暗处隐约有一小团不对劲的空气
-    const g = x.createRadialGradient(0, 0, 1, 0, 0, 17);
-    g.addColorStop(0, 'rgba(130,236,200,' + (a * 1.25) + ')');
-    g.addColorStop(0.55, 'rgba(100,214,180,' + (a * 0.55) + ')');
-    g.addColorStop(1, 'rgba(70,190,160,0)');
-    x.fillStyle = g;
-    x.beginPath(); x.ellipse(0, 0, 18, 15, 0, 0, 7); x.fill();
-    // 极淡的不规则折光波纹（不构成蚊形，只是两段错位的弧线轻轻抖动）
-    const wob = Math.sin(visualTime * 1.9 + ph) * 1.3;
-    x.strokeStyle = 'rgba(158,240,214,' + (a * 1.5) + ')';
-    x.lineWidth = 1;
-    x.lineCap = 'round';
-    x.setLineDash([2, 4.5]);
-    x.lineDashOffset = -visualTime * 4 + ph;
-    x.beginPath(); x.ellipse(wob * 0.6, 1, 8.6 + breath * 1.2, 5.2, 0.42, 0.3, 2.35); x.stroke();
-    x.beginPath(); x.ellipse(-wob * 0.5, -1, 9.4 + breath * 1.0, 6.0, -0.78, 3.35, 5.1); x.stroke();
-    x.setLineDash([]);
-    // 偶发微光：隔几秒才闪一下的小亮点，像空气里有东西折射了光
-    const cyc = (visualTime * 0.42 + ph * 0.37) % 1;
-    if (cyc < 0.13) {
-      const q = cyc / 0.13;
-      const sa = Math.sin(q * Math.PI) * k * 0.55;
-      x.fillStyle = 'rgba(232,255,246,' + sa + ')';
-      x.beginPath(); x.arc(2.2 + wob * 0.4, -1.5, 1.35, 0, 7); x.fill();
-      x.strokeStyle = 'rgba(214,255,240,' + (sa * 0.7) + ')';
-      x.lineWidth = 1;
-      x.beginPath(); x.moveTo(-1.5, -1.5); x.lineTo(5.5, -1.5); x.moveTo(2.2, -5); x.lineTo(2.2, 2); x.stroke();
-    }
-    // 状态切换瞬间(_glint)只多亮一圈很淡的光晕，不再整只显形
-    if ((e._glint || 0) > 0) {
-      const gp = 0.5 + 0.5 * Math.sin(visualTime * 18 + ph);
-      x.strokeStyle = 'rgba(210,255,240,' + (0.14 + 0.14 * gp) * k + ')';
-      x.lineWidth = 1.2;
-      x.beginPath(); x.arc(0, 0, 12 + gp * 2, 0, 7); x.stroke();
-    }
-    x.restore();
-  }
-
   // 放大下复用已有蚊子素材（家蚊/花蚊/装甲蚊/炸弹蚊）；素材未就绪返回 false 走矢量后备
   function drawArtMosquito(e, sx, sy, sc, alpha) {
     const key = ART_KEY[e.type];
@@ -660,9 +814,10 @@
     const ph = e.phase || 0;
     const moving = enemyMoving(e);
     const st = TYPE_STYLE[e.type] || TYPE_STYLE[0];
-    const flap = Math.sin(visualTime * (moving ? 36 : 16) + ph);
-    const bob = Math.sin(visualTime * (moving ? 14 : 3.4) + ph) * (moving ? 0.9 : 0.35);
-    let rot = Math.sin((e.age || 0) * 0.8 + ph) * 0.14;
+    const stat = e._staticDecoy;
+    const flap = stat ? 0 : Math.sin(visualTime * (moving ? 36 : 16) + ph);
+    const bob = stat ? 0 : Math.sin(visualTime * (moving ? 14 : 3.4) + ph) * (moving ? 0.9 : 0.35);
+    let rot = stat ? 0 : Math.sin((e.age || 0) * 0.8 + ph) * 0.14;
     if (e._attacker && e._atkMode === 'dive' && e._diveAng != null) rot = e._diveAng + Math.PI / 2;
     else if (e._attacker && e._atkMode === 'bite') rot = Math.sin(visualTime * 22 + ph) * 0.12;
     else if (e._moving && e._mvToX != null) rot = Math.atan2(e._mvToY - e._mvFromY, e._mvToX - e._mvFromX) + Math.PI / 2;
@@ -707,20 +862,23 @@
       x.beginPath(); x.arc(0, 0, w * 0.58, 0, 7); x.fill();
     }
     x.restore();
+    // 伪装蚊：在蚊子轮廓外侧描一圈白（基于 alpha，不描到透明像素内侧）
+    if (isToy(e)) strokeDecoyOutline(sx, sy + bob, w * 1.08, h * 1.08);
     return true;
   }
 
-  // 放大瞄准：清晰的小蚊造型（优先复用已有蚊子素材；隐身蚊保留矢量拟态造型）
+  // 放大瞄准：清晰的小蚊造型（优先复用已有蚊子素材；玩具蚊/极细小蚊走矢量后备）
   function drawDetailedMosquito(e, sx, sy, sc, alpha) {
-    if (e.type !== 8 && drawArtMosquito(e, sx, sy, sc, alpha)) return;
+    if (drawArtMosquito(e, sx, sy, sc, alpha)) return;
     const ph = e.phase || 0;
     const type = e.type;
     const moving = enemyMoving(e);
-    const stealth = type === 8;
+    void type;
     const pal = PALETTES[type] || PALETTES[0];
-    const flap = Math.sin(visualTime * (moving ? 42 : 20) + ph);
-    const bob = Math.sin(visualTime * (moving ? 15 : 3.4) + ph) * (moving ? 0.9 : 0.35);
-    let rot = Math.sin((e.age || 0) * 0.8 + ph) * 0.16;
+    const stat = e._staticDecoy;
+    const flap = stat ? 0 : Math.sin(visualTime * (moving ? 42 : 20) + ph);
+    const bob = stat ? 0 : Math.sin(visualTime * (moving ? 15 : 3.4) + ph) * (moving ? 0.9 : 0.35);
+    let rot = stat ? 0 : Math.sin((e.age || 0) * 0.8 + ph) * 0.16;
     if (e._attacker && e._atkMode === 'dive' && e._diveAng != null) rot = e._diveAng + Math.PI / 2;
     else if (e._moving && e._mvToX != null) rot = Math.atan2(e._mvToY - e._mvFromY, e._mvToX - e._mvFromX) + Math.PI / 2;
     else if (e.state === 'startled' && e._stToX != null) rot = Math.atan2(e._stToY - e._stY, e._stToX - e._stX) + Math.PI / 2;
@@ -738,15 +896,6 @@
     halo.addColorStop(1, pal.halo[2]);
     x.fillStyle = halo;
     x.beginPath(); x.arc(0, -1, 24, 0, 7); x.fill();
-    if (stealth && e._cloak) {
-      x.save();
-      x.globalAlpha = 0.42 + 0.24 * Math.sin(visualTime * 4 + ph);
-      x.strokeStyle = '#96f3cf';
-      x.lineWidth = 1.1;
-      x.setLineDash([3, 4]);
-      x.beginPath(); x.arc(0, -1, 22, 0, 7); x.stroke();
-      x.restore();
-    }
 
     // 六条腿
     x.strokeStyle = '#1e303c';
@@ -868,6 +1017,8 @@
     x.lineWidth = 0.9;
     x.beginPath(); x.ellipse(0, 7, 5.8, 11, 0, 0, 7); x.stroke();
     x.restore();
+    // 伪装蚊：矢量绘制后按 alpha 轮廓描一圈白，和真家蚊一样的外形只多这圈白
+    if (isToy(e)) strokeDecoyOutline(sx, sy + bob, 46 * sc, 62 * sc);
   }
 
   // 声纹：蚊子偶尔挪位时发出的可视声音波纹
@@ -970,10 +1121,10 @@
     x.fillStyle = subCol;
     x.fillText(sub, -104, 11);
 
-    // 右：镜头电量 / 冷却
+    // 右：能量 / 强制充能
     x.font = 'bold 9.5px "Microsoft YaHei",system-ui';
     x.fillStyle = cooling ? '#ffb29c' : lowE ? '#ffcf8a' : '#cfeeff';
-    x.fillText(cooling ? '镜头冷却' : '镜头电量', 9, -6);
+    x.fillText(cooling ? '强制充能' : '能量', 9, -6);
     x.textAlign = 'right';
     x.fillStyle = cooling ? '#ffd0c2' : lowE ? '#ffcf8a' : '#d9f6f7';
     x.fillText(cooling ? scopeLock.toFixed(1) + 's' : Math.round(pct * 100) + '%', 104, -6);
@@ -1069,6 +1220,30 @@
     }
   }
 
+  function drawBrokenDecoy(e, p) {
+    // 被打中的伪装蚊：留在原位的翻倒假蚊，翅膀耷拉、不再扑动
+    if (!p) return;
+    const sc = drawScale(e);
+    x.save();
+    x.translate(p.x, p.y);
+    x.rotate(0.5);
+    if (drawArtMosquito(e, 0, 0, sc * 0.92, 0.5)) { x.restore(); return; }
+    x.globalAlpha = 0.5;
+    x.fillStyle = '#6b6f64';
+    x.beginPath(); x.ellipse(0, 0, 9 * sc, 6 * sc, 0, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(150,158,140,.7)'; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(-6 * sc, -4 * sc); x.lineTo(-2 * sc, -10 * sc); x.stroke();
+    x.beginPath(); x.moveTo(6 * sc, -4 * sc); x.lineTo(2 * sc, -10 * sc); x.stroke();
+    x.restore();
+    // 已识破的灰圈（轻）
+    x.save();
+    x.globalAlpha = 0.4;
+    x.strokeStyle = '#9aa7b6'; x.lineWidth = 1.4; x.setLineDash([3, 4]);
+    x.beginPath(); x.arc(p.x, p.y, 13, 0, 7); x.stroke();
+    x.setLineDash([]);
+    x.restore();
+  }
+
   function drawBracket(sx, sy, color, radius) {
     const r = radius || 17;
     x.save();
@@ -1142,8 +1317,9 @@
     const lensR = b.lensRadius || 246;
     const sw = swayOffsets();
     const camX = hand.x, camY = hand.y;
-    const retX = scope ? hand.x + sw.x : hand.x;
-    const retY = scope ? hand.y + sw.y : hand.y;
+    const aimP = aimWorld();
+    const retX = aimP.x;
+    const retY = aimP.y;
 
     // 先快照底层场景，放大时用它重绘（避免再次画暗层/准星）
     const snap = getSnap();
@@ -1292,11 +1468,10 @@
       x.fillStyle = rg;
       x.beginPath(); x.arc(localRevealX, localRevealY, localRevealR, 0, 7); x.fill();
       for (const e of enemies) {
-        if (e.dead) continue;
-        if (e._foundT > 0) drawBracket(e.x, e.y, '#ffe2a8');
+        if (e.dead || e._hitDecoy) continue;
         if (Math.hypot(e.x - localRevealX, e.y - localRevealY) > localRevealR) continue;
         const d = Math.hypot(e.x - retX, e.y - retY);
-        if (d <= vR && stealthExposed(e)) continue;
+        if (d <= vR && !isTiny(e) && (e._found || (e._scanT || 0) > 0.02)) continue;
         drawDetailedMosquito(e, e.x, e.y, drawScale(e) * 1.08, 0.72 * k);
       }
       x.restore();
@@ -1379,19 +1554,20 @@
       }
     }
 
-    // 4) 小蚊：常规视角只显示夜视范围内的显形轮廓（拟态中的隐身蚊仅留极淡鳞光）；
-    //    放大后只有镜片内的小蚊清晰可见并看破拟态；各自带蚊种标签
+    // 4) 小蚊渲染：开镜只有镜片内清晰可见（辨真假/见极小蚊）；裸眼只在大轮廓里隐约有形状，极小蚊几乎不可见
     for (const e of enemies) {
       if (e.dead) continue;
+      // 已被打中的伪装蚊：留在原位（倾倒的假蚊），不飞走；只渲染、不再参与判定
+      if (e._hitDecoy) { drawBrokenDecoy(e, w2s(e.x, e.y)); continue; }
       const moving = enemyMoving(e);
       const p = w2s(e.x, e.y);
       if (scope) {
         if (Math.hypot(p.x - camX, p.y - camY) > lensR) continue;
         drawDetailedMosquito(e, p.x, p.y, drawScale(e), 1);
         if (e._ripple > 0) drawSoundRipple(e, p.x, p.y, 0.85);
-        // 镜片内蚊种标签
-        const lbl = e.type === 8 && e._cloak ? '隐身蚊 · 镜片看破拟态' : typeLabel(e);
-        const col = e.type === 8 ? (e._cloak ? '#9ff3d4' : '#d2fbee') : e.type === 2 ? '#ffe6a6' : e.type === 3 ? '#ffc0a4' : e.type === 1 ? '#ffe0b0' : '#c9f8f4';
+        // 镜片内蚊种标签；玩具蚊标出塑料反光/无翅膜
+        const lbl = typeLabel(e);
+        const col = isToy(e) ? '#ffd9a0' : isTiny(e) ? '#c8fff8' : e.type === 2 ? '#ffe6a6' : e.type === 3 ? '#ffc0a4' : e.type === 1 ? '#ffe0b0' : '#c9f8f4';
         x.save();
         x.font = 'bold 11px "Microsoft YaHei",system-ui';
         x.textAlign = 'center';
@@ -1400,40 +1576,42 @@
         x.fillStyle = col;
         x.fillText(lbl, p.x, p.y - 34);
         x.restore();
-        if (e._foundT > 0) drawBracket(p.x, p.y, '#9df3e6', 24);
+        if (isToy(e)) {
+          // 开镜辨识：伪装蚊外画一圈静止虚线圈 + 白描边，提示别打（静止不动）
+          x.save();
+          x.globalAlpha = 0.8;
+          x.strokeStyle = '#ffcf8a'; x.lineWidth = 1.4; x.setLineDash([3, 3]);
+          x.beginPath(); x.arc(p.x, p.y, 22, 0, 7); x.stroke(); x.setLineDash([]);
+          x.restore();
+        }
+        if (e._foundT > 0) drawBracket(p.x, p.y, isToy(e) ? '#ffd9a0' : '#9df3e6', 24);
       } else {
         if (isAttacking(e)) continue;
-        const dist = Math.hypot(e.x - retX, e.y - retY);
-        if (!stealthExposed(e)) {
-          if (e.type === 8 && dist <= vR + 42) {
-            const k = Math.max(0.22, 1 - Math.max(0, dist - vR) / 42);
-            drawCloakShimmer(e, e.x, e.y, k);
-            // 已用准星识别过：只给一个小标记，不画蚊形轮廓
-            if (e._found && dist <= vR) {
-              drawBracket(e.x, e.y, 'rgba(159,243,212,.8)', 18);
-              x.save();
-              x.font = 'bold 11px "Microsoft YaHei",system-ui';
-              x.textAlign = 'center';
-              x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,10,16,.88)';
-              x.strokeText('隐身蚊 · 已识破', e.x, e.y - 26);
-              x.fillStyle = '#9ff3d4';
-              x.fillText('隐身蚊 · 已识破', e.x, e.y - 26);
-              x.restore();
-            }
+        // 极细小蚊裸眼几乎看不见：只在视野圈内留一个几乎忽略的小脏点
+        if (isTiny(e)) {
+          const dist = Math.hypot(e.x - retX, e.y - retY);
+          if (dist <= vR) {
+            x.save();
+            x.globalAlpha = 0.16 + 0.05 * Math.sin(visualTime * 2 + (e.phase || 0));
+            x.fillStyle = '#9fb8b4';
+            x.beginPath(); x.arc(p.x, p.y, 1.2, 0, 7); x.fill();
+            x.restore();
           }
           continue;
         }
+        const dist = Math.hypot(e.x - retX, e.y - retY);
         if (dist > vR) continue;
         // 轮廓按“准星停留时间”渐显：快速扫过只留很淡的残影，停住盯一会儿才清晰圈定
         const dwell = e._found ? 1 : Math.max(0, Math.min(1, (e._scanT || 0) / (b.sightTime || 0.5)));
         if (dwell <= 0.02) continue;
         const edge = 1 - (dist / vR) * 0.5;
+        // 裸眼里玩具蚊和真蚊一样只有轮廓，看不出真假
         let alpha = (moving ? 0.88 : 0.8) * (e._found ? 1 : (0.12 + 0.88 * dwell) * edge);
-        if (e.type === 8 && (e._glint || 0) > 0) alpha = 0.55 + 0.35 * (0.5 + 0.5 * Math.sin(visualTime * 30 + (e.phase || 0)));
         drawThermal(e, p.x, p.y, alpha, moving);
         if (e._foundT > 0) {
           drawBracket(p.x, p.y, '#9df3e6', 18);
-          const lbl = TYPE_NAME[e.type] || '蚊子';
+          // 裸眼只认出"蚊子"，蚊型要开镜才分得清
+          const lbl = '蚊子';
           x.save();
           x.font = 'bold 11px "Microsoft YaHei",system-ui';
           x.textAlign = 'center';
@@ -1446,22 +1624,7 @@
       }
     }
 
-    // 4.5) 常规视角：只在准星本身画一条极淡进度弧，不画目标大环也不出文字，避免直接暴露位置
-    if (!scope) {
-      let scanK = 0;
-      for (const e of enemies) {
-        if (e.dead || e._found) continue;
-        if ((e._scanT || 0) <= 0.02) continue;
-        const need = (e.type === 8 && e._cloak && !e._moving && e.state !== 'startled') ? (b.scanTime || 0.6) : (b.sightTime || 0.5);
-        scanK = Math.max(scanK, Math.max(0, Math.min(1, e._scanT / need)));
-      }
-      if (scanK > 0.03) {
-        x.save();
-        x.strokeStyle = 'rgba(164,240,228,.26)'; x.lineWidth = 1.6;
-        x.beginPath(); x.arc(retX, retY, 17, -Math.PI / 2, -Math.PI / 2 + 6.2832 * scanK); x.stroke();
-        x.restore();
-      }
-    }
+    // 4.5) 常规视角：确认进度只在后台计时，不在准星处画进度弧（避免遮挡目标）
 
     // 5) 命中/击杀/弹字反馈画在暗层之上
     drawFxOver(w2s);
@@ -1515,7 +1678,7 @@
       x.font = 'bold 14px "Microsoft YaHei",system-ui';
       x.textAlign = 'center';
       x.lineJoin = 'round'; x.lineWidth = 4; x.strokeStyle = 'rgba(4,10,16,.9)';
-      const tip = cooldown > 0 ? '枪口冷却中…' : (scopeEnergy <= 15 ? '电量偏低 · 再按「射」开火' : '瞄准中 · 再按「射」开火');
+      const tip = scopeLock > 0 ? ('充能中 ' + scopeLock.toFixed(1) + 's') : cooldown > 0 ? '枪口冷却中…' : (scopeEnergy <= 20 ? '能量偏低 · 退出即充能' : '凝视中 · 再点「瞄」退镜 / 按「射」射击');
       x.strokeText(tip, camX, camY - Math.min(lensR - 26, 218));
       x.fillStyle = '#d9f6f7';
       x.fillText(tip, camX, camY - Math.min(lensR - 26, 218));
@@ -1523,7 +1686,7 @@
       x.restore();
     } else {
       const pulse = 0.5 + 0.5 * Math.sin(visualTime * 4);
-      const hitR = gun.hitRadius + (mod.hitRadiusAdd || 0);
+      const hitR = gun.hipHitRadius + (mod.hitRadiusAdd || 0) * 0.5;
       const kick = shotKick * 6;
       x.save();
       // 热感知范围圈
@@ -1531,35 +1694,28 @@
       x.lineWidth = 1.3; x.setLineDash([4, 6]);
       x.beginPath(); x.arc(retX, retY, vR, 0, 7); x.stroke();
       x.setLineDash([]);
-      // 命中判定微圈
-      x.strokeStyle = 'rgba(255,190,120,.35)'; x.lineWidth = 1;
+      // 命中判定微圈（裸眼命中圈更小，准星发飘）
+      x.strokeStyle = 'rgba(255,190,120,.28)'; x.lineWidth = 1;
       x.setLineDash([2, 4]);
       x.beginPath(); x.arc(retX, retY, hitR, 0, 7); x.stroke();
       x.setLineDash([]);
-      // 准星十字（开火后回弹外扩再收拢）
-      x.strokeStyle = shotKick > 0.15 ? '#fff0c2' : '#c9f4f6'; x.lineWidth = 2; x.lineCap = 'round';
-      x.beginPath(); x.arc(retX, retY, 11 + kick, 0, 7); x.stroke();
+      // 准星十字（裸眼更小、更暗；开火后回弹外扩再收拢）
+      x.strokeStyle = shotKick > 0.15 ? '#fff0c2' : 'rgba(176,206,214,.7)'; x.lineWidth = 1.6; x.lineCap = 'round';
+      x.beginPath(); x.arc(retX, retY, 7 + kick, 0, 7); x.stroke();
       x.beginPath();
-      x.moveTo(retX - 23 - kick, retY); x.lineTo(retX - 14 - kick * 0.5, retY);
-      x.moveTo(retX + 14 + kick * 0.5, retY); x.lineTo(retX + 23 + kick, retY);
-      x.moveTo(retX, retY - 23 - kick); x.lineTo(retX, retY - 14 - kick * 0.5);
-      x.moveTo(retX, retY + 14 + kick * 0.5); x.lineTo(retX, retY + 23 + kick);
+      x.moveTo(retX - 16 - kick, retY); x.lineTo(retX - 9 - kick * 0.5, retY);
+      x.moveTo(retX + 9 + kick * 0.5, retY); x.lineTo(retX + 16 + kick, retY);
+      x.moveTo(retX, retY - 16 - kick); x.lineTo(retX, retY - 9 - kick * 0.5);
+      x.moveTo(retX, retY + 9 + kick * 0.5); x.lineTo(retX, retY + 16 + kick);
       x.stroke();
-      x.fillStyle = '#e9fdff';
-      x.beginPath(); x.arc(retX, retY, 2, 0, 7); x.fill();
-      // 冷却弧
-      if (cooldown > 0) {
-        const frac = Math.max(0, Math.min(1, cooldown / gun.shootCooldown));
-        x.strokeStyle = 'rgba(20,30,36,.6)'; x.lineWidth = 4;
-        x.beginPath(); x.arc(retX, retY, 28 + kick, 0, 7); x.stroke();
-        x.strokeStyle = '#ffb066'; x.lineWidth = 3.2;
-        x.beginPath(); x.arc(retX, retY, 28 + kick, -Math.PI / 2, -Math.PI / 2 + 6.2832 * (1 - frac)); x.stroke();
-      }
+      x.fillStyle = 'rgba(233,253,255,.8)';
+      x.beginPath(); x.arc(retX, retY, 1.6, 0, 7); x.fill();
+      // 连射间隔只在后台计时，不在准星处画时间圈（避免遮挡目标）
       // 小字提示
       x.font = 'bold 11px "Microsoft YaHei",system-ui';
       x.textAlign = 'center';
       x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,10,16,.85)';
-      const label = scopeLock > 0 ? ('镜头冷却 ' + scopeLock.toFixed(1) + 's') : cooldown > 0 ? '装填中…' : (scopeEnergy < (gun.scopeMinOpen || 12) ? '镜头回电中…' : '按「射」放大瞄准');
+      const label = scopeLock > 0 ? ('充能中 ' + scopeLock.toFixed(1) + 's') : scopeEnergy < (gun.scopeMinOpen || 10) ? '能量不足·回能中' : '点「瞄」开镜看清';
       x.strokeText(label, retX, retY + 40 + kick * 0.5);
       x.fillStyle = 'rgba(214,240,242,.9)';
       x.fillText(label, retX, retY + 40 + kick * 0.5);
@@ -1594,6 +1750,7 @@
     timedOut = false;
     scopeEnergy = gunMaxEnergy();
     scopeLock = 0;
+    aimHeld = false; fireHeld = false; fireTimer = 0;
     localRevealUntil = 0;
     localRevealX = 0; localRevealY = 0; localRevealR = 0;
     window.__gunShots = 0;
@@ -1605,6 +1762,8 @@
     window.__gunTimeLeft = timeLeft;
     window.__gunTimedOut = false;
     window.__guardBlocked = 0;
+    window.__toyHits = 0;
+    window.__toyComp = 0;
     window.__gunEnergy = scopeEnergy;
     window.__gunScopeLock = 0;
     window.__hiddenFound = 0;
@@ -1629,16 +1788,17 @@
       found: window.__gunFound || 0,
       total,
       remain: Math.max(0, total - kills),
-      orbiters: alive.filter(e => e._noise).length,
-      freeFliers: alive.filter(e => e._dark && e.type !== 8 && !e._attacker && !e._noise).length,
-      obstacleFliers: alive.filter(e => e._dark && e._roamObs).length,
-      guardedNow: alive.filter(e => (e._noise || e._dark) && inGuard(e)).length,
-      stationaryStealth: alive.filter(e => e.type === 8 && e._cloak && !e._moving).length,
+      o2: alive.filter(e => e._dark && e._roamObs).length,
+      toyCount: alive.filter(e => isToy(e)).length,
+      tinyCount: alive.filter(e => isTiny(e)).length,
+      tinyKills: window.__tinyKills || 0,
+      toyHits: window.__toyHits || 0,
       attackers: alive.filter(e => e._attacker).length,
       attackerMode: (alive.find(e => e._attacker) || {})._atkMode || '',
       noiseGuard: pad,
       guardBlocked: window.__guardBlocked || 0,
       localReveal: localRevealUntil > t,
+      localRevealR: localRevealR,
       hiddenFound: window.__hiddenFound || 0,
       hiddenCoins: window.__hiddenCoins || 0,
       hiddenTotal: (window.__hiddenItems || []).length,
@@ -1646,9 +1806,14 @@
       energy: window.__gunEnergy ?? scopeEnergy,
       scopeLock: window.__gunScopeLock ?? scopeLock,
       scopeMax: gunMaxEnergy(),
-      scopeDrain: G().scopeDrain || 20,
-      scopeRegen: G().scopeRegen || 22,
-      scopeCooldown: G().scopeCooldown || 1,
+      scopeDrain: G().scopeDrain || 25,
+      hipShotCost: G().hipShotCost || 5,
+      scopeShotCost: G().scopeShotCost || 6,
+      killRefund: G().killRefund || 4,
+      regen: G().regen || 12,
+      emptyCooldown: G().emptyCooldown || 1.5,
+      aimHeld: aimHeld,
+      fireHeld: fireHeld,
       timeLeft: Math.max(0, timeLeft),
       zoom: G().aimZoom,
       vision: G().visionRadius + (gunMods().visionAdd || 0),

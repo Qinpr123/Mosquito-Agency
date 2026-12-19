@@ -15,7 +15,10 @@
     ragePlayerMul: 1.6,  // 大招期间手移动与冷却倍速（蚊子不减速）
     rageRangeMul: 1.5,
     rageCoinMul: 2,
+    comboWindow: 4.0,   // 连击时限：距上次命中超过该秒数，连击从头算（需大于最长出蚊间隔，否则永远攒不起连击）
   };
+
+  let comboLastHitAt = -1e9;   // 上次命中时的 realTime
 
   let trauma = 0;          // 屏震强度 0..1
   let rage = 0;            // 杀红了眼剩余秒数
@@ -25,6 +28,7 @@
   let rageFxAcc = 0;
   let realTime = 0;
   let rageTrail = [];      // 手掌残影
+  let lastRageAt = 0;      // 上次触发大招时的连击数（用增量阈值，不靠清零实现）
   window.__rageInfo = { active: false, left: 0, cooldown: 0 };
   window.__rageOneShot = () => rage > 0;
   window.__addTrauma = (v) => { trauma = Math.min(1, trauma + Math.max(0, Number(v) || 0)); };
@@ -105,8 +109,12 @@
     const hits = window.__hits || 0;
 
     if (hits > 0) {
-      // 6.2：每次命中 +1 combo
-      if (!window.__misjudged) combo += hits;
+      // 连击时限：超过 comboWindow 没打中，连击从头算（隔很久补一只不算连击）
+      if (realTime - comboLastHitAt > FEEL.comboWindow) combo = 0;
+      comboLastHitAt = realTime;
+      // 只要打中蚊子就加连击，误伤时只要也打中了照常累加
+      combo += hits;
+      if (combo < lastRageAt) lastRageAt = combo;
 
       // 6.6：每一拍命中都要有 hit-stop
       hitStop = rageActive() ? FEEL.hitStop * 1.12 : FEEL.hitStop;
@@ -146,8 +154,9 @@
         impact = 0.72;
       }
 
-      // 连击到时 → 杀红了眼（大招结束后需重新攒连击，并等冷却结束）
-      if (combo >= FEEL.rageCombo && rage <= 0 && rageCd <= 0) enterRage();
+      // 连击达到阈值 → 杀红了眼。用「相对上次触发的增量」判定，连击本身不清零、继续累加；
+      // 冷却与是否可再次触发都在后台判断
+      if (combo - lastRageAt >= FEEL.rageCombo && rage <= 0 && rageCd <= 0) enterRage();
     } else {
       // 落空清零 + 空拍微尘
       combo = 0;
@@ -170,7 +179,8 @@
     rageAnnounce = 1.15;
     rageTrail = [];
     rageFxAcc = 0;
-    combo = 0;               // 大招触发后连击清零，结束后重新计算
+    lastRageAt = combo;      // 以当前连击为基准，下一轮再攒够 rageCombo 才会触发
+    // 触发大招不再清零连击：连击照常累加，冷却在后台计时
     window.__rageInfo.active = true;
     window.__rageInfo.left = rage;
     window.__rageInfo.cooldown = 0;
@@ -179,17 +189,18 @@
     setRageClass(true);
     say('杀红了眼！五秒内手更快、范围更广、金币翻倍，还能一击破甲');
     trauma = 1;
-    impact = 0.85;
-    flash = 0.2;
+    impact = 0.95;
+    flash = 0.24;
     rageRoar();
-    // 开场爆裂圈 + 火星
+    // 开场爆裂圈 + 火星 + 金币迸射
     fx.push({ x: hand.x, y: hand.y, vx: 0, vy: 0, life: .5, maxLife: .5, ring: true });
     fx.push({ x: hand.x, y: hand.y, vx: 0, vy: 0, life: .34, maxLife: .34, ring: true });
-    for (let i = 0; i < 18; i++) {
-      const a = (i / 18) * 6.2832, sp = 130 + Math.random() * 150;
+    fx.push({ x: hand.x, y: hand.y, vx: 0, vy: 0, life: .22, maxLife: .22, burst: true, big: true });
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * 6.2832, sp = 140 + Math.random() * 190;
       fx.push({
         x: hand.x, y: hand.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: .38 + Math.random() * .26, color: i % 2 ? '#ff5a3a' : '#ffd166',
+        life: .42 + Math.random() * .3, color: i % 2 ? '#ff5a3a' : '#ffd166',
       });
     }
     try { navigator.vibrate && navigator.vibrate([24, 36, 42]); } catch (e) {}
@@ -219,15 +230,19 @@
     if (wasRage && rage <= 0) {
       rageFade = 0.45;
       rageCd = FEEL.rageCooldown;
-      combo = 0;             // 大招结束，下一轮连击从头计算
       setRageClass(false);
-      say('杀红了眼结束，连击清零，大招冷却 ' + FEEL.rageCooldown + ' 秒');
+      say('杀红了眼结束，冷却 ' + FEEL.rageCooldown + ' 秒');
     }
     if (rage <= 0 && rageCd > 0) {
       rageCd = Math.max(0, rageCd - dt);
       if (rageCd <= 0) say('杀红了眼冷却结束，重新攒连击！');
     }
     if (rageAnnounce > 0) rageAnnounce = Math.max(0, rageAnnounce - dt);
+    // 连击超时：手拍模式超过窗口没命中就归零显示，不要挂着旧 x 值等下一拍才变
+    if (!window.__hookMode && !window.__gunMode && !window.__beatMode
+        && combo > 0 && realTime - comboLastHitAt > FEEL.comboWindow) combo = 0;
+    // 连击被清零（落空/误伤/其他工具清连击）时，触发基准跟着归零，保证下一轮重新攒够即可触发
+    if (combo < lastRageAt) lastRageAt = combo;
     syncCoinMul();
     window.__rageInfo.active = rage > 0;
     window.__rageInfo.left = rage;
@@ -420,7 +435,7 @@
   // 重开时清空
   const _reset = reset;
   reset = function () {
-    trauma = 0; rage = 0; rageCd = 0; rageFade = 0; rageAnnounce = 0; combo = 0;
+    trauma = 0; rage = 0; rageCd = 0; rageFade = 0; rageAnnounce = 0; combo = 0; lastRageAt = 0; comboLastHitAt = -1e9;
     rageTrail = []; rageFxAcc = 0;
     setRageClass(false);
     window.__coinMul = 1;

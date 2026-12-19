@@ -1,5 +1,5 @@
 // 侧边悬浮按钮 + 暂停/设置二级弹窗（参考「羊了个羊」的两侧小按钮）
-// 打开即暂停；可调摇杆位置 / 大小 / 透明度 / 灵敏度 / 声音。
+// 打开即暂停；可调摇杆位置 / 大小 / 透明度 / 声音。
 // 必须最后加载。
 (function () {
   const $ = (s) => document.querySelector(s);
@@ -7,18 +7,11 @@
   const stick = $('#stick');
 
   const KEY = 'mosq.settings';
-  const cfg = { scale: 1, alpha: 1, side: 'left', sensitivity: CONFIG.joystick.speed, sound: true };
+  const cfg = { scale: 1, alpha: 1, side: 'left', sound: true };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   if (!cfg.prefVersion) { cfg.side = 'left'; cfg.prefVersion = 2; }
   if (cfg.side !== 'left' && cfg.side !== 'right') cfg.side = 'left';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
-  // 旧版默认灵敏度统一迁移到当前基准（含旧默认 145，新基准 170）
-  if (cfg.sensV !== 8) {
-    const oldDefaults = [470, 400, 300, 220, 200, 180, 160, 145];
-    if (oldDefaults.includes(cfg.sensitivity)) cfg.sensitivity = CONFIG.joystick.speed;
-    cfg.sensV = 8;
-    save();
-  }
 
   // ---------- 侧边按钮 ----------
   const tools = document.createElement('div');
@@ -42,34 +35,17 @@
           '<button data-side="left">左</button><button data-side="right">右</button></div></div>' +
         '<div class="mrow"><span>摇杆大小</span><input id="rSize" type="range" min="80" max="135" value="100"></div>' +
         '<div class="mrow"><span>摇杆透明</span><input id="rAlpha" type="range" min="35" max="100" value="100"></div>' +
-        '<div class="mrow"><span>摇杆灵敏</span><input id="rSens" type="range" min="' + CONFIG.joystick.min +
-          '" max="' + CONFIG.joystick.max + '" value="' + CONFIG.joystick.speed + '"><span id="rSensVal">标准</span></div>' +
         '<div class="mrow"><span>声音</span><button id="soundToggle" type="button">声音：开</button></div>' +
         '<div class="mrow"><span>音乐音量</span><input id="rBgm" type="range" min="0" max="100" value="50"><span id="rBgmVal">50</span></div>' +
         '<div class="mrow"><span>音效音量</span><input id="rSfx" type="range" min="0" max="100" value="90"><span id="rSfxVal">90</span></div>' +
       '</div>' +
-      '' +
+      '<div class="mfoot"><button id="backOffice" type="button">回到事务所</button></div>' +
     '</div>';
   main.appendChild(modal);
 
-  // 旧的「灵敏度」辅助条（标签会被改成数值、含义不清）整体移除，改用上面标好名字的滑条
+  // 旧的「灵敏度」辅助条与现代 UI 无关，整体移除（灵敏度已不再可调）
   const oldHelp = document.querySelector('input[aria-label="操作灵敏度"]');
   if (oldHelp) { const bar = oldHelp.closest('div'); if (bar) bar.remove(); }
-
-  const rSens = modal.querySelector('#rSens');
-  const rSensVal = modal.querySelector('#rSensVal');
-  const sensWord = (v) => (v < 200 ? '精细' : v > 420 ? '快速' : '标准');
-  const applySens = (v) => {
-    const val = Math.max(CONFIG.joystick.min, Math.min(CONFIG.joystick.max, Number(v) || CONFIG.joystick.speed));
-    rSens.value = String(val);
-    rSensVal.textContent = sensWord(val);
-    CFG.speed = val;                 // 局内移动读的是 iteration 里的 CFG
-    CONFIG.joystick.speed = val;
-    cfg.sensitivity = val;
-  };
-  if (cfg.sensitivity != null) rSens.value = String(cfg.sensitivity);
-  rSens.oninput = () => { applySens(rSens.value); save(); };
-  applySens(rSens.value);
 
   let open = false;
   let wasRunning = false;
@@ -105,6 +81,20 @@
   window.__showSettings = show;
   $('#setBtn').onclick = show;
   modal.querySelector('#mClose').onclick = hide;
+
+  // 回到事务所：关闭面板交给主页逻辑接管（不再「继续游戏」），清干净残留音频
+  modal.querySelector('#backOffice').onclick = () => {
+    open = false;
+    wasRunning = false;
+    modal.classList.remove('open');
+    // 先强制停掉局内长音/音效挂起，再恢复静音态，最后交回主页
+    if (window.__sfxSetEnabled) {
+      try { window.__sfxSetEnabled(false); } catch (e) {}
+      try { window.__sfxSetEnabled(sound); } catch (e) {}
+    }
+    if (typeof window.__beatAudioStop === 'function') { try { window.__beatAudioStop(); } catch (e) {} }
+    if (typeof window.__showHome === 'function') { try { window.__showHome(); } catch (e) {} }
+  };
 
   // 摇杆位置
   modal.querySelectorAll('#segSide button').forEach((b) => {
@@ -144,6 +134,7 @@
   modal.querySelector('#soundToggle').replaceWith(soundToggle);
   sound = cfg.sound !== false;
   window.__bgmSetEnabled(sound);
+  if (window.__sfxSetEnabled) { try { window.__sfxSetEnabled(sound); } catch (e) {} }
   if (soundToggle) {
     try { soundToggle.textContent = sound ? '声音：开' : '声音：关'; } catch (e) {}
     soundToggle.onclick = () => {
@@ -209,6 +200,13 @@
   }
   #mClose:active{transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
   #modal .msec{display:flex;flex-direction:column;gap:9px;margin-bottom:8px}
+  #modal .mfoot{margin-top:6px;display:flex;justify-content:flex-end}
+  #modal .mfoot #backOffice{
+    padding:9px 16px;border-radius:10px;font-size:13px;font-family:var(--font-ui);
+    background:linear-gradient(180deg,#456882,#3a5a72);color:#e9f0fb;
+    border:3px solid var(--edge);box-shadow:0 4px 0 var(--edge);
+  }
+  #modal .mfoot #backOffice:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
   #modal .mrow{display:flex;align-items:center;gap:10px;font-size:12px;color:#c4d3e6}
   #modal .mrow > span:first-child{flex:0 0 68px;color:var(--muted);font-size:12px}
   #modal .mrow > span:last-child{flex:0 0 auto;min-width:26px;text-align:right;color:#8fa0b8;font-size:11px}

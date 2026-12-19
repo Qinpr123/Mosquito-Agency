@@ -4,9 +4,16 @@ window.gameSave = (() => {
   const owner = 'mosq.demo3.legacyMode';
   let mode = '1', prefix = '';
   try {
-    mode = localStorage.getItem(key) === '0' ? '0' : '1';
-    if (localStorage.getItem(owner) === null) localStorage.setItem(owner, mode);
-    if (localStorage.getItem(owner) !== mode) prefix = 'profile.' + mode + '.';
+    // ?test 仅供选关页/关卡设计直达：走独立命名空间，不读写正式存档
+    const forced = new URLSearchParams(location.search).has('test');
+    if (forced) {
+      mode = '1';
+      prefix = 'profile.preview.';
+    } else {
+      mode = localStorage.getItem(key) === '0' ? '0' : '1';
+      if (localStorage.getItem(owner) === null) localStorage.setItem(owner, mode);
+      if (localStorage.getItem(owner) !== mode) prefix = 'profile.' + mode + '.';
+    }
   } catch {}
   return {
     test: mode === '1',

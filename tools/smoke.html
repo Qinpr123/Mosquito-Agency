@@ -10,7 +10,7 @@ const log = text => document.querySelector('#log').textContent += '\n' + text;
 function check(ok, message) { if (!ok) throw new Error(message); }
 async function run(path, offline) {
   const loaded = new Promise(resolve => frame.onload = resolve);
-  frame.src = path;
+  frame.src = path+'?test';
   await loaded;
   const w = frame.contentWindow;
   const d = w.document;
@@ -22,7 +22,7 @@ async function run(path, offline) {
     node.click();
   };
   const nextFrame = () => new Promise(resolve => w.requestAnimationFrame(() => w.requestAnimationFrame(resolve)));
-  check(w.__ALL_LEVELS?.length === 16, '关卡配置未就绪，请先运行打包脚本');
+  check(w.__ALL_LEVELS?.length >= 20, '关卡配置未就绪，请先运行打包脚本');
   check(w.__getTestAll(), '请用全关卡测试模式运行，建议使用独立端口');
   await w.__bootReady;
   click('#skipIntro');
@@ -44,14 +44,10 @@ async function run(path, offline) {
   const done = new Set();
   for (const {id, nights} of w.__COMMISSIONS) {
     click('[data-client="' + id + '"]');
-    check(visible('.call-veil .brief-agent') && visible('.brief-next'), id + ' 缺少经纪人或玩法页');
-    click('.dh-brief-back');
+    check(d.querySelectorAll('.map-pin').length===5, id+' 地图关卡数错误');
     for (const no of nights) {
-      const jump = d.querySelector('.mode-bar select');
-      jump.value = no;
-      jump.dispatchEvent(new w.Event('change'));
-      click('[data-tab=goals]');click('[data-tab=route]');
-      check(d.querySelector('.job-tool img').src === d.querySelector('.dh-brief-go i img:last-child').src, '出发武器不一致 L' + no);
+      click('[data-map-night="'+no+'"]');
+      check(visible('.goal-page') && visible('.job-scroll'),'双页委托未展开');
       click('.dh-brief-go');
       await nextFrame();
       const tool = w.__ALL_LEVELS.find(lv => lv.no === no).defaultTool;
@@ -62,12 +58,13 @@ async function run(path, offline) {
       check(w.__homeShowing, '返回失败 L' + no);
       check(!errors.length, 'L' + no + ' ' + errors.join(', '));
       click('.roof-book');
+      if(no!==nights.at(-1))click('[data-client="'+id+'"]');
       done.add(no);
     }
   }
-  check(done.size === 16, '有遗漏关卡');
+  check(done.size === 20, '有遗漏关卡');
   if (offline) check(!w.performance.getEntriesByType('resource').some(r => /^https?:/.test(r.name)), '离线包请求外部文件');
-  log((offline ? '单文件' : '源码') + '通过 · 4 个委托人、16 关接单与返回');
+  log((offline ? '单文件' : '源码') + '通过 · 4 个委托人、20 关接单与返回');
 }
 (async () => {
   await run('../index.html', false);

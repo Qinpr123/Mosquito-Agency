@@ -39,7 +39,7 @@
 
   const state = {
     mode: false,
-    phase: 'aim',        // aim | out | back
+    phase: 'aim',        // aim | out | back | defuse
     len: 0,
     angle: -Math.PI / 2,
     targetAngle: -Math.PI / 2,
@@ -51,7 +51,18 @@
     catchFlash: 0,
     lastPhase: 'aim',
     hitFragile: false,
+    defuseT: 0,          // 炸弹蚊原地拆解已按住时长
+    holding: false,      // 「钩」当前是否按住
+    defuseStarted: false,// 本次拆解是否已开始按住过
+    beatFlash: 0,        // 吊钟蚊踩准中点的闪光
+    idleT: 0,            // 拆弹/拉锯中「一直没操作」的计时
+    frog: null,          // 最后一次钩中后正在绳上挣扎的青蛙
+    catchGot: 0,         // 青蛙挣扎已拽稳的段数
+    catchNeed: 0,        // 青蛙挣扎需要的段数
+    catchIdle: 0,        // 青蛙挣扎中一直没按的计时
+    frogLock: 0,         // 踩空后的短暂锁手，防乱按连点
   };
+  window.__hookState = state;
 
   const fish = [];
   let fishNext = FISH.first;
@@ -63,6 +74,346 @@
     force() { return fishOn() && window.__hookMode ? spawnFish(true) : null; },
   };
   window.__hookReactions = REACT;
+
+  // ================= 河边青蛙：抢蚊子吃（经济对手） =================
+  // 仅在 newRiverFrog 关（window.__sceneKey === 'riverFrog'）生效。
+  // 青蛙蹲在水边木桩/荷叶，鼓腮后伸舌卷走附近一只真蚊——被吃的不给金币、不计击杀，但离场推进清场。
+  // 钩中青蛙不是拖回：它「呱」一声挣脱跳到别处继续吃；累计钩 hooksToTame 次才驯服，之后本局不再吃蚊。
+  const FROG = CONFIG.frog;
+  const frogs = [];
+  let frogEaten = 0;
+  let frogHookedTotal = 0;
+  let frogTamed = false;
+  let frogSeq = 0;
+  const frogOn = () => window.__sceneKey === 'riverFrog' || window.__frogMode === true;
+  window.__frogs = frogs;
+  window.__frogInfo = {
+    get eaten() { return frogEaten; },
+    get hooked() { return frogHookedTotal; },
+    get tamed() { return frogTamed; },
+    toTame: FROG.hooksToTame,
+    spawn(force) { return frogOn() && window.__hookMode ? spawnFrogs(force) : null; },
+  };
+
+  function pickFrogSpot(avoid) {
+    const used = new Set(frogs.filter((f) => !f._fleeing).map((f) => f.spotIdx));
+    let idx = -1;
+    for (let k = 0; k < FROG.spots.length; k++) {
+      const cand = (frogSeq + k) % FROG.spots.length;
+      if (!used.has(cand) && cand !== avoid) { idx = cand; break; }
+    }
+    if (idx < 0) idx = (frogSeq++) % FROG.spots.length;
+    else frogSeq++;
+    return idx;
+  }
+  function newFrog(spotIdx) {
+    const s = FROG.spots[spotIdx] || FROG.spots[0];
+    return {
+      x: s.x, y: s.y, sx: s.x, sy: s.y,
+      tx: s.x, ty: s.y, spotIdx: spotIdx ?? 0,
+      ph: 'idle',           // idle | windup | tongue | flee | tamed
+      t: 0, cool: 1.0 + Math.random() * 1.6,
+      tongue: 0,            // 0..1 舌头伸出进度
+      target: null,         // 正在盯的蚊子
+      _fleeing: false,
+    };
+  }
+  function spawnFrogs(force) {
+    if (!frogOn()) return null;
+    if (!force && frogs.length) return frogs;
+    frogs.length = 0; frogSeq = 0;
+    const n = Math.min(FROG.count, FROG.spots.length);
+    for (let i = 0; i < n; i++) frogs.push(newFrog(pickFrogSpot(-1)));
+    return frogs;
+  }
+  // 挑一只离青蛙够近、正在飞的活蚊子（非伪装蚊/非钩中/非分裂子）
+  function nearestEatable(f) {
+    let best = null, bd = FROG.eatRadius;
+    for (const e of enemies) {
+      if (e.dead || e._hooked || e._staticDecoy) continue;
+      if (e.type === 12) continue;                 // 假蚊不吃
+      if (e._gap && e.state === 'gap') continue;   // 缝里的吃不到
+      const d = Math.hypot(e.x - f.x, e.y - f.y);
+      if (d < bd) { bd = d; best = e; }
+    }
+    return best;
+  }
+  function frogEat(f, e) {
+    // 被青蛙吃掉：不给金币、不计击杀，但离场推进清场
+    const i = enemies.indexOf(e);
+    if (i >= 0) enemies.splice(i, 1);
+    frogEaten++;
+    window.__frogEaten = frogEaten;
+    fx.push({ x: e.x, y: e.y, vx: 0, vy: -30, life: .8, maxLife: .8, popup: '被青蛙吃了', color: '#8fce6b' });
+    for (let k = 0; k < 7; k++) {
+      const a = Math.random() * 6.2832, sp = 40 + Math.random() * 70;
+      fx.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 18, life: .3 + Math.random() * .22, color: '#a7d97e' });
+    }
+    try { hookTone('miss'); } catch (err) {}
+    say('青蛙卷走了一只蚊子！金币少赚一份——钩它几次把它驯服');
+  }
+  function hookFrog(f) {
+    frogHookedTotal++;
+    window.__frogHooked = frogHookedTotal;
+    f.ph = 'flee'; f._fleeing = true; f.tongue = 0; f.target = null; f.t = 0;
+    f.sx = f.x; f.sy = f.y;
+    try { hookTone('break'); } catch (e) {}
+    try { sfx('wrong', { vol: 0.5, rate: 1.15 }); } catch (e) {}
+    const left = FROG.hooksToTame - frogHookedTotal;
+    // 找到别处跳去继续吃
+    const avoid = f.spotIdx;
+    const ni = pickFrogSpot(avoid);
+    const s2 = FROG.spots[ni] || FROG.spots[0];
+    f.spotIdx = ni; f.tx = s2.x; f.ty = s2.y;
+    say('青蛙「呱」地挣脱，跳去别处接着吃！再钩 ' + left + ' 次就驯服');
+  }
+  // 最后一次钩中：青蛙挂在钩头上甩腿挣扎，要趁它摆到中间时按「钩」拽稳，拽满段数才捕获
+  function startFrogCatch(f) {
+    frogHookedTotal++;
+    window.__frogHooked = frogHookedTotal;
+    f.ph = 'caught'; f.tongue = 0; f.target = null; f.t = 0;
+    f._fleeing = false;
+    state.frog = f;
+    state.catchGot = 0;
+    state.catchNeed = FROG.catchSteps || 3;
+    state.catchIdle = 0;
+    state.frogLock = 0;
+    state.shake = 0;
+    state.catchFlash = 0.35;
+    state.beatFlash = 0.3;
+    impact = 0.5; flash = 0.12; hitStop = 0.045;
+    try { hookTone('catch'); } catch (e) {}
+    try { sfx('hit', { vol: 0.8, rate: 0.9 }); } catch (e) {}
+    fx.push({ x: f.x, y: f.y - 18, vx: 0, vy: -26, life: .8, maxLife: .8, popup: '钩住了！按住「钩」稳住' });
+    say('钩住青蛙了！它挂在钩上拼命蹬腿——摆到中间稳住时按「钩」，拽稳 ' + state.catchNeed + ' 次就驯服它');
+  }
+  // 青蛙完全捕获：清场标记驯服
+  function frogCaptureDone() {
+    const f = state.frog;
+    state.frog = null;
+    state.catchGot = 0;
+    frogTamed = true;
+    window.__frogTamed = true;
+    for (const fr of frogs) { fr.ph = 'tamed'; fr.target = null; fr.tongue = 0; fr.x = fr.tx || fr.x; fr.y = fr.ty || fr.y; }
+    state.phase = 'back';
+    state.grabbed = null;
+    state.catchFlash = 0.4;
+    impact = 0.7; flash = 0.16; hitStop = 0.06;
+    try { hookTone('reel'); } catch (e) {}
+    try { sfx('hit', { vol: 0.95, rate: 1.15 }); } catch (e) {}
+    try { navigator.vibrate && navigator.vibrate([14, 30, 18]); } catch (e) {}
+    const s = f || frogs[0];
+    if (s) fx.push({ x: s.x, y: s.y - 20, vx: 0, vy: -34, life: 1.1, maxLife: 1.1, popup: '青蛙驯服了！', color: '#8fce6b' });
+    say('稳住它了！青蛙被驯服，不再抢蚊子——收工后它就是事务所的宠物了');
+  }
+  // 挣扎中踩准/踩空
+  function frogCatchPress() {
+    const f = state.frog;
+    if (!f) { state.phase = 'back'; return; }
+    if (state.frogLock > 0) return;
+    const hot = Math.abs(tugSwing(visualTime)) <= (FROG.catchWindow || 0.34);
+    if (hot) {
+      state.catchGot = Math.min(state.catchNeed, state.catchGot + 1);
+      state.catchIdle = 0;
+      state.frogLock = 0.16;
+      state.shake += 2.4;
+      state.beatFlash = 0.2;
+      state.catchFlash = Math.max(state.catchFlash, 0.12);
+      state.len = Math.max(40, state.len - 14);
+      try { hookTone('catch'); } catch (e) {}
+      try { sfx('hit', { vol: 0.45, rate: 1.5 }); } catch (e) {}
+      try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
+      if (state.catchGot >= state.catchNeed) frogCaptureDone();
+      else say('踩准了！拽稳 ' + state.catchGot + '/' + state.catchNeed + '，接着趁它摆到中间再按');
+    } else {
+      // 踩空：它正甩到一边，这一下白按还让它多蹬一下（短暂锁手，乱按没用）
+      state.frogLock = 0.28;
+      state.shake += 6;
+      try { hookTone('break'); } catch (e) {}
+      try { sfx('wrong', { vol: 0.5, rate: 1.1 }); } catch (e) {}
+      try { navigator.vibrate && navigator.vibrate(22); } catch (e) {}
+      fx.push({ x: f.x, y: f.y - 16, vx: 0, vy: -20, life: .8, maxLife: .8, popup: '它蹬开了!', red: true });
+      say('没踩中，青蛙一蹬腿——等它摆回中间再按「钩」');
+    }
+  }
+  function frogCatchEscape() {
+    const f = state.frog;
+    state.frog = null;
+    state.phase = 'back';
+    state.catchGot = 0;
+    if (f) {
+      f.ph = 'flee'; f._fleeing = true; f.t = 0;
+      f.sx = f.x; f.sy = f.y;
+      const ni = pickFrogSpot(f.spotIdx);
+      const s2 = FROG.spots[ni] || FROG.spots[0];
+      f.spotIdx = ni; f.tx = s2.x; f.ty = s2.y;
+    }
+    // 最后一下失手：次数回退 1 次，得再钩一次重新进入捕获
+    if (frogHookedTotal > 0) frogHookedTotal--;
+    window.__frogHooked = frogHookedTotal;
+    try { hookTone('break'); } catch (e) {}
+    try { sfx('wrong', { vol: 0.6, rate: 1.1 }); } catch (e) {}
+    fx.push({ x: f ? f.x : state.hook.x, y: (f ? f.y : state.hook.y) - 16, vx: 0, vy: -24, life: .9, maxLife: .9, popup: '青蛙挣脱了!', red: true });
+    say('没稳住，青蛙挣脱跳走了！再钩一次（还差 1 次捕获）');
+  }
+  function updateFrogs(dt) {
+    if (!frogOn() || !window.__hookMode) { if (frogs.length) frogs.length = 0; return; }
+    if (!frogs.length) spawnFrogs(false);
+    for (const f of frogs) {
+      if (f.ph === 'tamed' || f.ph === 'caught') { f.tongue = 0; continue; }
+      if (f.ph === 'flee') {
+        f.t += dt;
+        const p = Math.min(1, f.t / FROG.relocateTime);
+        // 走一条弧线跳过去
+        f.x = f.sx + (f.tx - f.sx) * p;
+        f.y = f.sy + (f.ty - f.sy) * p - Math.sin(p * Math.PI) * 46;
+        if (p >= 1) { f.ph = 'idle'; f._fleeing = false; f.x = f.tx; f.y = f.ty; f.cool = 1.4; f.t = 0; }
+        continue;
+      }
+      if (f.ph === 'windup') {
+        f.t += dt;
+        // 盯着的蚊子跑了/没了就放弃
+        if (!f.target || f.target.dead || enemies.indexOf(f.target) < 0 ||
+            Math.hypot(f.target.x - f.x, f.target.y - f.y) > FROG.eatRadius * 1.15) {
+          f.ph = 'idle'; f.t = 0; f.cool = 1.0; f.target = null; continue;
+        }
+        if (f.t >= FROG.gulpTime) { f.ph = 'tongue'; f.t = 0; }
+        continue;
+      }
+      if (f.ph === 'tongue') {
+        f.t += dt;
+        f.tongue = Math.min(1, f.t / FROG.tongueTime);
+        if (f.t >= FROG.tongueTime) {
+          if (f.target && !f.target.dead && enemies.indexOf(f.target) >= 0 &&
+              Math.hypot(f.target.x - f.x, f.target.y - f.y) <= FROG.eatRadius * 1.15) {
+            frogEat(f, f.target);
+          }
+          f.target = null; f.tongue = 0; f.ph = 'idle'; f.t = 0;
+          f.cool = FROG.eatCooldown * (0.8 + Math.random() * 0.5);
+        }
+        continue;
+      }
+      // idle：刷新冷却、寻找猎物
+      f.tongue = Math.max(0, f.tongue - dt * 3);
+      f.cool -= dt;
+      if (f.cool <= 0) {
+        const e = nearestEatable(f);
+        if (e) { f.target = e; f.ph = 'windup'; f.t = 0; }
+        else f.cool = 0.5;
+      }
+    }
+  }
+  // 钩头扫描：命中青蛙身体（返回最近的一只）
+  function frogSweep(prevLen, nextLen, dir) {
+    if (!frogOn() || frogTamed) return null;
+    let best = null;
+    const rr = (FROG.grabRadius || 30) + hookMod().grabRadiusAdd;
+    for (const f of frogs) {
+      if (f.ph === 'flee' || f.ph === 'tamed' || f.ph === 'caught') continue;
+      const ex = f.x - anchor.x, ey = f.y - anchor.y;
+      const proj = ex * dir.x + ey * dir.y;
+      const px = ex - dir.x * proj, py = ey - dir.y * proj;
+      const perp2 = px * px + py * py;
+      if (perp2 > rr * rr) continue;
+      const half = Math.sqrt(Math.max(0, rr * rr - perp2));
+      const s0 = proj - half, s1 = proj + half;
+      if (s1 < prevLen || s0 > nextLen) continue;
+      if (s0 > H.range) continue;
+      const hitLen = Math.max(prevLen, Math.min(nextLen, s0));
+      if (!best || hitLen < best.hitLen) best = { frog: f, hitLen };
+    }
+    return best;
+  }
+  function drawCaughtFrog(f) {
+    // 挂在钩头上挣扎：身体被牵住，四腿乱蹬，嘴一张一合
+    const hot = Math.abs(tugSwing(visualTime)) <= (FROG.catchWindow || 0.34);
+    const kick = Math.sin(visualTime * 22) * 6;
+    x.save();
+    x.translate(f.x, f.y);
+    x.rotate(Math.sin(visualTime * 14) * 0.12);
+    // 乱蹬的后腿
+    x.strokeStyle = '#3f7a37'; x.lineWidth = 2.6; x.lineCap = 'round';
+    x.beginPath();
+    x.moveTo(-10, 6); x.lineTo(-20 - kick, 14);
+    x.moveTo(10, 6); x.lineTo(20 + kick, 14);
+    x.moveTo(-8, 9); x.lineTo(-16, 20 + kick * 0.6);
+    x.moveTo(8, 9); x.lineTo(16, 20 - kick * 0.6);
+    x.stroke();
+    // 身体
+    const bg = x.createRadialGradient(-3, -6, 2, 0, 0, 20);
+    bg.addColorStop(0, hot ? '#b6e58a' : '#8fd06a'); bg.addColorStop(1, '#4f8f43');
+    x.fillStyle = bg;
+    x.beginPath(); x.ellipse(0, 0, 18, 14, 0, 0, 7); x.fill();
+    x.strokeStyle = '#2f5a2a'; x.lineWidth = 1.6; x.stroke();
+    // 眼睛（瞪大）
+    x.fillStyle = '#fff';
+    x.beginPath(); x.arc(-6, -9, 5.4, 0, 7); x.fill();
+    x.beginPath(); x.arc(6, -9, 5.4, 0, 7); x.fill();
+    x.fillStyle = '#1d2a1a';
+    x.beginPath(); x.arc(-5.4, -9, 2.6, 0, 7); x.fill();
+    x.beginPath(); x.arc(6.6, -9, 2.6, 0, 7); x.fill();
+    // 张嘴挣扎（开合）
+    const mouth = 3 + 3 * (0.5 + 0.5 * Math.sin(visualTime * 20));
+    x.strokeStyle = '#7a2f2f'; x.lineWidth = 2;
+    x.beginPath(); x.arc(0, 0, mouth + 5, 0.3, Math.PI - 0.3); x.stroke();
+    x.restore();
+    // 踩准提示圈
+    if (hot) {
+      x.save();
+      x.globalAlpha = 0.6 + 0.3 * Math.sin(visualTime * 18);
+      x.strokeStyle = '#8effc0'; x.lineWidth = 2.4;
+      x.beginPath(); x.arc(f.x, f.y, 24, 0, 7); x.stroke();
+      x.restore();
+    }
+  }
+  function drawFrogs() {
+    if (!frogOn()) return;
+    for (const f of frogs) {
+      if (f.ph === 'flee' && f.t < 0.02) continue;
+      if (f.ph === 'caught') { drawCaughtFrog(f); continue; }
+      x.save();
+      x.translate(f.x, f.y);
+      const gulp = f.ph === 'windup' ? 1 + 0.12 * Math.sin(f.t * 22) : 1;
+      // 舌头：从青蛙嘴伸向猎物
+      if (f.ph === 'tongue' && f.target) {
+        const dx = f.target.x - f.x, dy = f.target.y - f.y;
+        const L = Math.hypot(dx, dy) * f.tongue;
+        x.strokeStyle = '#e46b8a'; x.lineWidth = 3.2; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(0, -4);
+        x.lineTo(dx / (Math.hypot(dx, dy) || 1) * L, dy / (Math.hypot(dx, dy) || 1) * L - 4);
+        x.stroke();
+      }
+      // 身体：圆润的绿青蛙
+      const bg = x.createRadialGradient(-3, -6, 2, 0, 0, 20);
+      bg.addColorStop(0, '#8fd06a'); bg.addColorStop(1, '#4f8f43');
+      x.fillStyle = bg;
+      x.beginPath(); x.ellipse(0, 0, 18 * gulp, 14 * gulp, 0, 0, 7); x.fill();
+      x.strokeStyle = '#2f5a2a'; x.lineWidth = 1.6; x.stroke();
+      // 鼓起的腮（预警时更鼓）
+      if (f.ph === 'windup') {
+        const g2 = 0.5 + 0.5 * Math.sin(f.t * 22);
+        x.fillStyle = 'rgba(200,240,160,' + (0.4 + 0.3 * g2) + ')';
+        x.beginPath(); x.arc(-11, 2, 6 + 2 * g2, 0, 7); x.fill();
+        x.beginPath(); x.arc(11, 2, 6 + 2 * g2, 0, 7); x.fill();
+      }
+      // 眼睛
+      x.fillStyle = '#fff';
+      x.beginPath(); x.arc(-6, -9, 5, 0, 7); x.fill();
+      x.beginPath(); x.arc(6, -9, 5, 0, 7); x.fill();
+      x.fillStyle = '#1d2a1a';
+      x.beginPath(); x.arc(-5.4, -9, 2.4, 0, 7); x.fill();
+      x.beginPath(); x.arc(6.6, -9, 2.4, 0, 7); x.fill();
+      // 嘴缝
+      x.strokeStyle = '#2f5a2a'; x.lineWidth = 1.4;
+      x.beginPath(); x.arc(0, -2, 8, 0.25, Math.PI - 0.25); x.stroke();
+      // 被盯上的猎物：头顶一个小标记
+      if (f.ph === 'windup' && f.target) {
+        x.strokeStyle = 'rgba(255,230,120,.9)'; x.lineWidth = 2;
+        x.beginPath(); x.arc(f.target.x - f.x, f.target.y - f.y, 12, 0, 7); x.stroke();
+      }
+      x.restore();
+    }
+  }
 
   function clampAim(a) {
     a = Math.atan2(Math.sin(a), Math.cos(a)); // (-PI, PI]
@@ -102,20 +453,18 @@
     } catch (e) {}
   }
 
-  // ---------- 出钩入口：拦截基础 attack ----------
+  // ---------- 出钩入口：拦截基础 attack（按键按下）----------
   window.__attackOverride = function () {
     if (!window.__hookMode) return false;
     if (!running || paused) return true;
-    // 吊钟蚊拉锯：收线途中连按「钩」削掉拉锯量
+    state.holding = true;
+    // 炸弹蚊拆解中：按住不放，拆弹进度在 update 里推进
+    if (state.phase === 'defuse') return true;
+    // 青蛙捕获：按「钩」趁它摆到中间时拽稳
+    if (state.frog) { frogCatchPress(); return true; }
+    // 吊钟蚊拉锯：收线途中按「钩」，只有踩中摆动顶点才算拉稳
     if (state.phase === 'back' && state.grabbed && state.grabbed.type === 5 && state.tug > 0) {
-      state.tug = Math.max(0, state.tug - P.mashStep);
-      state.grabbed._tug = state.tug;
-      state.shake += 2.4;
-      state.catchFlash = Math.max(state.catchFlash, 0.12);
-      hookTone('reel');
-      try { sfx('hit', { vol: 0.36, rate: 1.45 }); } catch (e) {}
-      try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
-      if (state.tug <= 0) say('吊钟蚊被拉稳了！收线恢复正常');
+      pendulumPress();
       return true;
     }
     if (state.phase !== 'aim') return true;
@@ -126,6 +475,8 @@
     state.tug = 0;
     state.shake = 0;
     state.hitFragile = false;
+    state.defuseT = 0;
+    state.defuseStarted = false;
     state.hook.x = anchor.x; state.hook.y = anchor.y;
     cool = H.releaseCooldown;
     attackId++;
@@ -134,6 +485,47 @@
     window.__misjudged = false;
     hookTone('launch');
     return true;
+  };
+
+  // ---------- 吊钟蚊节奏拉：只有它荡到「连线中点」时按下才算踩准 ----------
+  // 可视摆荡 = swingOf()，sin(tw) 过 0 即荡回中线；踩拍窗口就用 |sin| 很小的时间段。
+  function tugSwing(t) { return Math.sin(t * P.rhythmFreq); }
+  function tugHot() { return Math.abs(tugSwing(visualTime)) <= P.rhythmWindow; }
+  function pendulumPress() {
+    const P2 = P;
+    const atMid = tugHot();
+    const g = state.grabbed;
+    if (atMid) {
+      // 踩准：削一格、立刻拉回一小节、线路抖动
+      state.tug = Math.max(0, state.tug - P2.mashStep);
+      if (g) g._tug = state.tug;
+      state.len = Math.max(0, state.len - P2.pullSegment);
+      state.idleT = 0;
+      state.beatFlash = 0.2;
+      state.catchFlash = Math.max(state.catchFlash, 0.12);
+      hookTone('catch');
+      try { sfx('hit', { vol: 0.4, rate: 1.5 }); } catch (e) {}
+      try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
+      if (state.tug <= 0) say('踩准了！吊钟蚊被拉稳，收线恢复正常');
+      else say('踩中中点，拉回一节！');
+    } else {
+      // 踩空：它正荡在半空，撞响铃铛，扣睡眠
+      sleep = Math.max(0, sleep - P2.offBeatSleep);
+      window.__waveHits = (window.__waveHits || 0) + 1;
+      state.shake += 6;
+      try { hookTone('break'); } catch (e) {}
+      try { sfx('wrong', { vol: 0.5, rate: 1.1 }); } catch (e) {}
+      try { navigator.vibrate && navigator.vibrate(28); } catch (e) {}
+      fx.push({ x: g ? g.x : state.hook.x, y: g ? g.y : state.hook.y, vx: 0, vy: -20, life: .9, maxLife: .9, popup: '铃响了! 睡眠 -' + P2.offBeatSleep, red: true });
+      say('没踩到中点，铃铛被撞响了：睡眠 -' + P2.offBeatSleep + '（等它荡回连线中点再按）');
+      if (running && sleep <= 0) end(false);
+    }
+  }
+
+  // 「钩」松手：拆弹中途松手不立刻逃走，而是先在钩头上挣扎一小段再脱钩飞走（由 defuse 的 idleT 计时）
+  window.__hookRelease = function () {
+    if (!window.__hookMode) return;
+    state.holding = false;
   };
 
   // ---------- 跳鱼 ----------
@@ -225,11 +617,24 @@
     state.shake = 0;
     state.catchFlash = 0;
     state.hitFragile = false;
+    state.defuseT = 0;
+    state.defuseStarted = false;
+    state.holding = false;
+    state.beatFlash = 0;
+    // 杂物/发声玩偶归位
+    for (const cl of (window.__clutters || [])) {
+      cl._grabbed = false;
+      if (cl._origin) { cl.x = cl._origin.x; cl.y = cl._origin.y; }
+      cl._removed = false;
+    }
     fish.length = 0;
     fishNext = FISH.first;
     fishSeq = 0;
     window.__fishBonus = 0;
     window.__fishCaught = 0;
+    frogs.length = 0; frogEaten = 0; frogHookedTotal = 0; frogTamed = false; frogSeq = 0;
+    window.__frogEaten = 0; window.__frogHooked = 0; window.__frogTamed = false;
+    state.frog = null; state.catchGot = 0; state.catchNeed = 0; state.catchIdle = 0; state.frogLock = 0;
     _hookReset();
     if (state.mode) {
       // 底座固定在画面下方中央，捕蚊钩关不移动手掌
@@ -261,6 +666,29 @@
       if (s0 > H.range) continue;
       const hitLen = Math.max(prevLen, Math.min(nextLen, s0));
       if (!best || hitLen < best.hitLen) best = { e, hitLen };
+    }
+    return best;
+  }
+
+  // 场景杂物（客厅钩爪关）：可被钩中拖回，但没用且重；发声玩偶拖回会吵醒客户
+  function clutterSweep(prevLen, nextLen, dir) {
+    const list = window.__clutters;
+    if (!list || !list.length) return null;
+    let best = null;
+    for (const cl of list) {
+      if (cl._grabbed || cl._removed) continue;
+      const rr = H.grabRadius + (cl.r || 20) * 0.5 + hookMod().grabRadiusAdd;
+      const ex = cl.x - anchor.x, ey = cl.y - anchor.y;
+      const proj = ex * dir.x + ey * dir.y;
+      const px = ex - dir.x * proj, py = ey - dir.y * proj;
+      const perp2 = px * px + py * py;
+      if (perp2 > rr * rr) continue;
+      const half = Math.sqrt(Math.max(0, rr * rr - perp2));
+      const s0 = proj - half;
+      if (s0 > nextLen || proj + half < prevLen) continue;
+      if (s0 > H.range || s0 <= 6) continue;
+      const hitLen = Math.max(prevLen, Math.min(nextLen, Math.max(s0, 0)));
+      if (!best || hitLen < best.hitLen) best = { clutter: cl, hitLen };
     }
     return best;
   }
@@ -358,12 +786,98 @@
     say('钩住跳鱼了！拖回来薪资 +' + f.reward);
   }
 
+  // 炸弹蚊脱钩逃走：清掉钩子状态，让它受惊窜走（短挣脱动效后调用）
+  function bombEscape(g, msg) {
+    g._defused = false;
+    g._hooked = false;
+    g._tug = 0;
+    g.bite = false;
+    g._stX = g.x; g._stY = g.y; g._st = 0; g._stDur = H.defuseEscape;
+    g._stToX = Math.max(60, Math.min(900, g.x + (g.x < anchor.x ? -1 : 1) * (70 + Math.random() * 60)));
+    g._stToY = Math.max(96, Math.min(300, g.y - (40 + Math.random() * 50)));
+    g.state = 'startled';
+    state.grabbed = null;
+    state.phase = 'back';
+    state.tug = 0;
+    state.defuseT = 0;
+    state.defuseStarted = false;
+    state.idleT = 0;
+    state.shake += 3;
+    combo = 0;
+    try { hookTone('miss'); } catch (e) {}
+    try { sfx('wrong', { vol: 0.5, rate: 1.2 }); } catch (e) {}
+    say(msg);
+  }
+
   function startBack(hit) {
     if (hit && hit._fish) { startBackFish(hit); return; }
+    // 伪装蚊（假蚊）：钩中即被识破弹开，扣睡眠；不算击杀、不占目标
+    if (hit && hit.type === 12 && hit._staticDecoy) {
+      const pen = (H.decoySleep || 6);
+      hit._reveal = 1.1;
+      sleep = Math.max(0, sleep - pen);
+      combo = 0;
+      state.shake += 3;
+      flash = 0.16;
+      hitStop = 0.04;
+      state.catchFlash = 0.3;
+      window.__hits = 0;
+      window.__misjudged = true;
+      window.__decoyHooked = (window.__decoyHooked || 0) + 1;
+      fx.push({ x: hit.x, y: hit.y - 16, vx: 0, vy: -26, life: .95, maxLife: .95, popup: '假蚊! 睡眠 -' + pen, red: true });
+      for (let i = 0; i < 10; i++) {
+        const a = Math.random() * 6.2832, sp = 50 + Math.random() * 110;
+        fx.push({ x: hit.x, y: hit.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.32 + Math.random() * 0.24, color: i % 2 ? '#cfd8e2' : '#9aa7b6' });
+      }
+      try { sfx('wrong', { vol: 0.6, rate: 1.1 }); } catch (e) {}
+      try { navigator.vibrate && navigator.vibrate(26); } catch (e) {}
+      say('钩到一只伪装蚊——假的！看走眼了，睡眠 -' + pen + '（真蚊会飞，贴在陈设上一动不动的是假的）');
+      // 假蚊同样拖回底座收走（像杂物一样），只是不算击杀、不赚金币
+      state.phase = 'back';
+      state.grabbed = hit;
+      state.flockGrab = null;
+      state.tug = 0;
+      state.idleT = 0;
+      state.shake = 0;
+      state.hitFragile = false;
+      hit._hooked = true;
+      hit.bite = false;
+      if (running && sleep <= 0) end(false);
+      return;
+    }
+    const isClutter = !!(hit && hit._clutter);
+    // 炸弹蚊：钩中不直接收线，进入原地拆解相位，需按住「钩」拆完
+    if (hit && hit.type === 3 && !isClutter) {
+      state.phase = 'defuse';
+      state.grabbed = hit;
+      state.flockGrab = null;
+      state.tug = 0;
+      state.shake = 0;
+      state.hitFragile = false;
+      state.defuseT = 0;
+      state.defuseStarted = false;
+      state.idleT = 0;
+      state.hook.x = anchor.x + Math.cos(state.angle) * state.len;
+      state.hook.y = anchor.y + Math.sin(state.angle) * state.len;
+      state.catchFlash = 0.35;
+      combo += 1;
+      window.__hits = 1;
+      window.__misjudged = false;
+      impact = 0.5;
+      flash = 0.12;
+      hitStop = 0.045;
+      fx.push({ x: hit.x, y: hit.y, vx: 0, vy: -34, life: 0.62, maxLife: 0.62, popup: '拆弹中!' });
+      hookTone('catch');
+      try { sfx('hit', { vol: 0.85, rate: 1.05 }); } catch (e) {}
+      try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+      say('钩住炸弹蚊：按住「钩」原地拆解，拆完才收回——中途松手它会受惊飞走');
+      return;
+    }
     state.phase = 'back';
     state.grabbed = hit || null;
     state.flockGrab = null;
     state.tug = hit && hit.type === 5 ? P.tugSeconds : 0;
+    state.idleT = 0;
     state.shake = 0;
     if (hit) {
       state.hitFragile = false;
@@ -381,7 +895,6 @@
         for (const m of state.flockGrab) { m._hooked = true; m.bite = false; m._gap = null; }
       }
       const R = REACT[hit.type] || {};
-      if (hit.type === 3) hit._defused = true;   // 捕蚊钩钩中炸弹蚊 = 安全拆弹
       if (hit.type === 5) { hit.ringing = 0; hit.ringT = P.ringInterval + Math.random() * 1.5; }
       state.catchFlash = 0.35;
       combo += 1;
@@ -390,13 +903,13 @@
       impact = 0.5;
       flash = 0.12;
       hitStop = 0.045;
-      const pop = (R && R.pop) || (hit.type === 5 ? '挂住了!' : hit._hookFromGap ? '窄缝钩中!' : '钩中!');
+      const pop = isClutter ? '钩到杂物!' : (R && R.pop) || (hit.type === 5 ? '挂住了!' : hit._hookFromGap ? '窄缝钩中!' : '钩中!');
       fx.push({ x: hit.x, y: hit.y, vx: 0, vy: -34, life: 0.62, maxLife: 0.62, popup: pop });
       hookTone('catch');
       try { sfx('hit', { vol: 0.85, rate: hit.type === 5 ? 0.85 : hit.type === 6 ? 1.3 : 1.05 }); } catch (e) {}
       try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
-      if (hit.type === 5) say('吊钟蚊上钩！连按「钩」把它拉稳，再收回绞盘');
-      else if (hit.type === 3) say('钩住炸弹蚊：拖回来安全拆弹，不会引爆');
+      if (isClutter) say(hit._noise ? ('钩到' + hit.name + '（发声物），拖回会吵醒客户…') : ('钩到' + hit.name + '——杂物又重又没用，白拖一趟'));
+      else if (hit.type === 5) say('吊钟蚊上钩！它会吊在线上左右挣扎——荡回连线中点时按「钩」，踩准才拉回一节；踩空撞响铃铛');
       else if (hit.type === 6) say('群聚小蚊：一钩拖回 ' + (state.flockGrab ? state.flockGrab.length : 1) + ' 只，剩下的继续绕飞' + (hit._hookFromGap ? '（从窄缝钩出）' : ''));
       else if (R && R.msg) say(R.msg + (hit._hookFromGap ? '（从窄缝钩出）' : ''));
       else if (hit._hookFromGap) say('钩中窄缝里的蚊子，正往外拖…');
@@ -414,6 +927,7 @@
     if (wasFrozen) return;
 
     updateFish(dt);
+    updateFrogs(dt);
     if (!state.mode) return;
 
     if (state.catchFlash > 0) state.catchFlash = Math.max(0, state.catchFlash - dt);
@@ -449,7 +963,11 @@
       const next = Math.min(H.range, prev + H.speedOut * dt);
       const eHit = sweepHit(prev, next, dir);
       const fHit = fishSweep(prev, next, dir);
-      const limit = Math.min(eHit ? eHit.hitLen : next, fHit ? fHit.hitLen : next);
+      const cHit = clutterSweep(prev, next, dir);
+      const frHit = frogSweep(prev, next, dir);
+      let limit = Math.min(eHit ? eHit.hitLen : next, fHit ? fHit.hitLen : next);
+      if (cHit) limit = Math.min(limit, cHit.hitLen);
+      if (frHit) limit = Math.min(limit, frHit.hitLen);
       const frag = nearestFragile(prev, limit, dir);
       if (frag) {
         state.len = frag.hitLen;
@@ -457,6 +975,30 @@
         state.hook.y = anchor.y + dir.y * state.len;
         breakFragile(frag);
         startBack(null);
+      } else if (frHit && (!eHit || frHit.hitLen <= eHit.hitLen) && (!fHit || frHit.hitLen <= fHit.hitLen) && (!cHit || frHit.hitLen <= cHit.hitLen)) {
+        // 钩青蛙：前两次原地挣脱跳走；最后一次挂上钩头进入挣扎捕获
+        state.len = frHit.hitLen;
+        state.hook.x = anchor.x + dir.x * state.len;
+        state.hook.y = anchor.y + dir.y * state.len;
+        const fg = frHit.frog;
+        fg.x = state.hook.x; fg.y = state.hook.y;
+        if (frogHookedTotal + 1 >= FROG.hooksToTame) {
+          state.phase = 'back';
+          state.grabbed = null;
+          state.flockGrab = null;
+          state.tug = 0;
+          state.hitFragile = false;
+          startFrogCatch(fg);
+        } else {
+          hookFrog(fg);
+          startBack(null);
+        }
+      } else if (cHit && (!eHit || cHit.hitLen <= eHit.hitLen) && (!fHit || cHit.hitLen <= fHit.hitLen)) {
+        state.len = cHit.hitLen;
+        state.hook.x = anchor.x + dir.x * state.len;
+        state.hook.y = anchor.y + dir.y * state.len;
+        cHit.clutter._grabbed = true;
+        startBack(cHit.clutter);
       } else if (fHit && (!eHit || fHit.hitLen <= eHit.hitLen)) {
         state.len = fHit.hitLen;
         state.hook.x = anchor.x + dir.x * state.len;
@@ -474,6 +1016,23 @@
         state.len = next;
       }
     } else if (state.phase === 'back') {
+      // 青蛙捕获中：绳子不再自动收，全靠玩家趁它摆稳时按「钩」一段段拽稳
+      if (state.frog) {
+        const f = state.frog;
+        if (state.frogLock > 0) state.frogLock = Math.max(0, state.frogLock - dt);
+        state.catchIdle = (state.catchIdle || 0) + dt;
+        if (state.catchIdle >= (FROG.catchIdleEscape || 4.5)) {
+          frogCatchEscape();
+          return;
+        }
+        // 青蛙挂在钩头下方左右甩腿：摆到中点时按「钩」才拽得稳
+        state.hook.x = anchor.x + dir.x * state.len;
+        state.hook.y = anchor.y + dir.y * state.len;
+        const swing = tugSwing(visualTime);
+        f.x = Math.max(40, Math.min(920, state.hook.x + swing * 16));
+        f.y = Math.max(90, Math.min(500, state.hook.y + 18 + Math.cos(visualTime * 26) * 3));
+        return;
+      }
       let g = state.grabbed;
       if (g && !g._fish && g.dead) { g._hooked = false; g._tug = 0; state.grabbed = null; g = null; }
       const hm = hookMod();
@@ -484,12 +1043,27 @@
       } else if (g) {
         const R = REACT[g.type] || {};
         let mul = R.reel || 1;
+        if (g._clutter) mul *= H.clutterReelMul;            // 杂物：重而无用，拖回慢
+        else if (g.type === 2) mul *= H.armorReelMul;       // 装甲蚊：模拟重物，拖得很慢
         if (g.type === 5 && state.tug > 0) {
-          // 吊钟蚊拉锯：拉锯量只靠连按「钩」削掉，拉满前收线变慢
+          // 吊钟蚊拉锯：收线完全停住，只靠踩准中线一下一下「拉回一节」（阶段式）
           g._tug = state.tug;
-          const f = state.tug / P.tugSeconds;
-          mul *= P.tugMinMul + (1 - P.tugMinMul) * (1 - f);
-          state.shake += dt;
+          sp = 0;
+          // 兜底：玩家一直不踩拍也会每隔 idlePull 被动拉回一节（铃响扣睡眠），保证一定能收回
+          state.idleT = (state.idleT || 0) + dt;
+          if (state.idleT >= P.idlePull) {
+            state.idleT = 0;
+            state.tug = Math.max(0, state.tug - P.mashStep);
+            g._tug = state.tug;
+            state.len = Math.max(0, state.len - P.pullSegment);
+            state.shake += 4;
+            sleep = Math.max(0, sleep - P.offBeatSleep);
+            window.__waveHits = (window.__waveHits || 0) + 1;
+            fx.push({ x: g.x, y: g.y - 14, vx: 0, vy: -22, life: .9, maxLife: .9, popup: '铃响！睡眠 -' + P.offBeatSleep, red: true });
+            try { hookTone('break'); } catch (e) {}
+            say('它拖不动了、硬拽铃响：睡眠 -' + P.offBeatSleep + '（荡回中点时按「钩」可以不响）');
+            if (running && sleep <= 0) end(false);
+          }
         }
         sp *= mul;
       }
@@ -545,6 +1119,39 @@
           else if (rest > 0) say('群聚小蚊到手！剩下的继续绕飞');
           else if (n > 1) say('拖回一小群！×' + n + '，这一群清完了');
           else say('群聚小蚊到手！');
+        } else if (caught && caught.type === 12 && caught._staticDecoy) {
+          // 伪装蚊被拖回底座：静默收走，不算击杀、不赚金币（惩罚在钩中当下已结算）
+          caught._hooked = false;
+          caught._removed = true;
+          const di = enemies.indexOf(caught);
+          if (di >= 0) enemies.splice(di, 1);
+          state.catchFlash = 0.22;
+          fx.push({ x: caught.x, y: caught.y - 14, vx: 0, vy: -16, life: .7, maxLife: .7, popup: '假蚊·收走', color: '#9aa7b6' });
+          try { hookTone('miss'); } catch (e) {}
+        } else if (caught && caught._clutter) {
+          // 杂物/发声玩偶拖到底座后被收走，不再放回原位（发声物拖回时会吵醒客户）
+          caught._hooked = false;
+          caught._grabbed = false;
+          caught._removed = true;
+          state.catchFlash = 0.3;
+          if (caught._noise) {
+            const loss = caught.sleep || 6;
+            sleep = Math.max(0, sleep - loss);
+            window.__noiseHits = (window.__noiseHits || 0) + 1;
+            window.__noiseSleepLost = (window.__noiseSleepLost || 0) + loss;
+            combo = 0;
+            if (window.__flashNoise) window.__flashNoise(caught);
+            fx.push({ x: caught.x, y: caught.y - 20, vx: 0, vy: -22, life: .95, maxLife: .95, popup: '噪音! 睡眠 -' + loss, red: true });
+            try { sfx('wrong', { vol: 0.8 }); } catch (e) {}
+            try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+            say(caught.name + '被钩得发出噪音，已被收走：睡眠 -' + loss);
+            if (running && sleep <= 0) { end(false); }
+          } else {
+            impact = 0.35;
+            fx.push({ x: caught.x, y: caught.y - 16, vx: 0, vy: -18, life: .8, maxLife: .8, popup: '杂物·收走', color: '#c9b28a' });
+            try { hookTone('miss'); } catch (e) {}
+            say(caught.name + '只是杂物，拖回来收走了——看准了再钩');
+          }
         } else if (caught) {
           caught._hooked = false;
           caught._tug = 0;
@@ -574,6 +1181,39 @@
           else say('空钩了，等钩子收回来再甩');
         }
       }
+    } else if (state.phase === 'defuse') {
+      // 炸弹蚊原地拆解：必须持续按住「钩」，拆满后自动收线拖回；一直不按会挣脱逃走
+      let g = state.grabbed;
+      if (!g || g.dead) { state.grabbed = null; state.phase = 'back'; state.defuseT = 0; }
+      else {
+        g._hooked = true; g.bite = false;
+        g._tug = 0;
+        if (state.holding) {
+          state.defuseStarted = true;
+          state.idleT = 0;
+          state.defuseT += dt;
+          if (state.defuseT >= H.defuseSeconds) {
+            // 拆满：标记已拆除，转入正常收线拖回（不再爆炸）
+            g._defused = true;
+            state.phase = 'back';
+            state.tug = 0;
+            state.catchFlash = 0.35;
+            impact = 0.5; flash = 0.12; hitStop = 0.05;
+            combo += 1;
+            fx.push({ x: g.x, y: g.y, vx: 0, vy: -30, life: .7, maxLife: .7, popup: '拆弹完成!' });
+            hookTone('reel');
+            try { sfx('hit', { vol: 0.8, rate: 1.3 }); } catch (e) {}
+            try { navigator.vibrate && navigator.vibrate([14, 26, 14]); } catch (e) {}
+            say('拆弹完成！炸弹蚊已安全解除，正在收回');
+          }
+        } else {
+          // 没按住：先给一小段挣脱挣扎动效，撑过 defuseEscape 还没按就脱钩飞走
+          state.idleT = (state.idleT || 0) + dt;
+          if (state.idleT >= H.defuseEscape) {
+            bombEscape(g, '炸弹蚊挣脱钩子飞走了！要立刻按住「钩」拆弹');
+          }
+        }
+      }
     } else {
       // aim：钩头停在绞盘上
       state.hook.x = anchor.x;
@@ -590,11 +1230,21 @@
     }
 
     // 被钩目标跟随钩头，不同蚊种有不同挣扎抖动
-    if (state.phase === 'back' && state.grabbed) {
+    if ((state.phase === 'back' || state.phase === 'defuse') && state.grabbed) {
       const g = state.grabbed;
-      if (g._fish) {
+      if (state.phase === 'defuse') {
+        // 拆解中：炸弹蚊贴在钩头处挣扎；没按住时甩得更凶，表示就要挣脱
+        const rag = state.holding ? 2.2 : 6 + (state.idleT || 0) * 16;
+        const ragY = state.holding ? 1.6 : 4 + (state.idleT || 0) * 10;
+        g.x = Math.max(14, Math.min(946, state.hook.x + Math.sin(visualTime * 30) * rag));
+        g.y = Math.max(30, Math.min(500, state.hook.y + Math.cos(visualTime * 26) * ragY));
+      } else if (g._fish) {
         g.x = state.hook.x; g.y = state.hook.y;
         g._rot = Math.atan2(anchor.y - state.hook.y, anchor.x - state.hook.x);
+      } else if (g._clutter) {
+        // 杂物/发声玩偶随钩头拖回
+        g.x = Math.max(14, Math.min(946, state.hook.x));
+        g.y = Math.max(30, Math.min(500, state.hook.y));
       } else if (g.type === 6 && state.flockGrab && state.flockGrab.length > 1) {
         // 这一小群挂在钩头附近一起拖回，其余的仍在天上绕飞
         let k = 0;
@@ -608,7 +1258,13 @@
       } else {
         let jx = 0, jy = 0;
         if (g.type === 5 && state.tug > 0) {
-          jx = Math.sin(visualTime * 44) * 3.2; jy = Math.cos(visualTime * 38) * 1.8;
+          // 吊钟蚊挣扎：以钩头为中心，垂直于连线大幅左右摆荡；荡回连线中点时正是踩拍点
+          const perpX = -dir.y, perpY = dir.x;
+          const swingOff = tugSwing(visualTime) * 38;
+          jx = perpX * swingOff + Math.sin(visualTime * 30) * 1.6;
+          jy = perpY * swingOff + Math.cos(visualTime * 26) * 1.2;
+        } else if (g.type === 5) {
+          jx = Math.sin(visualTime * 36) * 2.4; jy = Math.cos(visualTime * 30) * 1.6;
         } else if (g.type === 6) {
           jx = Math.sin(visualTime * 40) * 1.2;
         }
@@ -619,6 +1275,9 @@
 
     // 清理炸弹连锁等留下的已死亡个体，避免阻塞波次结算
     if (enemies.some((e) => e.dead)) enemies = enemies.filter((e) => !e.dead);
+
+    // 发声玩偶被拉响后的闪光计时
+    for (const cl of (window.__clutters || [])) if (cl._flashT > 0) cl._flashT = Math.max(0, cl._flashT - dt);
 
     hand.x = anchor.x; hand.y = anchor.y;
   };
@@ -792,6 +1451,61 @@
     if (g && g._fish) drawFishBody(g.x, g.y, g._rot || 0, 0.5);
   }
 
+  // 客厅钩爪关：可钩的杂物与发声玩偶。发声玩偶拖回会被拉响、再放回原位
+  function drawClutters() {
+    const list = window.__clutters;
+    if (!list || !list.length || !window.__hookMode) return;
+    for (const cl of list) {
+      if (cl._removed) continue;   // 已被钩走的杂物不再绘制、不可再钩
+      const held = cl._grabbed;
+      const r = cl.r || 20;
+      x.save();
+      x.translate(cl.x, cl.y);
+      if (cl._noise) {
+        // 发声玩偶：暖色虚线外圈 + 名称，提示「别钩·会响」
+        const lit = cl._flashT && cl._flashT > 0;
+        const pulse = 0.5 + 0.5 * Math.sin(visualTime * (lit ? 16 : 3));
+        x.globalAlpha = lit ? 0.9 : 0.4 + 0.25 * pulse;
+        x.strokeStyle = lit ? '#ff6b5e' : '#ffb17a';
+        x.lineWidth = lit ? 3.2 : 2; x.setLineDash([5, 5]);
+        x.beginPath(); x.arc(0, 0, r + 4, 0, 7); x.stroke();
+        x.setLineDash([]);
+        x.globalAlpha = 1;
+      } else {
+        // 普通杂物：暗灰虚线外圈
+        x.globalAlpha = 0.4;
+        x.strokeStyle = '#b9a98a'; x.lineWidth = 1.8; x.setLineDash([4, 5]);
+        x.beginPath(); x.arc(0, 0, r + 3, 0, 7); x.stroke();
+        x.setLineDash([]);
+        x.globalAlpha = 1;
+      }
+      // 简易实体：发声玩偶画成圆头小玩偶，杂物画成小方块
+      if (cl._noise) {
+        x.fillStyle = cl.kind === 'remote' ? '#5a6b7e' : '#d9a05a';
+        x.beginPath(); x.arc(0, 0, r * 0.62, 0, 7); x.fill();
+        x.fillStyle = '#2c3644';
+        x.beginPath(); x.arc(-r * 0.2, -r * 0.12, r * 0.1, 0, 7); x.fill();
+        x.beginPath(); x.arc(r * 0.2, -r * 0.12, r * 0.1, 0, 7); x.fill();
+      } else {
+        x.fillStyle = '#8c7f66';
+        x.beginPath();
+        if (x.roundRect) x.roundRect(-r * 0.6, -r * 0.6, r * 1.2, r * 1.2, 4); else x.rect(-r * 0.6, -r * 0.6, r * 1.2, r * 1.2);
+        x.fill();
+      }
+      x.restore();
+      // 名称标签
+      x.save();
+      x.textAlign = 'center';
+      x.font = 'bold 10px "Microsoft YaHei",system-ui';
+      x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(8,12,18,.82)';
+      const label = (cl._noise ? '发声物·' : '杂物·') + cl.name;
+      x.strokeText(label, cl.x, cl.y - r - 8);
+      x.fillStyle = cl._noise ? '#ffd2a0' : '#cbbfa2';
+      x.fillText(label, cl.x, cl.y - r - 8);
+      x.restore();
+    }
+  }
+
   function drawHook() {
     if (!state.mode) return;
     drawBellWaves();
@@ -800,6 +1514,7 @@
     const hx = state.hook.x, hy = state.hook.y;
     const grabbed = state.grabbed;
     const tugging = !!(grabbed && !grabbed._fish && grabbed.type === 5 && state.tug > 0 && state.phase === 'back');
+    const defusing = !!(grabbed && grabbed.type === 3 && state.phase === 'defuse');
 
     // 瞄准引导虚线
     if (state.phase === 'aim') {
@@ -897,7 +1612,50 @@
       x.beginPath(); x.arc(ax, ay, 22 + p * 34, 0, 7); x.stroke();
       x.restore();
     }
+    if (state.frog) {
+      // 青蛙捕获：钩头连着挣扎的青蛙；底座上方给拽稳进度 + 踩准提示
+      const f = state.frog;
+      x.save();
+      x.strokeStyle = 'rgba(245,225,170,.8)'; x.lineWidth = 1.8;
+      x.beginPath(); x.moveTo(hx, hy); x.lineTo(f.x, f.y - 6); x.stroke();
+      x.fillStyle = 'rgba(255,236,180,.9)';
+      x.beginPath(); x.arc(hx, hy, 2.4, 0, 7); x.fill();
+      x.restore();
+      const bw = 64, bx = ax - bw / 2, by = ay - 62;
+      x.save();
+      x.fillStyle = 'rgba(10,18,28,.8)';
+      if (x.roundRect) { x.beginPath(); x.roundRect(bx - 3, by - 3, bw + 6, 16, 6); x.fill(); }
+      else { x.fillRect(bx - 3, by - 3, bw + 6, 16); }
+      const frac = Math.max(0, Math.min(1, state.catchGot / (state.catchNeed || 3)));
+      x.fillStyle = '#8fce6b';
+      if (x.roundRect) { x.beginPath(); x.roundRect(bx, by, Math.max(3, bw * frac), 10, 5); x.fill(); }
+      else { x.fillRect(bx, by, Math.max(3, bw * frac), 10); }
+      const hot = Math.abs(tugSwing(visualTime)) <= (FROG.catchWindow || 0.34);
+      x.font = 'bold 11px "Microsoft YaHei",system-ui';
+      x.textAlign = 'center';
+      x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(6,18,30,.88)';
+      const label = hot ? '现在按！' : '等它摆稳';
+      x.strokeText(label, ax, by - 10);
+      x.fillStyle = hot ? '#b6ffd4' : '#ffe6ab';
+      x.fillText(label, ax, by - 10);
+      x.strokeText(state.catchGot + '/' + (state.catchNeed || 3), ax, by + 22);
+      x.fillStyle = '#cdeeb4';
+      x.fillText(state.catchGot + '/' + (state.catchNeed || 3), ax, by + 22);
+      x.textAlign = 'left';
+      x.restore();
+    }
     if (tugging) {
+      // 吊钟蚊吊在钩头外侧左右挣扎：画一小段绳，让它看起来是被牵住的钟摆
+      const g0 = state.grabbed;
+      if (g0) {
+        x.save();
+        x.strokeStyle = 'rgba(245,225,170,.75)';
+        x.lineWidth = 1.6;
+        x.beginPath(); x.moveTo(hx, hy); x.lineTo(g0.x, g0.y); x.stroke();
+        x.fillStyle = 'rgba(255,236,180,.9)';
+        x.beginPath(); x.arc(hx, hy, 2.4, 0, 7); x.fill();
+        x.restore();
+      }
       const bw = 46, bx = ax - bw / 2, by = ay - 58;
       x.save();
       x.fillStyle = 'rgba(10,18,28,.75)';
@@ -908,15 +1666,48 @@
       x.beginPath();
       if (x.roundRect) x.roundRect(bx, by, Math.max(4, bw * frac), 8, 4); else x.rect(bx, by, Math.max(4, bw * frac), 8);
       x.fill();
+      // 中点节拍指示：它荡回连线中点时高亮，提示此刻按「钩」
+      const mid = Math.abs(tugSwing(visualTime));   // 0 中点 → 1 两端
+      const hot = mid <= P.rhythmWindow;             // 与踩准判定一致
+      const sbW = 60, sbX = anchor.x - sbW / 2, sbY = anchor.y + 34;
+      x.fillStyle = 'rgba(10,18,28,.7)';
+      if (x.roundRect) { x.beginPath(); x.roundRect(sbX - 2, sbY - 2, sbW + 4, 10, 5); x.fill(); }
+      else { x.fillRect(sbX - 2, sbY - 2, sbW + 4, 10); }
+      const pulseW = 10 + (1 - mid) * (sbW - 10);   // 越靠中点越宽
+      x.globalAlpha = hot ? 1 : 0.55;
+      x.fillStyle = hot ? '#8effc0' : '#6fae8c';
+      if (x.roundRect) { x.beginPath(); x.roundRect(anchor.x - pulseW / 2, sbY, pulseW, 6, 3); x.fill(); }
+      else { x.fillRect(anchor.x - pulseW / 2, sbY, pulseW, 6); }
+      x.globalAlpha = 1;
       x.font = 'bold 11px "Microsoft YaHei",system-ui';
       x.textAlign = 'center';
       x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(6,18,30,.88)';
-      x.strokeText('连按「钩」', ax, by - 10);
-      x.fillStyle = '#ffe6ab';
-      x.fillText('连按「钩」', ax, by - 10);
+      x.strokeText(hot ? '现在按！' : '等荡回中点', ax, by - 10);
+      x.fillStyle = hot ? '#b6ffd4' : '#ffe6ab';
+      x.fillText(hot ? '现在按！' : '等荡回中点', ax, by - 10);
       x.textAlign = 'left';
       x.strokeStyle = 'rgba(255,230,160,.85)'; x.lineWidth = 1.5;
       x.beginPath(); x.moveTo(ax - 6, ay - 43); x.lineTo(ax, ay - 50); x.lineTo(ax + 6, ay - 43); x.stroke();
+      x.restore();
+    }
+    if (defusing) {
+      const bw = 64, bx = ax - bw / 2, by = ay - 62;
+      x.save();
+      x.fillStyle = 'rgba(10,18,28,.8)';
+      if (x.roundRect) { x.beginPath(); x.roundRect(bx - 3, by - 3, bw + 6, 16, 6); x.fill(); }
+      else { x.fillRect(bx - 3, by - 3, bw + 6, 16); }
+      const frac = Math.max(0, Math.min(1, state.defuseT / H.defuseSeconds));
+      x.fillStyle = state.holding ? '#6fe0ff' : '#c98a3a';
+      if (x.roundRect) { x.beginPath(); x.roundRect(bx, by, Math.max(3, bw * frac), 10, 5); x.fill(); }
+      else { x.fillRect(bx, by, Math.max(3, bw * frac), 10); }
+      x.font = 'bold 11px "Microsoft YaHei",system-ui';
+      x.textAlign = 'center';
+      x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = 'rgba(6,18,30,.88)';
+      const label = state.defuseT >= H.defuseSeconds ? '拆弹完成' : (state.holding ? '按住拆弹…' : '按住「钩」别松！');
+      x.strokeText(label, ax, by - 10);
+      x.fillStyle = '#bff0ff';
+      x.fillText(label, ax, by - 10);
+      x.textAlign = 'left';
       x.restore();
     }
   }
@@ -925,6 +1716,8 @@
   draw = function () {
     _hookDraw();
     drawFish();
+    drawFrogs();
+    drawClutters();
     drawHook();
   };
 

@@ -196,6 +196,21 @@
   main.playing.lefty #hit{left:auto!important;right:48px!important}
   main.playing:not(.lefty) #hit{right:auto!important;left:48px!important}
 
+  /* 夜视蚊枪「瞄」小按钮：贴在射键右上方、右边界与射键对齐，仅枪战关卡显示；点击切换开镜/闭镜 */
+  #gunAimBtn{position:absolute;z-index:40;display:none;place-items:center;
+    width:54px;height:54px;border-radius:50%;box-sizing:border-box;padding:0;
+    border:2.5px solid rgba(126,226,232,.85);
+    background:radial-gradient(circle at 50% 38%,rgba(42,74,88,.94),rgba(10,20,30,.9));
+    color:#c9f8f4;font:700 21px/1 system-ui;letter-spacing:0;
+    box-shadow:0 3px 0 rgba(6,10,18,.55),0 0 14px rgba(90,200,214,.28);
+    -webkit-tap-highlight-color:transparent;touch-action:none;cursor:pointer}
+  #gunAimBtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(6,10,18,.55),0 0 18px rgba(140,240,244,.5);
+    background:radial-gradient(circle at 50% 38%,rgba(74,126,140,.96),rgba(16,30,40,.92));color:#eafffd}
+  main.playing.gun-mode #gunAimBtn{display:grid}
+  /* 射键 playing 态：宽104、bottom54；瞄按钮放在射键正上方、右边缘与射键右边界对齐，互不重叠 */
+  main.playing.gun-mode:not(.lefty) #gunAimBtn{left:calc(48px + 50px);bottom:calc(54px + 104px + 10px);right:auto}
+  main.playing.gun-mode.lefty #gunAimBtn{right:48px;bottom:calc(54px + 104px + 10px);left:auto}
+
   /* 道具槽：固定方块，图标在上、名称/特性在下，长字截断不重叠；空槽虚线占位 */
   main.playing #slots{flex-direction:row!important;align-items:flex-end!important;gap:8px!important;width:auto!important;min-width:0!important;pointer-events:auto!important}
   main.playing #slots .slotbtn{position:relative!important;flex:0 0 auto!important;box-sizing:border-box!important;

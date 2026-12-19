@@ -63,6 +63,23 @@
     return false;
   }
 
+  // 取圆内距离 (px,py) 最近的暴露皮肤点（爆炸误伤时用来标记真正被波及的位置）
+  function contact(px, py, r) {
+    const d = data[mode];
+    if (!d) return null;
+    if (hit(px, py)) return { x: px, y: py };
+    let best = null, bd = 1e9;
+    const step = Math.max(2, r / 14);
+    for (let yy = py - r; yy <= py + r; yy += step) {
+      for (let xx = px - r; xx <= px + r; xx += step) {
+        const dist = Math.hypot(xx - px, yy - py);
+        if (dist > r) continue;
+        if (hit(xx, yy) && dist < bd) { bd = dist; best = { x: xx, y: yy }; }
+      }
+    }
+    return best;
+  }
+
   // 取一个白色区域内的随机点（蚊子目的地）
   function sample() {
     const pts = points[mode];
@@ -74,7 +91,7 @@
     if (m === 'init' || m === 'leg') mode = m;
   }
 
-  window.__skin = { hit, hitCircle, sample, setMode, get ready() { return !!data[mode]; }, get mode() { return mode; } };
+  window.__skin = { hit, hitCircle, contact, sample, setMode, get ready() { return !!data[mode]; }, get mode() { return mode; } };
   window.__skinSetMode = setMode;
 
   // 手掌击中音效：用一组预加载的 <audio> 轮流复用，命中即时发声且可靠
@@ -95,6 +112,7 @@
       }
     } catch (e) {}
     if (!hhPool.length) return;
+    if (typeof sound !== 'undefined' && !sound) return;
     const a = hhPool[hhTurn]; hhTurn = (hhTurn + 1) % hhPool.length;
     try { a.currentTime = 0; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
   };
@@ -113,6 +131,7 @@
     return buf;
   }
   window.__boom = function () {
+    if (typeof sound !== 'undefined' && !sound) return;
     const c = sAC(); if (!c) return;
     try {
       if (c.state === 'suspended') c.resume();
