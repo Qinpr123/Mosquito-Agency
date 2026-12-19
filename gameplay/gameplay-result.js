@@ -63,6 +63,8 @@
       fishCaught: window.__fishCaught || 0, noiseHits: window.__noiseHits || 0,
       noiseSleepLost: window.__noiseSleepLost || 0, fragileComp: window.__fragileComp || 0,
       hiddenFound: window.__hiddenFound || 0, hiddenCoins: window.__hiddenCoins || 0,
+      decoyHooked: window.__decoyHooked || 0,
+      frogEaten: window.__frogEaten || 0, frogHooked: window.__frogHooked || 0, frogTamed: window.__frogTamed === true,
       timeLeft: window.__gunTimeLeft || 0, timedOut: window.__gunTimedOut === true,
       beatHits: window.__beatHits || 0, beatPerfect: window.__beatPerfect || 0, beatMiss: window.__beatMiss || 0,
       beatComboMax: window.__beatComboMax || 0, beatHold: window.__beatHold || 0,
@@ -135,6 +137,7 @@
     const n = starCount(win);
     const broke = window.__fragileBroken || 0;
     const fragileComp = window.__fragileComp || 0;
+    const toyComp = window.__toyComp || 0;
     const gapCaught = window.__gapCaught || 0;
     const fishCaught = window.__fishCaught || 0;
     const fishBonus = window.__fishBonus || 0;
@@ -150,7 +153,7 @@
     const baseFund = win ? 20 : 0;
     const starFund = n * 10;
     const coinConvert = Math.round(coins * 0.3);
-    const fundGain = baseFund + starFund + coinConvert + fishBonus - fragileComp;
+    const fundGain = baseFund + starFund + coinConvert + fishBonus - fragileComp - toyComp;
     const repGain = win ? (REP_TABLE[n] || 0) : 0;
     const totalFund = Math.max(0, readNum('mosq.coins') + fundGain);
     const totalRep = readNum('mosq.rep') + repGain;
@@ -164,7 +167,8 @@
       win: !!win, sleep: sleep, kills: kills, wrong: wrong, bites: window.__bites || 0,
       broke: broke, gapCaught: gapCaught, fishCaught: fishCaught, fishBonus: fishBonus,
       bombs: window.__bombsDefused || 0, waveHits: window.__waveHits || 0,
-      noiseHits: noiseHits, noiseSleepLost: noiseSleepLost, fragileComp: fragileComp,
+      noiseHits: noiseHits, noiseSleepLost: noiseSleepLost, fragileComp: fragileComp, toyComp: toyComp,
+      toyHits: window.__toyHits || 0,
       shots: window.__gunShots || 0, hits: window.__gunHits || 0, startled: window.__gunStartled || 0,
       hiddenFound: hiddenFound, hiddenCoins: window.__hiddenCoins || 0,
       relicCount: typeof window.__relicCount === 'function' ? window.__relicCount() : 0,
@@ -281,11 +285,13 @@
     }
     const settleShort = '资金 ' + signed(fundGain) +
       (fragileComp ? '（易碎赔偿 -' + fragileComp + '）' : '') +
+      (toyComp ? '（假蚊赔偿 -' + toyComp + '）' : '') +
       (fishBonus ? '（含跳鱼薪资 +' + fishBonus + '）' : '') +
       ' · 声望 +' + repGain + ' · 累计：资金 ' + totalFund + ' / 声望 ' + totalRep;
     const rewardTitle = (win ? '基础报酬 ' + baseFund + ' + 星级奖励 ' + starFund : '基础报酬 0 + 星级奖励 0') +
       ' + 金币折算 ' + coinConvert + (fishBonus ? ' + 跳鱼薪资 ' + fishBonus : '') +
       (fragileComp ? ' - 易碎赔偿 ' + fragileComp : '') +
+      (toyComp ? ' - 假蚊赔偿 ' + toyComp : '') +
       ' = 资金 ' + signed(fundGain) + '；声望 +' + repGain;
 
     const btns =
@@ -322,6 +328,10 @@
                   (fragileComp
                     ? '<div class="rr-item"><img class="rr-ic" src="' + ICONS.wrong + '" alt="易碎赔偿">' +
                       '<b class="rr-num pen">-赔' + fragileComp + '</b></div>'
+                    : '') +
+                  (toyComp
+                    ? '<div class="rr-item"><img class="rr-ic" src="' + ICONS.wrong + '" alt="假蚊赔偿">' +
+                      '<b class="rr-num pen">-假蚊' + toyComp + '</b></div>'
                     : '') +
                   '<div class="rr-item"><img class="rr-ic" src="' + ICONS.rep + '" alt="声望">' +
                     '<b class="rr-num rep">+' + repGain + '</b></div>' +

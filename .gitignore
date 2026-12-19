@@ -1,4 +1,9 @@
 /dist/*
 !/dist/灭蚊事务所-V2-美术整合.html
+!/dist/灭蚊事务所-试玩整合版.html
 __pycache__/
 !/dist/Mosquito-Assets.zip
+
+# 本地备份与临时产物
+backup/
+*.bak

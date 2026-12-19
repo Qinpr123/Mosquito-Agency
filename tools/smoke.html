@@ -8,7 +8,7 @@
 const frame = document.querySelector('iframe');
 const log = text => document.querySelector('#log').textContent += '\n' + text;
 function check(ok, message) { if (!ok) throw new Error(message); }
-async function run(path, offline) {
+async function run(path, offline, only, from, limit) {
   const loaded = new Promise(resolve => frame.onload = resolve);
   frame.src = path;
   await loaded;
@@ -22,7 +22,7 @@ async function run(path, offline) {
     node.click();
   };
   const nextFrame = () => new Promise(resolve => w.requestAnimationFrame(() => w.requestAnimationFrame(resolve)));
-  check(w.__ALL_LEVELS?.length === 16, '关卡配置未就绪，请先运行打包脚本');
+  check(w.__ALL_LEVELS?.length >= 16 && w.__COMMISSIONS?.length === 4, '关卡配置未就绪，请先运行打包脚本');
   check(w.__getTestAll(), '请用全关卡测试模式运行，建议使用独立端口');
   await w.__bootReady;
   click('#skipIntro');
@@ -42,11 +42,19 @@ async function run(path, offline) {
     check(!d.querySelector('script[src],link[rel=stylesheet]'), '仍有外链脚本或样式');
   }
   const done = new Set();
-  for (const {id, nights} of w.__COMMISSIONS) {
-    click('[data-client="' + id + '"]');
-    check(visible('.call-veil .brief-agent') && visible('.brief-next'), id + ' 缺少经纪人或玩法页');
-    click('.dh-brief-back');
-    for (const no of nights) {
+  const allNights = [];
+  for (const {nights} of w.__COMMISSIONS) for (const no of nights) allNights.push(no);
+  let picked = only.length ? allNights.filter(n => only.includes(String(n))) : allNights;
+  if (from) picked = picked.slice(picked.indexOf(from));
+  if (limit) picked = picked.slice(0, limit);
+  for (const no of picked) {
+    const comm = w.__COMMISSIONS.find(c => c.nights.includes(no));
+    try {
+      if (!d.querySelector('[data-client]') || !d.querySelector('[data-client]').offsetWidth) click('.roof-book');
+      click('[data-client="' + comm.id + '"]');
+      check(visible('.call-veil .brief-agent') && visible('.brief-next'), comm.id + ' 缺少经纪人或玩法页');
+      click('.dh-brief-back');
+      if (!d.querySelector('.mode-bar select')) click('.roof-book');
       const jump = d.querySelector('.mode-bar select');
       jump.value = no;
       jump.dispatchEvent(new w.Event('change'));
@@ -61,17 +69,23 @@ async function run(path, offline) {
       click('header b');
       check(w.__homeShowing, '返回失败 L' + no);
       check(!errors.length, 'L' + no + ' ' + errors.join(', '));
-      click('.roof-book');
       done.add(no);
-    }
+      log((offline ? '离线 L' : '源码 L') + no + ' 通过');
+    } catch (e) { throw new Error(e.message + '（L' + no + '）'); }
   }
-  check(done.size === 16, '有遗漏关卡');
+  const totalNights = w.__COMMISSIONS.reduce((n, c) => n + c.nights.length, 0);
+  if (!only.length && !limit) check(done.size === totalNights, '有遗漏关卡');
   if (offline) check(!w.performance.getEntriesByType('resource').some(r => /^https?:/.test(r.name)), '离线包请求外部文件');
-  log((offline ? '单文件' : '源码') + '通过 · 4 个委托人、16 关接单与返回');
+  log((offline ? '单文件' : '源码') + '通过 · 4 个委托人、' + totalNights + ' 夜接单与返回');
 }
 (async () => {
-  await run('../index.html', false);
-  await run('../dist/灭蚊事务所-V2-美术整合.html', true);
+  const qs = new URLSearchParams(location.search);
+  const only = (qs.get('only') || '').split(',').filter(Boolean);
+  const from = Number(qs.get('from')) || 0;
+  const limit = Number(qs.get('limit')) || 0;
+  const skipOffline = qs.has('online');
+  await run('../index.html', false, only, from, limit);
+  if (!skipOffline) await run('../dist/灭蚊事务所-V2-美术整合.html', true, only, from, limit);
   log('全部通过');
-})().catch(e => log('失败 · ' + e.message));
+})().catch(e => log('失败 · ' + e.message + (e.stack ? '\n' + e.stack : '')));
 </script>

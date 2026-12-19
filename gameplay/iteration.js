@@ -3,7 +3,7 @@
 //   第 11 关 夜视蚊枪 · 老巷卧室回访·拾遗夜（暗处家蚊/炸弹蚊 + 旧物寻回）
 //   第 12~16 关 节拍诱蚊盒 · 天台录音棚（由 gameplay-beat.js 独立驱动，本文件只保留基础计时与特效衰减）
 // 去掉了商店/道具/波间选品，波次之间只做短暂休整。
-const CFG={speed:CONFIG.joystick.speed,deadzone:CONFIG.joystick.deadzone,curve:CONFIG.joystick.curve,biteSeconds:CONFIG.biteSeconds,biteDamage:CONFIG.bitePerSec,escapeDelay:CONFIG.mosquito.escapeDelay,escapeSeconds:CONFIG.mosquito.escapeSeconds,escapeSpeed:CONFIG.mosquito.escapeSpeed,alertSeconds:CONFIG.mosquito.alertSeconds,senseRadius:CONFIG.mosquito.senseRadius,evadeDistance:CONFIG.mosquito.evadeDistance,houseSpeed:CONFIG.mosquito.houseSpeed,flowerSpeed:CONFIG.mosquito.flowerSpeed,flowerJuke:CONFIG.mosquito.flowerJuke,flowerJukeMin:CONFIG.mosquito.flowerJukeMin,flowerJukeMax:CONFIG.mosquito.flowerJukeMax,evadeSpeed:CONFIG.mosquito.evadeSpeed};
+const CFG={speed:CONFIG.joystick.speed,deadzone:CONFIG.joystick.deadzone,curve:CONFIG.joystick.curve,biteSeconds:CONFIG.biteSeconds,biteDamage:CONFIG.bitePerSec,escapeDelay:CONFIG.mosquito.escapeDelay,escapeSeconds:CONFIG.mosquito.escapeSeconds,escapeSpeed:CONFIG.mosquito.escapeSpeed,alertSeconds:CONFIG.mosquito.alertSeconds,senseRadius:CONFIG.mosquito.senseRadius,evadeDistance:CONFIG.mosquito.evadeDistance,houseSpeed:CONFIG.mosquito.houseSpeed,flowerSpeed:CONFIG.mosquito.flowerSpeed,flowerJuke:CONFIG.mosquito.flowerJuke,flowerJukeMin:CONFIG.mosquito.flowerJukeMin,flowerJukeMax:CONFIG.mosquito.flowerJukeMax,evadeSpeed:CONFIG.mosquito.evadeSpeed,fleeChance:CONFIG.mosquito.fleeChance,fleeSpeed:CONFIG.mosquito.fleeSpeed};
 let spawned=0;
 const motion=()=>{let a=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0)+joy.x,b=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0)+joy.y,n=Math.max(1,Math.hypot(a,b));return {x:a/n,y:b/n}};
 let stickOX=null,stickOY=null;
@@ -17,15 +17,44 @@ let prevHandX=null,prevHandY=null,toolMoving=false,handSpeed=0;
 let interTimer=null;
 // 波次状态机
 let wi=0, waveSpawned=0, intermission=false, saidWaveTag=false;
+// 暴怒兜底：波次清空时若「杀红了眼」仍生效，正常补 2-3 只，清完再结算
+let rageFill=0, rageFillT=0, rageFillSpawned=false;
 let flocks=[];
 let flyByWave=-1,flyByCount=0;
 const FLOCK_SIZE=10;
+let fragDropLeft=0;
+function fragRoll(e){
+  if(!running||window.__gunMode||!e||e._frag||e._staticDecoy||e._hooked||e._hitDecoy)return;
+  if(!(window.__fragDrops&&fragDropLeft>0&&(window.__relicAll&&window.__relicAll()?false:true)))return;
+  // 碎片绑在更高阶、飞得快或更难命中的蚊种上（花蚊优先，其次炸弹蚊）；低阶慢飞的家蚊/装甲蚊不携带
+  const base=e.type===1?0.16:(e.type===3?0.11:0);
+  if(base<=0)return;
+  // 保底：仅在复玩找碎片、且连续多只未出时小幅加成，避免频繁刷出
+  const pity=(window.__fragPity||0)>=3?0.1:0;
+  if(Math.random()<base+pity){
+    fragDropLeft--;e._frag=true;e._fragT=4.2+Math.random()*1.4;window.__fragPity=0;return;
+  }
+  window.__fragPity=(window.__fragPity||0)+1;
+}
+function collectFrag(e){
+  const st=window.__relicState||{ring:false,key:false,lens:false};
+  const nextId=['ring','key','lens'].find(id=>!st[id]);
+  const rc=nextId&&window.__relicCollect?window.__relicCollect(nextId):null;
+  window.__fragRun=(window.__fragRun||0)+1;
+  fx.push({x:e.x,y:e.y-16,vx:0,vy:-30,life:1.05,maxLife:1.05,popup:'唱片碎片到手 +1',cyan:true});
+  fx.push({x:e.x,y:e.y,vx:0,vy:0,life:.5,maxLife:.5,ring:true,ringColor:'#8ef6dc'});
+  try{ if(window.__sfx)window.__sfx('coin',{vol:.5}); else if(typeof tone==='function')tone(720); }catch(err){}
+  const done=!!(rc&&rc.all);
+  if(done)say('唱片碎片集齐！拼成一张唱片，天台的节拍委托亮起来了');
+  else say('捡到一块唱片碎片（'+(rc?rc.count:1)+'/3），集齐三块拼成一张唱片');
+}
+const baseDie=die;die=function(e){if(e&&e._frag)collectFrag(e);baseDie(e);};
 
-// type 0 家蚊 · 1 花蚊 · 2 装甲蚊 · 3 炸弹蚊 · 5 吊钟蚊（捕蚊钩专属） · 6 群聚小蚊（河边） · 8 隐身蚊（停电夜，静止拟态） · 11 停电夜攻击型花蚊（seq 专用编码）
+// type 0 家蚊 · 1 花蚊 · 2 装甲蚊 · 3 炸弹蚊 · 4 分裂蚊（客厅专属，一拍裂成两只） · 5 吊钟蚊（捕蚊钩专属） · 6 群聚小蚊（河边、客厅俯冲） · 11 停电夜攻击型花蚊（seq 专用编码） · 12 玩具蚊（停电夜，和真蚊一样，开镜才分得清） · 13 极细小蚊（停电夜，裸眼只剩一个小脏点，开镜才显形可打）
 // 波次曲线：每夜固定配置，复玩不追加新蚊种；每夜先零星家蚊热身，再少量引入新蚊种，最后混合加量。
 const LEVEL_PLANS={
   1:[
-    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:1.9, biteR:6, tag:'零星家蚊，慢而直，先熟悉手拍节奏'},
+    {n:6, mix:[[0,1]], seq:[0,0,0,0,0,0], interval:1.9, biteR:6, tag:'零星家蚊，慢而直，先熟悉手拍节奏'},
     {n:7, mix:[[0,0.72],[1,0.28]], seq:[0,0,1,0,0,1,0], interval:1.65, biteR:8, tag:'少量花蚊混进来——更快、左右乱窜，等它歇一下再拍'},
     {n:9, mix:[[0,0.67],[1,0.33]], seq:[0,1,0,0,1,0,0,1,0], interval:1.35, biteR:10, tag:'家蚊花蚊一起上，数量稍多些，连拍攒「杀红了眼」清场'},
   ],
@@ -35,14 +64,14 @@ const LEVEL_PLANS={
     {n:11, mix:[[0,0.45],[1,0.18],[2,0.18],[3,0.19]], seq:[0,1,2,0,3,0,1,0,2,3,0], interval:1.35, biteR:12, tag:'蚊群混合加压——看准装甲蚊再连拍，炸弹蚊离客户远些再引爆'},
   ],
   3:[
-    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:2.4, biteR:6, tag:'零星家蚊，慢一点——初学捕蚊钩先熟悉摇杆调角度和出钩收线'},
-    {n:7, mix:[[0,0.43],[1,0.29],[3,0.29]], seq:[0,1,0,3,0,1,3], interval:2.1, biteR:8, tag:'少量花蚊和炸弹蚊——昨晚手拍会引爆，今晚钩中是安全拆弹'},
-    {n:8, mix:[[0,0.25],[1,0.25],[3,0.50]], seq:[0,1,3,0,3,1,3,3], interval:1.9, biteR:10, tag:'炸弹蚊变多，仍混在蚊群里——看准再出钩，钩中它们安全拆弹不伤人'},
+    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:2.2, biteR:6, tag:'钩爪第二夜：先钩几只家蚊热身——摇杆调角度、出钩收线已熟些'},
+    {n:6, mix:[[2,0.5],[0,0.5]], seq:[0,2,0,2,0,2], interval:2.0, biteR:8, tag:'装甲蚊登场：像重物拖得极慢，被钩住要多收一会儿线'},
+    {n:8, mix:[[0,0.4],[2,0.3],[3,0.3]], seq:[0,2,3,0,2,3,0,3], interval:1.9, biteR:9, tag:'装甲蚊与炸弹蚊混编——炸弹蚊钩中按住「钩」原地拆弹，别慌'},
   ],
-  4:[
-    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:2.2, biteR:6, tag:'零星家蚊——用捕蚊钩稳住手感，先巩固上一夜'},
-    {n:7, mix:[[0,0.72],[1,0.14],[5,0.14]], seq:[0,0,5,0,1,0,0], interval:2.1, biteR:8, tag:'第一只吊钟蚊登场——它悬在高处轻轻晃铃，铃响前钩中它就能打断'},
-    {n:9, mix:[[0,0.56],[1,0.22],[5,0.22]], seq:[0,1,5,0,0,1,0,5,0], interval:1.9, biteR:10, tag:'再遇吊钟蚊——数量不多，听铃响提前瞄准，钩中就打断'},
+  11:[
+    {n:3, mix:[[0,1]], seq:[0,0,0], interval:3.0, biteR:7, tag:'放松的一夜：几只在窗边慢飞的蚊子，按「瞄」开镜看清再点射；暗角里有唱片碎片的一点反光'},
+    {n:3, mix:[[0,0.5],[2,0.5]], seq:[0,2,0], interval:2.8, biteR:8, tag:'一只装甲蚊混进来，补一枪；趁空当用镜片找角落的唱片碎片'},
+    {n:2, mix:[[0,1]], seq:[0,0], interval:3.2, biteR:7, tag:'最后两只——别急，慢慢把碎片集齐，凑一张唱片就能解锁天台的节拍委托'},
   ],
   5:[
     {n:6, mix:[[0,1]], seq:[0,0,0,0,0,0], interval:2.0, biteR:6, tag:'对门邻居在沙发睡着了——先清家蚊，别拍到货架上的发声玩偶和遥控器'},
@@ -50,34 +79,59 @@ const LEVEL_PLANS={
     {n:6, mix:[[0,0.7],[1,0.3]], seq:[0,1,0,0,1,0], interval:1.6, biteR:9, tag:'家蚊花蚊一起上，发声玩偶和遥控器都别碰'},
   ],
   6:[
-    {n:3, mix:[[0,0.67],[8,0.33]], seq:[0,8,0], interval:2.8, biteR:7, tag:'停电夜先找 3 只：轻扫只留淡影，停住确认；隐身蚊只剩微弱折射；书架暗格下沿有前夜拍落的旧镜圈反光'},
-    {n:4, mix:[[1,0.25],[3,0.25],[0,0.25],[8,0.25]], seq:[1,3,8,0], interval:2.5, biteR:8, tag:'4 只混编：放大看清蚊种再开火；炸弹蚊离客户远打爆，闪光会照亮暗处'},
-    {n:5, mix:[[1,0.4],[3,0.2],[0,0.2],[8,0.2]], seq:[11,1,3,0,8], interval:2.3, biteR:9, tag:'末波 5 只：先打带红环声纹的攻击型花蚊；炸弹贴近客户会扣睡眠'},
+    {n:3, mix:[[0,0.4],[13,0.3],[12,0.3]], seq:[0,13,12], interval:2.8, biteR:7, tag:'停电夜先找 3 只：裸眼轻扫只留淡影，停住确认；极细小蚊是个小脏点，开镜才看得见；伪装蚊和真蚊一个样、贴在沙发货架上'},
+    {n:5, mix:[[1,0.4],[3,0.2],[13,0.2],[12,0.2]], seq:[1,3,13,0,12], interval:2.5, biteR:8, tag:'5 只混编：按「瞄」开镜辨真假再开火；伪装蚊是假的别打；炸弹蚊离客户远打爆，闪光会照亮更大一片'},
+    {n:6, mix:[[11,0.34],[1,0.16],[3,0.16],[2,0.34]], seq:[11,1,3,2,0,2], interval:2.3, biteR:9, tag:'末波：带红环的攻击型花蚊要扑人，优先打；装甲蚊要补一枪，趁它受惊换位前跟上'},
   ],
   7:[
-    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:2.3, biteR:6, tag:'钓鱼棚第一夜：先打几只家蚊熟悉捕蚊钩；桌上的马灯别碰倒'},
-    {n:6, mix:[[0,0.8],[5,0.2]], seq:[0,0,5,0,0,0], interval:2.2, biteR:8, tag:'一只吊钟蚊来探路——听铃响提前瞄准，钩中它打断响铃'},
-    {n:6, mix:[[0,0.67],[5,0.33]], seq:[0,5,0,0,5,0], interval:2.0, biteR:9, tag:'再清两只吊钟蚊，收线已调快，看准再出钩'},
+    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:2.4, biteR:6, tag:'钓鱼棚手拍夜：先拍几只慢飞的家蚊热身，桌上的马灯别碰倒'},
+    {n:6, mix:[[0,0.6],[1,0.2],[5,0.2]], seq:[0,1,0,5,0,0], interval:2.2, biteR:8, tag:'花蚊来探路，第一只吊钟蚊悬在灯边晃铃——短拍会把铃拍响扣睡眠，长按住别松手把它稳住'},
+    {n:6, mix:[[0,0.5],[1,0.17],[5,0.33]], seq:[0,5,0,1,0,5], interval:2.0, biteR:9, tag:'两只吊钟蚊：贴上去长按约 1 秒随它晃动，稳住了才收服；别用短拍去拍铃'},
   ],
   8:[
-    {n:6, mix:[[0,0.83],[5,0.17]], seq:[0,0,5,0,0,0], interval:2.2, biteR:8, tag:'先清零星家蚊和一只吊钟蚊——水面马上有鱼要跳'},
-    {n:6, mix:[[0,0.67],[5,0.33]], seq:[0,5,0,0,0,5], interval:2.1, biteR:9, tag:'两只吊钟蚊 + 水面跳鱼：看到水花预兆就提前把捕蚊钩对准它'},
-    {n:5, mix:[[0,0.6],[5,0.4]], seq:[5,0,0,5,0], interval:2.0, biteR:9, tag:'最后两只吊钟蚊；跳鱼出水会停很久，钩中拖回加薪资'},
+    {n:6, mix:[[0,0.67],[5,0.33]], seq:[0,5,0,0,5,0], interval:2.2, biteR:8, tag:'钩爪钓鱼棚：吊钟蚊晃铃要抢在声波扩散前钩中它打断；水面马上有鱼要跳'},
+    {n:6, mix:[[0,0.5],[2,0.17],[5,0.33]], seq:[0,2,5,0,5,0], interval:2.0, biteR:9, tag:'装甲蚊混进来拖得极慢，钩中多收一会儿；水面跳鱼看到水花就提前对准'},
+    {n:5, mix:[[0,0.4],[2,0.2],[5,0.4]], seq:[5,0,2,5,0], interval:1.9, biteR:9, tag:'最后两只吊钟蚊 + 装甲蚊；跳鱼出水停很久，钩中拖回加薪资，马灯水瓶别碰倒'},
   ],
   9:[
-    {n:6, mix:[[0,0.8],[6,0.2]], seq:[0,0,6,0,0,0], interval:2.2, biteR:8, gapChance:0.25, tag:'一小群群聚小蚊登场——一钩只拖回几只，分几次清完'},
-    {n:6, mix:[[0,0.67],[5,0.33]], seq:[0,5,0,0,5,0], interval:2.1, biteR:9, gapChance:0.35, tag:'吊钟蚊 + 窄缝：缝里的蚊子要正对角缝口才钩得到'},
-    {n:6, mix:[[0,0.67],[5,0.16],[6,0.17]], seq:[0,5,0,6,0,0], interval:2.0, biteR:10, gapChance:0.35, tag:'最后一波：一小群群聚蚊 + 一只吊钟蚊，别碰倒易碎品，也别漏了跳鱼'},
+    {n:6, mix:[[0,0.6],[5,0.2],[6,0.2]], seq:[0,5,0,6,0,0], interval:2.2, biteR:8, tag:'一小群群聚小蚊登场——一钩只拖回几只，分几次清；吊钟蚊仍要抢在铃响前钩中'},
+    {n:6, mix:[[0,0.5],[5,0.17],[6,0.33]], seq:[0,6,5,0,6,0], interval:2.0, biteR:9, tag:'吊钟蚊 + 群聚小蚊：别碰倒易碎品，也别漏了跳鱼'},
+    {n:6, mix:[[0,0.34],[1,0.16],[5,0.17],[6,0.33]], seq:[0,6,5,1,0,6], interval:1.9, biteR:10, tag:'最后一波：花蚊、吊钟蚊、群聚小蚊一起上，手稳一点，钩中吊钟立刻连按拉稳'},
   ],
   10:[
-    {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:1.9, biteR:7, tag:'最后一夜改用手拍：先拍几只家蚊热手，别拍到马灯、水瓶和收音机'},
-    {n:6, mix:[[0,0.5],[1,0.17],[6,0.33]], seq:[0,1,0,0,6,0], interval:1.8, biteR:9, tag:'花蚊 + 一小群群聚小蚊，一拍能同时扫到好几只'},
-    {n:7, mix:[[0,0.43],[1,0.29],[6,0.28]], seq:[0,1,0,6,0,1,0], interval:1.7, biteR:10, tag:'最后一波：花蚊和小蚊群一起上，手稳一点；易碎品碰倒要赔钱'},
+    {n:4, mix:[[0,1]], seq:[0,0,0,0], interval:2.6, biteR:7, tag:'河边射击夜：黑黢黢一片，先按住「瞄」开镜看清暗处的家蚊再点射，别浪费能量'},
+    {n:5, mix:[[0,0.5],[1,0.5]], seq:[0,1,0,1,0], interval:2.3, biteR:8, tag:'花蚊也来了，开镜辨清再打；打空不但伤能量还会惊飞附近的蚊子'},
+    {n:6, mix:[[1,0.34],[0,0.33],[6,0.33]], seq:[1,6,0,6,1,0], interval:2.1, biteR:9, tag:'末波：一小群群聚小蚊俯冲扑向水面顾客会带走睡眠，趁整群下冲时连射'},
   ],
   11:[
     {n:2, mix:[[0,1]], seq:[0,0], interval:3.0, biteR:7, tag:'回访老卧室：先找暗处的家蚊；把放大电量留给寻物，前几夜碰落的旧物还藏在暗角'},
     {n:3, mix:[[3,0.67],[0,0.33]], seq:[3,0,3], interval:2.9, biteR:8, tag:'两只炸弹蚊：离客户远打爆可闪光，照亮附近暗处和滚落的旧镜零件'},
     {n:2, mix:[[3,0.5],[0,0.5]], seq:[3,0], interval:3.0, biteR:9, tag:'最后两只：炸弹贴近客户会扣睡眠；先确认旧物位置再收尾，集齐调节钥匙与旧镜片'},
+  ],
+  19:[
+    {n:4, mix:[[0,0.3],[13,0.4],[12,0.3]], seq:[13,0,12,13], interval:2.6, biteR:8, tag:'夜半回访：这屋伪装蚊和小脏点更多了——裸眼几乎看不见极小蚊，先开镜扫一圈定位'},
+    {n:6, mix:[[1,0.34],[2,0.34],[13,0.16],[12,0.16]], seq:[1,2,13,2,0,12], interval:2.3, biteR:9, tag:'装甲蚊变多要补一枪；极细小蚊和伪装蚊混杂——先开镜辨清真假再开火'},
+    {n:6, mix:[[11,0.34],[3,0.16],[12,0.2],[13,0.3]], seq:[11,3,13,12,13,0], interval:2.2, biteR:10, tag:'最后：攻击型花蚊红环预警要抢打；炸弹蚊引爆的光会把附近的家伙吸引过去，正好一齐清'},
+  ],
+  17:[
+    {n:6, mix:[[0,0.83],[4,0.17]], seq:[0,0,0,0,0,0], interval:1.9, biteR:7, tag:'再回对门客厅：先清几只家蚊热身——这一夜有分裂蚊出没，拍碎了会一分为二'},
+    {n:6, mix:[[0,0.5],[4,0.5]], seq:[0,4,0,4,0,4], interval:1.8, biteR:8, tag:'分裂蚊混进来：拍一下裂成两只更快的小家蚊，别急着连拍，等它们飞散再一个个收'},
+    {n:5, mix:[[0,0.4],[1,0.2],[4,0.4]], seq:[4,0,4,1,4], interval:1.7, biteR:9, tag:'最后一波：花蚊也来凑热闹——优先拍碎分裂蚊，趁小蚊还没散开一起扫掉'},
+  ],
+  18:[
+    {n:6, mix:[[0,1]], seq:[0,0,0,0,0,0], interval:2.2, biteR:6, tag:'客厅钩爪夜：先钩几只家蚊熟悉手感——纸箱杂志是杂物，别钩发声玩偶'},
+    {n:6, mix:[[0,0.6],[1,0.2],[3,0.2]], seq:[0,1,0,3,0,1], interval:2.1, biteR:8, tag:'花蚊、炸弹蚊混进来——炸弹蚊钩中后按住「钩」原地拆解，别碰发声玩偶'},
+    {n:6, mix:[[0,0.4],[1,0.2],[3,0.4]], seq:[0,3,1,0,3,3], interval:2.0, biteR:9, tag:'炸弹蚊变多——钩中按住「钩」拆弹，中途松手会飞走；贴陈设一动不动的多半是伪装蚊'},
+  ],
+  20:[
+    {n:6, mix:[[0,1]], seq:[0,0,0,0,0,0], interval:2.4, biteR:6, tag:'钩爪初夜：先钩几只家蚊，熟悉摇杆调角度、出钩与收线'},
+    {n:6, mix:[[0,0.6],[1,0.4]], seq:[0,1,0,0,1,0], interval:2.2, biteR:8, tag:'花蚊也来了——它更快，钩中后照常拖回'},
+    {n:7, mix:[[0,0.4],[1,0.3],[2,0.3]], seq:[0,1,2,0,1,2,0], interval:2.0, biteR:9, tag:'装甲蚊登场——像重物一样拖得极慢，看准再出钩，耐心收线'},
+  ],
+  21:[
+    {n:5, mix:[[0,0.6],[5,0.4]], seq:[0,5,0,5,0], interval:2.2, biteR:8, tag:'青蛙抢食夜：水桩上的青蛙会伸舌卷走飞着的蚊子、害你少赚金币——钩它几次驯服它；吊钟蚊抢在铃响前钩中'},
+    {n:6, mix:[[0,0.34],[5,0.33],[6,0.33]], seq:[0,6,5,0,6,0], interval:2.0, biteR:9, tag:'群聚小蚊分几次钩；吊钟蚊抢在铃响前钩中、连按拉稳；水面有跳鱼跳；青蛙还在抢食'},
+    {n:5, mix:[[5,0.4],[6,0.4],[1,0.2]], seq:[5,6,1,5,6], interval:1.9, biteR:9, tag:'最后一波：吊钟蚊、群聚、花蚊一起上，快速清完别让青蛙再抢走'},
   ],
 };
 const LEVEL_TOTALS={};
@@ -171,7 +225,7 @@ function stealthHideSpot(ax,ay,minSep,self){
   const near=ax!=null&&ay!=null;
   const sep=minSep==null?118:minSep;
   const noises=window.__noises||[];
-  const others=enemies.filter(o=>o&&!o.dead&&o!==self&&(o._dark||o.type===8));
+  const others=enemies.filter(o=>o&&!o.dead&&o!==self&&o._dark);
   const tryOnce=(minD)=>{
     for(let i=0;i<56;i++){
       let x,y;
@@ -204,7 +258,7 @@ function stealthMoveTarget(e){
     let bad=false;
     for(const n of (window.__noises||[]))if(Math.hypot(x-n.x,y-n.y)<n.r+44){bad=true;break;}
     if(bad)continue;
-    for(const o of enemies){if(o===e||o.dead||!(o._dark||o.type===8))continue;const ox=o.hideX!=null?o.hideX:o.x,oy=o.hideY!=null?o.hideY:o.y;if(Math.hypot(x-ox,y-oy)<92){bad=true;break;}}
+    for(const o of enemies){if(o===e||o.dead||!o._dark)continue;const ox=o.hideX!=null?o.hideX:o.x,oy=o.hideY!=null?o.hideY:o.y;if(Math.hypot(x-ox,y-oy)<92){bad=true;break;}}
     if(bad)continue;
     if(Math.hypot(x-e.hideX,y-e.hideY)<dMin*0.72)continue;
     return {x,y};
@@ -356,34 +410,37 @@ function updateObstacleRoam(e,dt){
   e.hideX=e.x;e.hideY=e.y;
 }
 
-// 停电夜暗处小蚊：复用家蚊(0)/花蚊(1)/装甲蚊(2)/炸弹蚊(3)/隐身蚊(8)。
+// 停电夜暗处小蚊：复用家蚊(0)/花蚊(1)/装甲蚊(2)/炸弹蚊(3)/极细小蚊(13)；伪装蚊(12)改为开局静态布置，不在此生成。
+// 大多潜伏或游荡，少数（攻击型花蚊）会扑人；移动大了才出声纹，可循声追踪。
 function spawnDarkBug(w,t,attacker){
   const S=CONFIG.stealth;
-  const type=[0,1,2,3,8].includes(t)?t:0;
+  let type=[0,1,2,3,12,13].includes(t)?t:0;
+  if(type===12){type=0;t=0;}   // 伪装蚊改为开局静态布置，波次里的 12 用家蚊顶替，保证真蚊数量与目标一致
   let hp=1,dAmp=0.82+Math.random()*0.42,dSpd=0.82+Math.random()*0.45;
   let mvDur=0.85+Math.random()*0.35,firstMul=1;
   if(type===0){dAmp=0.78+Math.random()*0.32;dSpd=0.9+Math.random()*0.28;}
   else if(type===1){dAmp=1.42+Math.random()*0.58;dSpd=1.48+Math.random()*0.52;mvDur=0.5+Math.random()*0.22;firstMul=0.82;}
   else if(type===2){hp=2;dAmp=0.58+Math.random()*0.24;dSpd=0.68+Math.random()*0.2;mvDur=1.08+Math.random()*0.32;firstMul=1.2;}
   else if(type===3){dAmp=0.76+Math.random()*0.3;dSpd=0.92+Math.random()*0.26;}
+  else if(type===12){dAmp=0.5+Math.random()*0.2;dSpd=0.5+Math.random()*0.2;firstMul=2.2;}   // 玩具蚊：几乎不动，静静蹲在暗处冒充真蚊
+  else if(type===13){dAmp=0.9+Math.random()*0.35;dSpd=1.05+Math.random()*0.3;mvDur=0.55+Math.random()*0.2;firstMul=0.7;} // 极细小蚊：飘忽游荡、常换位
   let noise=null;
   if(attacker)noise=null;
-  else if(type===8)noise=null;
+  else if(type===12||type===13)noise=null;   // 玩具/极小蚊不靠近发声物，免得混淆
   else noise=pickNoiseForBug();
   const h=stealthHideSpot();
-  const cloakT=1.4+Math.random()*1.2;
   const e={x:h.x,y:h.y,type,hp,age:Math.random()*2.2,phase:Math.random()*6.2832,
     state:'hide',clock:0,rest:0,sense:0,senseR:0,escDelay:99,escSpeed:0,evadeDist:0,br:w.biteR,speed:0,
     hideX:h.x,hideY:h.y,_dark:true,
     _localT:0,_dAmp:dAmp,_dSpd:dSpd,
-    _cloak:type===8,_cloakT:type===8?cloakT:S.showMin+Math.random()*(S.showMax-S.showMin),_glint:0,
-    moveT:(S.firstMoveMin+Math.random()*(S.firstMoveMax-S.firstMoveMin))*(type===8?2.6:firstMul),
+    _cloak:false,_glint:0,
+    moveT:(S.firstMoveMin+Math.random()*(S.firstMoveMax-S.firstMoveMin))*firstMul,
     _moving:false,_mv:0,_mvDur:mvDur,_mvFromX:h.x,_mvFromY:h.y,_mvToX:h.x,_mvToY:h.y,
     _ripple:0,_rippleMax:CONFIG.gun.rippleTime,
     _noise:noise,_roamObs:null,_roamCool:0,
     jukeDir:1,jukeT:0,bite:false};
   if(noise)initFlyBy(e);
-  else if(!attacker&&type!==8&&(window.__roomObstacles||[]).length){
+  else if(!attacker&&(type===0||type===1||type===2||type===3)&&(window.__roomObstacles||[]).length){
     if(Math.random()<0.72)attachObstacleRoam(e);
     else e._roamCool=2.5+Math.random()*4.5;
   }
@@ -393,7 +450,6 @@ function spawnDarkBug(w,t,attacker){
   }
   enemies.push(e);
 }
-function spawnStealth(w){spawnDarkBug(w,8);}
 
 // 有障碍物的关卡：部分普通蚊子会把障碍物当作中途落脚点，靠近并绕着它飞一会儿再去叮咬
 function attachObstacleTrip(e){
@@ -434,26 +490,26 @@ function updateObstacleTrip(e,dt,spd){
   if(e._obsT<=0)e._obs=null;
   return true;
 }
-function spawnMosquito(waveIdx,plan){
+function spawnMosquito(waveIdx,plan,forceT){
   const w=plan[waveIdx];
-  const rawT=(w.seq&&w.seq.length)?w.seq[Math.min(Math.max(0,waveSpawned-1),w.seq.length-1)]:pickType(w.mix);
+  const rawT=forceT!=null?forceT:((w.seq&&w.seq.length)?w.seq[Math.min(Math.max(0,waveSpawned-1),w.seq.length-1)]:pickType(w.mix));
   const attacker=rawT===11;
   const t=attacker?1:rawT;
   if(t===6){spawnCluster(waveIdx,plan,w);return;}
-  if(t===8||(window.__gunMode&&(window.__noBiteLevel||window.__blackout))){spawnDarkBug(w,t,attacker);return;}
+  if(window.__gunMode&&(window.__noBiteLevel||window.__blackout)){spawnDarkBug(w,t,attacker);return;}
   let hp=1,speed=CFG.houseSpeed,senseR=CFG.senseRadius,escDelay=CFG.escapeDelay,escSpeed=CFG.escapeSpeed,evadeDist=CFG.evadeDistance,br=w.biteR;
   if(t===1){
     speed=CFG.flowerSpeed;
     senseR=CFG.senseRadius*1.65;
     escDelay=CFG.escapeDelay*0.34;
-    escSpeed=CFG.escapeSpeed*1.48;
-    evadeDist=CFG.evadeDistance*1.5;
+    escSpeed=CFG.escapeSpeed*1.35;   // 躲避冲刺(约155，略低于手掌170)：有明显闪开感，但仍能收网追上
+    evadeDist=CFG.evadeDistance*1.15;
   }
   else if(t===2){hp=2;speed=CFG.houseSpeed*0.78;senseR=CFG.senseRadius*0.62;escDelay=CFG.escapeDelay*2.4;escSpeed=CFG.escapeSpeed*0.72;evadeDist=CFG.evadeDistance*0.55;}
   else if(t===3){speed=CFG.houseSpeed*1.0;}
   else if(t===5){hp=1;speed=CFG.houseSpeed*0.9;senseR=CFG.senseRadius;escDelay=9;escSpeed=CFG.houseSpeed;evadeDist=8;}
   const start=edgePoint(56);
-  const e={x:start.x,y:start.y,type:t,hp,age:0,phase:Math.random()*8,state:'enter',rest:0,sense:0,senseR,escDelay,escSpeed,evadeDist,br,waveIdx,speed,jukeDir:Math.random()<0.5?-1:1,jukeT:0.2+Math.random()*0.35};
+  const e={x:start.x,y:start.y,type:t,hp,maxHp:hp,age:0,phase:Math.random()*8,state:'enter',rest:0,sense:0,senseR,escDelay,escSpeed,evadeDist,br,waveIdx,speed,jukeDir:Math.random()<0.5?-1:1,jukeT:0.2+Math.random()*0.35};
 
   if(t===5){
     // 吊钟蚊：从上方画面外飞入，之后悬在高处小幅轻晃；不飞向客户、不叮人，靠定时响铃放声波扣睡眠
@@ -488,6 +544,7 @@ function spawnMosquito(waveIdx,plan){
     e._enterToX=e._gapBaseX;e._enterToY=e._gapBaseY;
     e._enterSpeed=210+Math.random()*40;
     e.phase=Math.random()*6.2832;
+    if(t===1||t===3){e._fragEligible=true;fragRoll(e);}
   } else {
     // 普通蚊：从四面任意边缘飞入，进入可活动区域后再开始正常飞向客户
     e.state='enter';
@@ -496,6 +553,7 @@ function spawnMosquito(waveIdx,plan){
     e._enterSpeed=Math.min(230,Math.max(150,speed*2.2));
     // 有障碍物的关卡：多数蚊子会先绕去障碍物附近停留一会儿，再飞向客户
     attachObstacleTrip(e);
+    if(t===1||t===3){e._fragEligible=true;fragRoll(e);}
   }
   enemies.push(e);
 }
@@ -531,6 +589,17 @@ function updateFlocks(dt){
       const ease=k*k*(3-2*k);
       F.cx=F.fromX+(F.toX-F.fromX)*ease;
       F.cy=F.fromY+(F.toY-F.fromY)*ease;
+      // 整群急速俯冲到客户近旁：掠过时带走一点睡眠（每段俯冲只结算一次）
+      if(!F._swoopHit&&F.swoopT>=HALF*0.82){
+        F._swoopHit=true;
+        const near=Math.hypot(F.cx-skin.x,F.cy-skin.y)<230;
+        if(near&&sleep>0){
+          const loss=2;
+          sleep=Math.max(0,sleep-loss);
+          window.__flockSleepLost=(window.__flockSleepLost||0)+loss;
+          fx.push({x:F.cx,y:F.cy,vx:0,vy:-18,life:.8,maxLife:.8,popup:'蚊群俯冲 睡眠 -'+loss,red:true,small:true});
+        }
+      }
       if(F.swoopT>=DUR){F.mode='orbit';F.tx=F.fromX;F.ty=F.fromY;F.wayT=1.2+Math.random()*1.6;}
     }else{
       F.wayT-=dt;
@@ -554,7 +623,7 @@ function updateFlocks(dt){
           }
           activeDivers+=divers.length;
           if(Math.random()<0.5){
-            F.mode='swoop';F.swoopT=0;F.fromX=F.cx;F.fromY=F.cy;
+            F.mode='swoop';F.swoopT=0;F._swoopHit=false;F.fromX=F.cx;F.fromY=F.cy;
             const aim=(divers[0]&&divers[0].tgt)||skinSample();
             F.toX=Math.max(140,Math.min(820,aim.x));
             F.toY=Math.max(235,Math.min(335,aim.y-78));
@@ -576,6 +645,7 @@ function beginIntermission(finishedWi,plan){
     wi=finishedWi+1;waveSpawned=0;intermission=false;
     spawn=plan[wi].interval;
     wave=wi+1;saidWaveTag=false;
+    rageFillSpawned=false;
   },1300);
 }
 
@@ -583,20 +653,39 @@ const baseReset=reset;reset=function(){
   baseReset();hitStop=0;impact=0;pid=null;stickOX=null;stickOY=null;spawned=0;toolMoving=false;prevHandX=null;prevHandY=null;
   clearTimeout(interTimer);interTimer=null;
   wi=0;wave=1;waveSpawned=0;intermission=false;saidWaveTag=false;flocks=[];flyByWave=-1;flyByCount=0;
+  rageFill=0;rageFillT=0;rageFillSpawned=false;
   window.__gapSeq=0;window.__gapCaught=0;window.__fragileBroken=0;window.__fragileComp=0;window.__waveHits=0;window.__bombsDefused=0;
   window.__noiseHits=0;window.__noiseSleepLost=0;window.__rippleGateUntil=0;window.__atkGateUntil=0;
+  window.__decoyHooked=0;
   if(window.__fragiles)window.__fragiles.forEach(f=>{f.broken=false;});
   if(window.__noises)window.__noises.forEach(n=>{n.lastHit=-99;n.flashUntil=0;});
   if(window.__hiddenItems)window.__hiddenItems.forEach(h=>{h.found=false;h._t=0;});
+  fragDropLeft=(window.__fragDrops?1:0);   // 每次通关（成功或失败）带走的碎片；复玩可继续攒
   if(window.__skinSetMode)window.__skinSetMode(window.__sceneMask||'init');
   const knob=$('#knob');if(knob)knob.style.transform='';
+  // 停电夜：开局就在沙发/货架上布置静止的伪装蚊（真假蚊外观一致、不算击杀目标，不占波次配额）
+  window.__decoySeq=0;
+  if((window.__gunMode&&window.__blackout)||window.__hookMode){
+    const spots=window.__decoySpots||[];
+    for(const s of spots){ if(!isFinite(s.x))continue;
+      const dark=!!window.__gunMode;
+      enemies.push({x:s.x,y:s.y,type:12,hp:1,age:Math.random()*3,phase:Math.random()*6.2832,
+        state:dark?'hide':'static',clock:0,rest:0,sense:0,senseR:0,escDelay:99,escSpeed:0,evadeDist:0,br:6,speed:0,
+        hideX:s.x,hideY:s.y,_dark:dark,_staticDecoy:true,_localT:0,_dAmp:0,_dSpd:0,_cloak:false,_glint:0,
+        moveT:1e9,_moving:false,_mv:0,_mvDur:1,_ripple:0,_rippleMax:CONFIG.gun.rippleTime,_noise:null,_roamObs:null,_roamCool:1e9,jukeDir:1,jukeT:0,bite:false});
+    }
+  }
   const gunLimit=window.__levelTimeLimit||90;
   const gunTotal=(window.__LEVEL_TOTALS&&window.__LEVEL_TOTALS[window.__currentChapter])||12;
   const gunChapter=window.__currentChapter||window.__currentLevel;
   const gunSay=(gunChapter===11)
-    ?'回访老卧室：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 放大找前几夜碰落的两件旧镜零件，炸弹闪光会照亮暗处'
-    :'停电夜：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 按「射」放大找蚊（耗电）· 书架暗格下沿有前夜拍落的旧镜圈反光，隐身蚊只剩微弱折射';
-  const beatSay='跟着节拍按「拍」· 自动锁定最近拍点 · 拍错或漏拍会吵醒音乐人';
+    ?'回访老卧室：没有时限，慢慢来 · 按住「瞄」开镜对准暗角反光，找回滚落的唱片碎片拼成一张唱片'
+    :(gunChapter===10
+      ?'河畔射击夜：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 按住「瞄」开镜看清暗处的蚊子再点射；群聚小蚊整群俯冲时连射'
+      :(gunChapter===19
+        ?'夜半回访：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 伪装蚊和小脏点更多了，先开镜扫一圈定位；装甲蚊要补一枪'
+        :'停电夜：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 点「瞄」开镜辨真假、看细小蚊（耗能）· 打空会惊飞附近蚊子'));
+  const beatSay='推摇杆选亮起的装置 · 收缩环落圈时按「拍」· 拍错或漏拍会吵醒音乐人';
   say(window.__beatMode?beatSay:window.__gunMode?gunSay:window.__hookMode?'摇杆慢调捕蚊钩角度，按「钩」伸出；钩中自动拖回，别碰易碎品':'微推慢移，推满快移；红环预警后才会吸血');
 };
 const baseAttack=attack;attack=function(){
@@ -620,17 +709,16 @@ window.__startleMosquito=function(e,sx,sy){
     let bad=false;
     for(const n of (window.__noises||[]))if(Math.hypot(x-n.x,y-n.y)<n.r+44){bad=true;break;}
     if(bad)continue;
-    for(const o of enemies){if(o===e||o.dead||!(o._dark||o.type===8))continue;const ox=o.hideX!=null?o.hideX:o.x,oy=o.hideY!=null?o.hideY:o.y;if(Math.hypot(x-ox,y-oy)<84){bad=true;break;}}
+    for(const o of enemies){if(o===e||o.dead||!o._dark)continue;const ox=o.hideX!=null?o.hideX:o.x,oy=o.hideY!=null?o.hideY:o.y;if(Math.hypot(x-ox,y-oy)<84){bad=true;break;}}
     if(bad)continue;
-    if(e.type===8||e._dark){
+    if(e._dark){
       const S=CONFIG.stealth;
       e.state='startled';e._st=0;e._stDur=CONFIG.gun.scareDuration+Math.random()*0.12;
       e._stX=e.x;e._stY=e.y;e._stToX=x;e._stToY=y;
       e.hideX=x;e.hideY=y;e.tgt=null;e.bite=false;e.clock=0;
-      e._moving=false;e._mv=0;e._cloak=false;e._glint=S.glintTime||0.5;
+      e._moving=false;e._mv=0;e._glint=S.glintTime||0.5;
       e._noise=null;e._roamObs=null;e._roamCool=S.roamCoolMin+Math.random()*(S.roamCoolMax-S.roamCoolMin);
       if(e._attacker){e._atkMode='idle';e._atkT=5.2+Math.random()*2.2;e._atkWarn=0;}
-      e._cloakT=S.showMin+Math.random()*(S.showMax-S.showMin);
       stealthPulse(e,Math.max(CONFIG.gun.rippleTime,e._stDur+0.12));
     }else{
       e.state='evade';e.clock=0;e.sense=0;e.evadeX=x;e.evadeY=y;e.tgt=null;e._gap=null;
@@ -663,16 +751,35 @@ update=function(dt){
     if(!intermission){
       const w=plan[wi];
       const cap=w.maxAlive||CONFIG.waves.maxAlive;
+      const liveN=enemies.reduce((n,e)=>n+(e.dead||e._staticDecoy?0:1),0);   // 伪装蚊不算存活目标，避免卡住清场
       if(waveSpawned<w.n){
         spawn-=dt;
-        if(spawn<=0&&enemies.length<cap){spawn=w.interval;waveSpawned++;spawnMosquito(wi,plan);}
-      }else if(enemies.length===0){ if(wi>=plan.length-1){end(true);} else {beginIntermission(wi,plan);} }
+        if(spawn<=0&&liveN<cap){spawn=w.interval;waveSpawned++;spawnMosquito(wi,plan);}
+      }else if(liveN===0){
+        // 暴怒兜底：清空时还在「杀红了眼」，正常补 2-3 只从边缘飞入，不突现、不成群（每波只兜一次）
+        if(!rageFillSpawned&&!rageFill&&window.__rageInfo&&window.__rageInfo.active){
+          rageFillSpawned=true;
+          rageFill=2+(Math.random()<0.5?0:1);
+          rageFillT=0.2;
+          say('再守一下——还有几只顺着味道飞进来');
+        }
+        if(rageFill>0){
+          rageFillT-=dt;
+          if(rageFillT<=0){
+            rageFillT=0.4+Math.random()*0.3;rageFill--;
+            const pref=[0,1,2].filter(t=>w.mix.some(m=>m[0]===t));
+            spawnMosquito(wi,plan,pref.length?pref[(Math.random()*pref.length)|0]:0);
+          }
+        }else if(wi>=plan.length-1){end(true);} else {beginIntermission(wi,plan);}
+      }
     }
   }
   const frozen=t<(window.__freezeUntil||0);const netted=t<(window.__netUntil||0);
   for(const e of enemies){
+    if(e.dead)continue;
     if(frozen)continue;
     if(e._hooked){e.bite=false;continue;}
+    if(e._staticDecoy&&!e._dark){e.bite=false;e.x=e.hideX;e.y=e.hideY;if(e._reveal>0)e._reveal=Math.max(0,e._reveal-dt);continue;}   // 钩爪关伪装蚊：钉死在陈设上装真蚊，不动
     if(e._stun>0){e._stun=Math.max(0,e._stun-dt);e.bite=false;if(e.state==='bite'){e.state='approach';e.clock=0;}continue;}
     if(e._stuck>0){e._stuck-=dt;continue;}
 
@@ -703,6 +810,18 @@ update=function(dt){
       }else if(e._enterNext==='gap'){
         if(reached){e.state='gap';e.age=0;}
       }else if(reached||inside){
+        // 对门客厅：部分蚊子偶尔先停在发声物上歇一会，再起飞去叮咬
+        const perches=(window.__sceneKey==='livingA'||window.__sceneKey==='livingSplit')?window.__noises:null;
+        if(perches&&perches.length&&Math.random()<CONFIG.perch.chance){
+          const busy=perches.filter(n=>enemies.some(o=>o!==e&&!o.dead&&o.state==='perch'&&o._perch===n));
+          const free=perches.filter(n=>!busy.includes(n));
+          if(free.length&&busy.length<CONFIG.perch.max){
+            e._perch=free[Math.floor(Math.random()*free.length)];
+            e.state='perch';e.clock=0;e.age=0;e.sense=0;e._perchLanded=false;
+            e._perchT=CONFIG.perch.restMin+Math.random()*(CONFIG.perch.restMax-CONFIG.perch.restMin);
+            continue;
+          }
+        }
         e.state='approach';e.clock=0;e.rest=0;e.sense=0;
       }
       continue;
@@ -749,6 +868,28 @@ update=function(dt){
       continue;
     }
 
+    // —— 停在不能拍的物品上的蚊子（对门客厅）：先平滑飞落到物品上，停一会再飞走 ——
+    if(e.state==='perch'&&e._perch){
+      e.age+=dt;e.bite=false;e.clock=0;e.rest=0;e.sense=0;
+      const ob=e._perch;
+      if(!e._perchLanded){
+        // 平滑飞向落点：不瞬移，避免「突然被吸附」的突兀感
+        const dx=ob.x-e.x,dy=ob.y-e.y,dd=Math.hypot(dx,dy)||1,st=Math.min(dd,180*dt);
+        e.x+=dx/dd*st;e.y+=dy/dd*st;
+        if(dd<=6){e._perchLanded=true;e.age=0;}
+      }else{
+        e.x=ob.x+Math.sin(e.age*2.2+e.phase)*2;
+        e.y=ob.y+Math.cos(e.age*1.7+e.phase)*1.5;
+        e._perchT=(e._perchT||0)-dt;
+        if(e._perchT<=0){
+          e._perch=null;e._perchLanded=false;e.state='approach';e.clock=0;e.rest=0.2;e.tgt=null;
+          const a=Math.random()*6.2832,sp=70;
+          fx.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.3,maxLife:.3,color:'#cfe0d3'});
+        }
+      }
+      continue;
+    }
+
     // —— 被打偏的枪声惊飞：短促换位到新的躲藏点 ——
     if(e.state==='startled'){
       e.age+=dt;e.bite=false;e.clock=0;
@@ -759,23 +900,24 @@ update=function(dt){
       e.x=e._stX+(e._stToX-e._stX)*ease;
       e.y=e._stY+(e._stToY-e._stY)*ease;
       if(k>=1){
-        if(e.type===8||e._dark){
+        e._st=0;
+        if(e._dark){
           const S=CONFIG.stealth;
           e.hideX=e._stToX;e.hideY=e._stToY;e.x=e.hideX;e.y=e.hideY;
           e.state='hide';e._localT=0;e.tgt=null;
           e._moving=false;e._mv=0;e.moveT=S.moveMin+Math.random()*(S.moveMax-S.moveMin);
           if(e.type===1)e.moveT*=0.72;else if(e.type===2)e.moveT*=1.25;
-          e._cloak=e.type===8;e._glint=S.glintTime||0.5;e._cloakT=e.type===8?1.4+Math.random()*1.2:S.showMin+Math.random()*(S.showMax-S.showMin);
+          e._glint=S.glintTime||0.5;
           if(e._attacker&&e._atkMode==='idle')e._atkT=5.4+Math.random()*2.0;
         }else{
-          e.state='approach';e.clock=0;e.rest=1.2;e.tgt=null;
+          e.state='approach';e.clock=0;e.rest=0.35;e.tgt=null;
         }
       }
       continue;
     }
 
-    // —— 停电夜暗处小蚊：会飞的偶尔飞过发声物（出圈才可打）；隐身蚊静止拟态；攻击型花蚊预警后扑人 ——
-    if((e._dark||e.type===8)&&e.state==='hide'){
+    // —— 停电夜暗处小蚊：会飞的偶尔飞过发声物（出圈才可打）；大多潜伏游荡；攻击型花蚊预警后扑人 ——
+    if(e._dark&&e.state==='hide'){
       e.age+=dt;e.bite=false;e.clock=0;e.rest=0;e.sense=0;
       const S=CONFIG.stealth;
       if(e._ripple>0)e._ripple=Math.max(0,e._ripple-dt);
@@ -820,12 +962,10 @@ update=function(dt){
           continue;
         }
       }
-      if(e.type===8&&!e._moving){
-        e._cloak=true;
-        e._cloakT=(e._cloakT??1)-dt;
-        if(e._cloakT<=0){e._glint=S.glintTime||0.5;e._cloakT=S.cloakMin+Math.random()*(S.cloakMax-S.cloakMin);}
-      }
-      if(e._moving){
+      if(e.type===12&&!e._moving){
+        // 玩具蚊：几乎不漂移也不换位，静静蹲在暗处冒充真蚊（只有开镜细看才分得清）
+        e.x=e.hideX;e.y=e.hideY;
+      }else if(e._moving){
         e._mv=(e._mv||0)+dt;
         const k=Math.min(1,e._mv/(e._mvDur||1));
         const ease=k*k*(3-2*k);
@@ -836,11 +976,7 @@ update=function(dt){
           e.hideX=e._mvToX;e.hideY=e._mvToY;e._localT=0;
           e.moveT=S.moveMin+Math.random()*(S.moveMax-S.moveMin);
           if(e.type===1)e.moveT*=0.72;else if(e.type===2)e.moveT*=1.25;
-          if(e.type===8){e._cloak=true;e._glint=S.glintTime||0.5;e._cloakT=1.4+Math.random()*1.2;}
         }
-      }else if(e.type===8){
-        // 静止拟态：不漂移也不换位，常规视角只靠极淡折射和偶发微光提示位置
-        e.x=e.hideX;e.y=e.hideY;
       }else if(e._noise){
         // 自然飞过发声物：平时房间各处巡飞，偶尔斜穿发声物旁并继续飞走
         e._localT=(e._localT||0)+dt;
@@ -877,6 +1013,7 @@ update=function(dt){
         e.x=e.hideX+off.x;e.y=e.hideY+off.y;
         e.moveT=(e.moveT??S.moveMin)-dt;
         if(e.moveT<=0){
+          if(e.type===12){e.moveT=18+Math.random()*16;continue;}   // 玩具蚊极少挪窝，保持「像真蚊在歇息」
           const busy=enemies.some(o=>o!==e&&o._ripple>0)||t<(window.__rippleGateUntil||0);
           if(busy){
             e.moveT=0.8+Math.random()*1.4;
@@ -906,12 +1043,28 @@ update=function(dt){
     const fly=(tx,ty,speed)=>{let xx=tx-e.x,yy=ty-e.y,dd=Math.hypot(xx,yy)||1;e.x+=xx/dd*speed*dt;e.y+=yy/dd*speed*dt;};
     const spd=e.speed||(e.type===1?CFG.flowerSpeed:CFG.houseSpeed);
     const senseR=e.senseR||CFG.senseRadius;const escDelay=e.escDelay||CFG.escapeDelay;const escSpeed=e.escSpeed||CFG.escapeSpeed;const evd=e.evadeDist||CFG.evadeDistance;
-    if(e.state==='leave'){fly(e.exitX,e.exitY,85);if(Math.hypot(e.exitX-e.x,e.exitY-e.y)<8||e.clock>2){if(e.type===6&&e._flock){e.state='flock';e.clock=0;e.rest=0;e.sense=0;e._flockDive=false;e.tgt=null;e._tgtAge=99;}else if(e.type===8){const S=CONFIG.stealth;const h=stealthHideSpot(e.hideX,e.hideY);e.hideX=h.x;e.hideY=h.y;e.x=h.x;e.y=h.y;e.state='hide';e.clock=0;e.rest=0;e.tgt=null;e._tgtAge=99;e._localT=0;e._moving=false;e._mv=0;e._cloak=false;e._cloakT=S.showMin+Math.random()*(S.showMax-S.showMin);e._glint=0;e.moveT=S.moveMin+Math.random()*(S.moveMax-S.moveMin);}else{e.state='approach';e.clock=0;e.rest=2}}continue}
-    if(e.state==='bite'){e.bite=true;if(!netted)sleep-=CFG.biteDamage*dt;if(e.clock>=CFG.biteSeconds){e.state='leave';e.clock=0;e.exitX=Math.max(35,Math.min(925,e.x-90+(Math.random()-.5)*110));e.exitY=Math.max(100,e.y-125)}continue}
+    if(e.state==='bite'){e.bite=true;if(!netted)sleep-=CFG.biteDamage*dt;if(e.clock>=CFG.biteSeconds){
+      e.clock=0;e.tgt=null;e._tgtAge=99;
+      if(e.type===6&&e._flock){e.state='flock';e.rest=0;e.sense=0;e._flockDive=false;}
+      else if(Math.random()<CFG.fleeChance){
+        // 吸饱后直冲画面外逃走：朝远离客户的方向平滑飞走，不再回到场中
+        const away=Math.atan2(e.y-(e.tgt?e.tgt.y:skin.y),e.x-(e.tgt?e.tgt.x:skin.x))+(Math.random()-.5)*0.9;
+        e._fvx=Math.cos(away);e._fvy=Math.sin(away)*0.8;
+        e.state='flee';e.age=0;e.bite=false;
+        fx.push({x:e.x,y:e.y-10,vx:0,vy:-26,life:.9,maxLife:.9,popup:'吸饱溜走了',color:'#c9b7a2',small:true});
+      }else{e.state='approach';e.rest=1.2;}
+      continue}
+      // 吸血未完成：原地继续吸血，别落入下面的移动/入肤判定（否则会被反复打回 warn，永远咬不满）
+      continue
+    }
     if(e.state==='warn'){if(!netted&&e.clock>=CFG.alertSeconds&&e.age>=1.2){e.state='bite';e.clock=0;window.__bites=(window.__bites||0)+1}continue}
-    if(e.state==='evade'){fly(e.evadeX,e.evadeY,escSpeed);if(e.clock>=CFG.escapeSeconds){e.state='approach';e.clock=0;e.rest=e.type===1?0.95:2.2}continue}
+    if(e.state==='evade'){fly(e.evadeX,e.evadeY,escSpeed);if(e.clock>=CFG.escapeSeconds){e.state='approach';e.clock=0;e.rest=e.type===1?0.5:2.2}continue}
+    if(e.state==='flee'){e.bite=false;e.age+=dt;e.x+=e._fvx*CFG.fleeSpeed*dt;e.y+=e._fvy*CFG.fleeSpeed*dt;if(e.x<-70||e.x>1030||e.y<-70||e.y>600){e.dead=true;}
+      // 尾巴一点挣扎摆动，飞出时看起来像在振翅远走
+      e.x+=Math.sin(e.age*14+e.phase)*0.8;
+      continue}
     let hd=Math.hypot(e.x-hand.x,e.y-hand.y);
-    const reacts=!window.__gunMode&&!e._dark&&e.type!==8&&(e.type===1?handSpeed>CFG.evadeSpeed*0.5:toolMoving);
+    const reacts=!window.__gunMode&&!e._dark&&(e.type===1?handSpeed>CFG.evadeSpeed*0.5:toolMoving);
     if(!window.__hookMode&&!window.__gunMode&&reacts&&hd<senseR&&e.rest<=0){const rush=Math.min(3,Math.max(1,handSpeed/Math.max(1,CFG.evadeSpeed)));e.sense=(e.sense||0)+dt*rush;if(e.sense>=escDelay){e.state='evade';e.clock=0;e.sense=0;e._obs=null;let ux=(e.x-hand.x)/(hd||1),uy=(e.y-hand.y)/(hd||1);e.evadeX=Math.max(24,Math.min(936,e.x+ux*evd));e.evadeY=Math.max(88,Math.min(480,e.y+uy*evd));
       if(e.type===1){const perp=(Math.random()<0.5?-1:1)*(22+Math.random()*24);e.evadeX=Math.max(24,Math.min(936,e.evadeX-uy*perp));e.evadeY=Math.max(88,Math.min(480,e.evadeY+ux*perp));}
       continue}}else e.sense=0;
@@ -919,21 +1072,40 @@ update=function(dt){
     if(updateObstacleTrip(e,dt,spd))continue;
     if(d>18)fly(target.x+(e.rest>0?-70:0),target.y+(e.rest>0?-80:0),spd);
     if(e.type===1){
-      // 花蚊：随机时间切换左右，折线乱窜（不是固定正弦），叠加小幅高频摆动
+      // 花蚊：随机时间切换左右，折线乱窜（不是固定正弦），叠加高频摆动——左右幅度做大，考验预判
       e.jukeT=(e.jukeT??0)-dt;
       if(e.jukeT<=0){e.jukeDir=Math.random()<0.5?-1:1;e.jukeT=CFG.flowerJukeMin+Math.random()*(CFG.flowerJukeMax-CFG.flowerJukeMin);}
       const nx=-dy/d,ny=dx/d;
-      e.x+=(nx*e.jukeDir*CFG.flowerJuke+Math.sin(e.age*11+e.phase)*24)*dt;
-      e.y+=(ny*e.jukeDir*CFG.flowerJuke+Math.cos(e.age*9+e.phase)*13)*dt;
+      e.x+=(nx*e.jukeDir*CFG.flowerJuke+Math.sin(e.age*11+e.phase)*40)*dt;
+      e.y+=(ny*e.jukeDir*CFG.flowerJuke+Math.cos(e.age*9+e.phase)*20)*dt;
       e.x=Math.max(20,Math.min(940,e.x));e.y=Math.max(55,Math.min(470,e.y));
     }
     if(e.type===6){e._flockDive=true;}
   }
+  // 携带唱片碎片的蚊子：飞入停留一小会若还没被拍中，就顺着合理轨迹振翅飞出画面（不瞬移消失）
+  for(let fi=enemies.length-1;fi>=0;fi--){const fe=enemies[fi];if(!fe._frag||fe.dead||fe.state==='flee')continue;fe._fragT-=dt;
+    if(fe._fragT<=0&&fe.state!=='flee'){
+      // 选离当前位置最近的画面边缘作为飞出方向，保持振翅远走的连贯感
+      const dl=fe.x,dr=960-fe.x,dtp=fe.y,db=540-fe.y,min=Math.min(dl,dr,dtp,db);
+      let vx,vy;
+      if(min===dl){vx=-1;vy=(Math.random()-.5)*0.5;}
+      else if(min===dr){vx=1;vy=(Math.random()-.5)*0.5;}
+      else if(min===dtp){vx=(Math.random()-.5)*0.5;vy=-1;}
+      else{vx=(Math.random()-.5)*0.5;vy=1;}
+      fe._fvx=vx;fe._fvy=vy;fe.state='flee';fe.age=0;fe.bite=false;
+    }
+  }
   for(const f of fx){f.life-=dt;if(!f.line){f.x+=f.vx*dt;f.y+=f.vy*dt}}fx=fx.filter(f=>f.life>0);
+  if(enemies.some(e=>e.dead))enemies=enemies.filter(e=>!e.dead);
   if(sleep<=0)end(false);
   if(!window.__beatMode){const st=$('#stats');if(st)st.textContent='第'+wave+'波 · 睡眠 '+Math.max(0,Math.ceil(sleep));}
   const cn=document.querySelector('#coinNum');if(cn&&cn.textContent!==String(coins))cn.textContent=coins;
   window.__enemyN=enemies.length;window.__wave=wave;
 };
 
-const paint=draw;draw=function(){paint();for(const e of enemies){if(e.state==='warn'){x.strokeStyle='#ffbe78';x.lineWidth=2;x.beginPath();x.arc(e.x,e.y,19,0,Math.PI*2*Math.min(1,e.clock/CFG.alertSeconds));x.stroke()}if(e.state==='leave'){x.fillStyle='#edcf8c';x.font='10px system-ui';x.fillText('吃饱溜走',e.x-22,e.y-19)}}};
+const paint=draw;draw=function(){paint();for(const e of enemies){if(e.state==='warn'){x.strokeStyle='#ffbe78';x.lineWidth=2;x.beginPath();x.arc(e.x,e.y,19,0,Math.PI*2*Math.min(1,e.clock/CFG.alertSeconds));x.stroke()}}
+  // 携带唱片碎片的蚊子：头顶一点暖金微光 + 缓慢闪烁的细圈（不喧宾夺主），随时间快消失时更急
+  for(const e of enemies){if(e.dead||!e._frag)continue;const ph=visualTime*4+(e.phase||0);const blink=0.55+0.45*Math.sin(ph);
+    x.save();x.globalAlpha=0.5+0.4*blink;x.strokeStyle='#ffe6a0';x.lineWidth=1.2;x.beginPath();x.arc(e.x,e.y-2,15+blink*2,0,7);x.stroke();
+    x.globalAlpha=0.9;const g=x.createRadialGradient(e.x,e.y-16,0,e.x,e.y-16,7);g.addColorStop(0,'rgba(255,236,170,.95)');g.addColorStop(1,'rgba(255,210,120,0)');x.fillStyle=g;x.beginPath();x.arc(e.x,e.y-16,7,0,7);x.fill();x.restore();}
+};

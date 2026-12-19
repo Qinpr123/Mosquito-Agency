@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灭蚊事务所 · 选关预览</title>
+<style>
+  :root{
+    --paper:#f3efe4; --card:#fffdf7; --ink:#2b332f; --muted:#7c837a;
+    --line:#d9ddd2; --gold:#b58134; --green:#406b59;
+    --shadow:0 8px 22px rgba(40,52,44,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:ui-serif,"Songti SC","Noto Serif CJK SC",serif;
+    -webkit-font-smoothing:antialiased; line-height:1.4;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px 44px}
+
+  /* ---------- 顶栏 ---------- */
+  .top{
+    display:flex;align-items:baseline;gap:14px;padding:20px 0 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .top h1{font-size:20px;font-weight:650;letter-spacing:.06em}
+  .top .sub{font:12px/1 ui-sans-serif,system-ui,sans-serif;color:var(--muted);letter-spacing:.12em}
+  .top .spacer{flex:1}
+  .top .hint{font:12px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+  .top .hint b{color:var(--gold)}
+
+  /* ---------- 场景卡：2×2 ---------- */
+  .scenes{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;padding-top:22px}
+  @media (max-width:640px){.scenes{grid-template-columns:1fr}}
+  .scene{
+    position:relative;display:block;width:100%;border:1px solid var(--line);
+    border-radius:14px;overflow:hidden;background:var(--card);cursor:pointer;
+    box-shadow:var(--shadow);text-align:left;font:inherit;color:inherit;
+    transition:transform .16s ease,box-shadow .16s ease;
+  }
+  .scene:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(40,52,44,.18)}
+  .scene .pic{display:block;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#e6e1d3}
+  .scene .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .scene .pic::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(20,28,24,0) 55%,rgba(16,22,19,.55) 100%);
+  }
+  .scene .face{
+    position:absolute;left:12px;top:12px;width:44px;height:44px;border-radius:50%;
+    overflow:hidden;border:2px solid rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:1;
+  }
+  .scene .face img{width:100%;height:100%;object-fit:cover;display:block}
+  .scene .badge{
+    position:absolute;right:12px;top:12px;z-index:1;padding:4px 10px;border-radius:999px;
+    background:rgba(20,28,24,.55);font:12px/1 ui-sans-serif,system-ui,sans-serif;color:#fff;
+  }
+  .scene .badge b{color:#ffd98a}
+  .scene .meta{display:block;padding:12px 16px 14px}
+  .scene .meta b{display:block;font-size:18px;font-weight:650;letter-spacing:.03em}
+  .scene .meta small{display:block;margin-top:2px;font:12px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+
+  /* ---------- 关卡列表：3 个一排 ---------- */
+  #levels{display:none;padding-top:20px}
+  #levels.on{display:block}
+  .lhead{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .back{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;
+    border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);
+    font:13px/1 ui-sans-serif,system-ui,sans-serif;
+  }
+  .back:hover{border-color:var(--gold);color:var(--gold)}
+  .lhead .ttl{font-size:20px;font-weight:650;letter-spacing:.04em}
+  .lhead .ttl small{font:13px/1 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-left:8px}
+  .lhead .spacer{flex:1}
+  .lhead .hint{font:12px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);text-align:right}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .lv{
+    position:relative;display:block;width:100%;border:1px solid var(--line);border-radius:13px;
+    overflow:hidden;background:var(--card);cursor:pointer;box-shadow:var(--shadow);
+    text-align:left;font:inherit;color:inherit;aspect-ratio:16/10;
+    transition:transform .14s ease,box-shadow .14s ease;
+  }
+  .lv:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(40,52,44,.18)}
+  .lv img.thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .lv .veil{position:absolute;inset:0;background:linear-gradient(200deg,rgba(16,22,19,.02) 30%,rgba(16,22,19,.66) 100%)}
+  .lv .num{
+    position:absolute;left:13px;top:8px;color:#fff;
+    font:700 38px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em;
+    text-shadow:0 3px 10px rgba(0,0,0,.55);
+  }
+  .lv .night{
+    position:absolute;right:12px;top:12px;padding:3px 9px;border-radius:999px;
+    background:rgba(24,32,27,.55);font:11px/1 ui-sans-serif,system-ui,sans-serif;color:#ffe6ab;
+  }
+  .lv .foot{position:absolute;left:13px;right:11px;bottom:9px;display:flex;align-items:center;gap:9px;color:#fff}
+  .lv .foot .nm{
+    flex:1;min-width:0;font:600 14px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;
+    text-shadow:0 2px 6px rgba(0,0,0,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .lv .tool{
+    flex:none;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(24,32,27,.6);border:1.5px solid rgba(255,226,160,.5);
+  }
+  .lv .tool img{width:25px;height:25px;object-fit:contain}
+
+  /* 关卡卡下方一行：本关蚊种与特殊物 */
+  .cell{display:block}
+  .cell .mobs{
+    display:block;margin-top:7px;padding:0 3px;
+    font:12px/1.45 ui-sans-serif,system-ui,sans-serif;color:var(--muted);
+    letter-spacing:.01em;
+  }
+
+  /* ---------- 游戏预览 ---------- */
+  #play{position:fixed;inset:0;z-index:50;display:none;background:#0c1410}
+  #play.on{display:flex;flex-direction:column}
+  #play .bar{
+    display:flex;align-items:center;gap:10px;padding:9px 16px;
+    background:#121b16;color:#e8e2d0;border-bottom:1px solid #22302a;
+    font:13px/1 ui-sans-serif,system-ui,sans-serif;flex-wrap:wrap;
+  }
+  #play .bar .pt{font-weight:650;letter-spacing:.03em}
+  #play .bar .pt b{color:#ffd98a}
+  #play .bar .spacer{flex:1}
+  #play .bar button{
+    padding:8px 15px;border-radius:999px;border:1px solid #40544a;background:#1c2a23;
+    color:#e8e2d0;cursor:pointer;font:13px/1 ui-sans-serif,system-ui,sans-serif;
+  }
+  #play .bar button:hover{border-color:#ffd98a;color:#ffd98a}
+  #play .bar button.on{border-color:#ffd98a;color:#ffd98a;background:#28382f}
+
+  /* 游戏为 16:9 横屏：预览框按 16:9 顶对齐，避免上下留白 */
+  #play .frame{flex:1;position:relative;background:#0c1410;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;min-height:0}
+  #play iframe{
+    width:100%;aspect-ratio:16/9;max-height:100%;height:auto;
+    border:0;display:block;background:#0c1410;
+  }
+
+  /* 游戏内换关面板 */
+  #switchPanel{
+    position:absolute;top:12px;right:12px;z-index:5;width:min(560px,86vw);max-height:calc(100% - 24px);
+    overflow:auto;background:#11201ae8;border:1px solid #3b5147;border-radius:12px;
+    padding:14px 16px;color:#e8e2d0;display:none;backdrop-filter:blur(4px);
+    font:13px/1.4 ui-sans-serif,system-ui,sans-serif;
+  }
+  #switchPanel.on{display:block}
+  #switchPanel h3{font-size:13px;font-weight:650;letter-spacing:.06em;color:#ffd98a;margin-bottom:10px}
+  #switchPanel .sc{margin-bottom:12px}
+  #switchPanel .sc>b{display:block;font-size:13px;color:#cfe0d3;margin-bottom:6px}
+  #switchPanel .row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  #switchPanel .row button{
+    display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;
+    background:#1b2b23;border:1px solid #3b5147;color:#e8e2d0;cursor:pointer;text-align:left;
+    font:12px/1.15 ui-sans-serif,system-ui,sans-serif;
+  }
+  #switchPanel .row button:hover{border-color:#ffd98a;color:#ffd98a}
+  #switchPanel .row button.cur{border-color:#ffd98a;background:#2c3f34;color:#ffd98a}
+  #switchPanel .row button em{font:700 13px/1 ui-sans-serif,system-ui,sans-serif;color:#ffd98a;min-width:18px}
+  #switchPanel .row button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>灭蚊事务所</h1>
+    <span class="sub">LEVEL PREVIEW</span>
+    <span class="spacer"></span>
+    <span class="hint">点场景 → 点关卡进关（<b>测试全开 · 独立存档</b>）</span>
+  </div>
+
+  <div id="home" class="scenes"></div>
+
+  <section id="levels">
+    <div class="lhead">
+      <button class="back" id="backHome">‹ 委托场景</button>
+      <div class="ttl" id="levelTitle"></div>
+      <span class="spacer"></span>
+      <span class="hint">数字为全局推进次序</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+
+<div id="play">
+  <div class="bar">
+    <span class="pt" id="playTitle"></span>
+    <span class="spacer"></span>
+    <button id="switchBtn">换关</button>
+    <button id="playClose">✕ 关闭返回</button>
+  </div>
+  <div class="frame">
+    <iframe id="gameFrame" title="游戏"></iframe>
+    <div id="switchPanel">
+      <h3>换到其他关卡</h3>
+      <div id="switchBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 顺序号即玩家实际推进次序，与内部关卡 id 不同。
+const ORDER_CHAIN = [1,2,5,17,20,3,18,7,8,9,21,6,19,10,11,12,13,14,15,16];
+
+// 工具图标与游戏内一致：手拍为手掌图
+const TOOL = {
+  hand:{name:'手拍', icon:'assets/art/ui/combat/hand.webp'},
+  hook:{name:'捕蚊钩', icon:'assets/art/ui/home/kit-hook.webp'},
+  gun:{name:'夜视蚊枪', icon:'assets/art/ui/home/kit-gun.webp'},
+  beat:{name:'节拍诱蚊盒', icon:'assets/art/ui/home/kit-beat.webp'},
+};
+
+// 本关出现的蚊种 / 特殊物（与游戏内关卡 metaR 一致）
+const LV = {
+  1:{night:1,title:'初夜守夜',tool:'hand',mobs:'家蚊 / 花蚊'},
+  2:{night:2,title:'翻身后守夜',tool:'hand',mobs:'装甲蚊 / 炸弹蚊'},
+  5:{night:1,title:'沙发守夜',tool:'hand',mobs:'家蚊 / 花蚊 / 发声玩偶'},
+  17:{night:2,title:'分裂夜',tool:'hand',mobs:'家蚊 / 花蚊 / 分裂蚊'},
+  20:{night:3,title:'钩爪初夜',tool:'hook',mobs:'家蚊 / 花蚊 / 装甲蚊'},
+  3:{night:4,title:'钩爪进阶夜',tool:'hook',mobs:'家蚊 / 装甲蚊 / 炸弹蚊'},
+  18:{night:3,title:'钩爪守夜',tool:'hook',mobs:'家蚊 / 花蚊 / 炸弹蚊 / 伪装蚊 / 杂物'},
+  7:{night:1,title:'钓鱼棚·捏铃夜',tool:'hand',mobs:'家蚊 / 花蚊 / 吊钟蚊 / 马灯'},
+  8:{night:2,title:'鱼跃之夜',tool:'hook',mobs:'家蚊 / 装甲蚊 / 吊钟蚊 / 跳鱼'},
+  9:{night:3,title:'群蚊夜袭',tool:'hook',mobs:'吊钟蚊 / 家蚊 / 花蚊 / 群聚小蚊 / 跳鱼'},
+  21:{night:4,title:'青蛙抢食夜',tool:'hook',mobs:'吊钟蚊 / 群聚小蚊 / 跳鱼 / 青蛙'},
+  6:{night:4,title:'停电夜',tool:'gun',mobs:'裸眼/开镜 双模式 / 伪装蚊 / 极细小蚊 / 炸弹闪光'},
+  19:{night:5,title:'夜半回访',tool:'gun',mobs:'伪装蚊 / 极小蚊更多 / 装甲补枪 / 炸弹诱光'},
+  10:{night:5,title:'河畔射击夜',tool:'gun',mobs:'家蚊 / 花蚊 / 群聚小蚊 / 开镜辨蚊'},
+  11:{night:5,title:'回访·凑唱片',tool:'gun',mobs:'唱片碎片 / 装甲补枪 / 开镜拾取'},
+  12:{night:1,title:'节拍初夜',tool:'beat',mobs:'单蚊 / 装甲二连 / 群聚三连 / 分裂预告'},
+  13:{night:2,title:'双轨换位',tool:'beat',mobs:'双轨应答 / 分裂蚊 / 群聚'},
+  14:{night:3,title:'连线合奏',tool:'beat',mobs:'连线四连拍 / 四轨应答 / 提速'},
+  15:{night:4,title:'引信长按',tool:'beat',mobs:'长按蓄力 / 蚊型动机 / 四轨'},
+  16:{night:5,title:'安眠终章',tool:'beat',mobs:'The Arcade Swat / 真实鼓点落谱'},
+};
+
+// 关卡缩略图：没有独立图的关卡复用同场景图
+const THUMB = {17:'assets/art/ui/home/night-3.webp', 18:'assets/art/ui/home/night-4.webp', 19:'assets/art/ui/home/night-6.webp', 20:'assets/art/ui/home/night-2.webp', 21:'assets/art/ui/home/night-9.webp'};
+const thumbOf = no => THUMB[no] || ('assets/art/ui/home/night-' + no + '.webp');
+
+const SCENES = [
+  {id:'bedroom', name:'老巷卧室', client:'老巷住户 · 孩子',
+   img:'assets/art/scenes/01-bedroom/background_final.webp',
+   face:'assets/art/customers/01-child/customer_close.webp', nights:[1,2,20,3,11]},
+  {id:'livingroom', name:'对门客厅', client:'对门邻居 · 加班族',
+   img:'assets/art/scenes/02-livingroom/background_final.webp',
+   face:'assets/art/customers/cust3_student/customer_close.webp', nights:[5,17,18,6,19]},
+  {id:'river', name:'河边钓鱼棚', client:'河边钓鱼棚 · 老钓客',
+   img:'assets/art/scenes/scene5_river/background_final.webp',
+   face:'assets/art/customers/cust5_angler/customer_close.webp', nights:[7,8,9,21,10]},
+  {id:'music', name:'天台录音棚', client:'天台录音棚 · 音乐人',
+   img:'local-assets/music-scene.webp',
+   face:'local-assets/music-customer.webp', nights:[12,13,14,15,16]},
+];
+
+const orderOf = no => ORDER_CHAIN.indexOf(no) + 1;
+const pad2 = n => String(n).padStart(2,'0');
+const $ = s => document.getElementById(s);
+const homeEl=$('home'), levelsEl=$('levels'), gridEl=$('grid'), titleEl=$('levelTitle');
+const playEl=$('play'), frameEl=$('gameFrame'), playTitle=$('playTitle');
+const switchPanel=$('switchPanel'), switchBody=$('switchBody'), switchBtn=$('switchBtn');
+let currentNo = 0;
+
+// ---- 场景卡 2×2 ----
+SCENES.forEach(sc => {
+  const el = document.createElement('button');
+  el.className = 'scene';
+  el.innerHTML =
+    '<span class="pic"><img src="' + sc.img + '" alt="">' +
+    '<span class="face"><img src="' + sc.face + '" alt=""></span>' +
+    '<span class="badge">共 <b>' + sc.nights.length + '</b> 夜</span></span>' +
+    '<span class="meta"><b>' + sc.name + '</b><small>' + sc.client + '</small></span>';
+  el.onclick = () => openScene(sc);
+  homeEl.appendChild(el);
+});
+
+function openScene(sc){
+  titleEl.innerHTML = sc.name + '<small>' + sc.client + '</small>';
+  gridEl.innerHTML = '';
+  sc.nights.forEach(no => {
+    const lv = LV[no], t = TOOL[lv.tool], o = orderOf(no);
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const el = document.createElement('button');
+    el.className = 'lv';
+    el.title = '顺序 ' + pad2(o) + ' · 第' + lv.night + '夜 · ' + t.name;
+    el.innerHTML =
+      '<img class="thumb" src="' + thumbOf(no) + '" alt="">' +
+      '<div class="veil"></div>' +
+      '<span class="num">' + pad2(o) + '</span>' +
+      '<span class="night">第 ' + lv.night + ' 夜</span>' +
+      '<span class="foot"><span class="nm">' + lv.title + '</span>' +
+      '<span class="tool"><img src="' + t.icon + '" alt="' + t.name + '"></span></span>';
+    el.onclick = () => openGame(no);
+    const mobs = document.createElement('div');
+    mobs.className = 'mobs';
+    mobs.textContent = lv.mobs;
+    cell.appendChild(el);
+    cell.appendChild(mobs);
+    gridEl.appendChild(cell);
+  });
+  homeEl.style.display = 'none';
+  levelsEl.classList.add('on');
+  window.scrollTo({top:0});
+}
+
+$('backHome').onclick = () => {
+  levelsEl.classList.remove('on');
+  homeEl.style.display = 'grid';
+};
+
+// ---- 进游戏 ----
+function focusGame(){
+  try{
+    frameEl.focus();                 // 让 iframe 元素本身接管键盘
+    const w = frameEl.contentWindow;
+    if(w){ w.focus(); const cv=w.document.querySelector('canvas'); if(cv&&cv.focus)cv.focus(); }
+  }catch(e){}
+}
+frameEl.addEventListener('load', focusGame);
+function openGame(no){
+  const lv = LV[no], t = TOOL[lv.tool];
+  currentNo = no;
+  playTitle.innerHTML = '顺序 <b>' + pad2(orderOf(no)) + '</b> · ' + lv.title +
+    ' · 第' + lv.night + '夜 · ' + t.name;
+  frameEl.src = 'index.html?test&skipIntro&level=' + no;
+  playEl.classList.add('on');
+  switchPanel.classList.remove('on');
+  switchBtn.classList.remove('on');
+  buildSwitchPanel();
+  setTimeout(focusGame, 60);
+}
+
+// 点击游戏区域也把焦点还给游戏（防止工具栏/父页抢走键盘）
+document.getElementById('play').addEventListener('pointerdown', (e)=>{
+  if(e.target && e.target.closest && e.target.closest('.bar, #switchPanel')) return;
+  setTimeout(focusGame, 0);
+}, true);
+
+$('playClose').onclick = () => {
+  playEl.classList.remove('on');
+  frameEl.src = 'about:blank';
+  switchPanel.classList.remove('on');
+  switchBtn.classList.remove('on');
+};
+
+// ---- 游戏内换关面板 ----
+switchBtn.onclick = () => {
+  const open = switchPanel.classList.toggle('on');
+  switchBtn.classList.toggle('on', open);
+};
+function buildSwitchPanel(){
+  switchBody.innerHTML = SCENES.map(sc => {
+    return '<div class="sc"><b>' + sc.name + '</b><div class="row">' +
+      sc.nights.map(no => {
+        const lv = LV[no];
+        return '<button data-no="' + no + '" class="' + (no===currentNo?'cur':'') + '">' +
+          '<em>' + pad2(orderOf(no)) + '</em><span>' + lv.title + '</span></button>';
+      }).join('') + '</div></div>';
+  }).join('');
+  switchBody.querySelectorAll('button').forEach(b => {
+    b.onclick = () => openGame(Number(b.dataset.no));
+  });
+}
+</script>
+</body>
+</html>

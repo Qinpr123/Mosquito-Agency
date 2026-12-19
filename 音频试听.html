@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灭蚊事务所 · 关卡音频试听</title>
+<style>
+  :root{--ink:#243b4a;--muted:#6b8598;--line:#d8e2ea;--bg:#f4f7f9;--card:#fff;--accent:#2f7d8c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;padding:32px 16px}
+  .wrap{max-width:720px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 6px}
+  p.sub{color:var(--muted);margin:0 0 24px;font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(30,60,80,.05)}
+  .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .name{font-weight:600;font-size:15px}
+  .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:#e7f1f3;color:var(--accent);margin-left:6px;vertical-align:middle}
+  .desc{color:var(--muted);font-size:13px;flex:1 1 260px;min-width:220px}
+  button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer}
+  button.ghost{background:#fff;color:var(--accent)}
+  button:active{transform:translateY(1px)}
+  audio{width:100%;margin-top:14px;display:none}
+  .playing audio{display:block}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>关卡音频试听</h1>
+  <p class="sub">除背景音乐外，关卡里会响的几段声音。点「试听」逐段听一下，判断哪段是那个「一直刷刷响」。</p>
+
+  <div class="card" id="c-buzz">
+    <div class="row">
+      <span class="name">buzz_near<span class="tag">嗡嗡 · 蚊子贴近</span></span>
+      <span class="desc">最近的一只蚊子进入「落地预警 / 正在吸血」时循环播放的近距离嗡嗡声，会跟着蚊子左右声道移动。</span>
+      <button class="ghost" onclick="play('c-buzz','assets/audio/sfx/buzz_near.mp3')">试听</button>
+    </div>
+    <audio controls preload="auto" src="assets/audio/sfx/buzz_near.mp3"></audio>
+  </div>
+
+  <div class="card" id="c-bite">
+    <div class="row">
+      <span class="name">bite<span class="tag">吸血 · 持续</span></span>
+      <span class="desc">蚊子正在吸血时的循环音，被捏出、钩走或打死就停。</span>
+      <button class="ghost" onclick="play('c-bite','assets/audio/sfx/bite.mp3')">试听</button>
+    </div>
+    <audio controls preload="auto" src="assets/audio/sfx/bite.mp3"></audio>
+  </div>
+
+  <div class="card" id="c-whiff">
+    <div class="row">
+      <span class="name">whiff<span class="tag">空挥</span></span>
+      <span class="desc">没打中蚊子时的一声「嗖」，单击触发。</span>
+      <button class="ghost" onclick="play('c-whiff','assets/audio/sfx/whiff.mp3')">试听</button>
+    </div>
+    <audio controls preload="auto" src="assets/audio/sfx/whiff.mp3"></audio>
+  </div>
+
+  <p class="hint">提示：buzz_near 若在关卡里听着像「刷刷」不断，就是它；可再调低音量或只在预警瞬间短响。</p>
+</div>
+<script>
+  function play(id, src){
+    document.querySelectorAll('.card').forEach(c=>{ if(c.id!==id){ c.classList.remove('playing'); const a=c.querySelector('audio'); if(a) a.pause(); } });
+    const card=document.getElementById(id); const a=card.querySelector('audio');
+    card.classList.add('playing');
+    try{ a.currentTime=0; a.play(); }catch(e){}
+  }
+</script>
+</body>
+</html>

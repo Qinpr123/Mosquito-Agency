@@ -66,9 +66,13 @@
     if (valEl.textContent !== kt) valEl.textContent = kt;
     if (hsKill.textContent !== String(kills)) hsKill.textContent = kills;
     if (hsWrong.textContent !== String(wrong)) hsWrong.textContent = wrong;
-    const ri = window.__rageInfo;
-    const ct = (ri && !ri.active && ri.cooldown > 0) ? ('冷却 ' + Math.ceil(ri.cooldown) + 's') : ('x' + combo);
+    const ct = 'x' + combo;   // 只显示连击数，不写冷却提示
     if (hsCombo.textContent !== ct) hsCombo.textContent = ct;
+    // 连击徽章常驻显示（暴击期间仅高亮，不清零、不隐藏）
+    const comboEl = hsCombo.parentElement;
+    comboEl.style.display = '';
+    // 数字不放大，仅高连击时变色提示
+    hsCombo.style.color = combo >= 30 ? '#ff7a3c' : (combo >= 15 ? '#ffb040' : '');
 
     dotEls.forEach((d, i) => d.classList.toggle('on', i < wave));
     if (toolEl && toolEl.dataset.tool !== String(tool)) toolEl.dataset.tool = String(tool);
@@ -178,7 +182,7 @@
     filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
   .hs b{font-family:var(--font-display);font-size:13px;font-weight:400;color:#ffd98a}
   .hs.wrong b{color:#ff9b85}
-  .hs.combo b{color:#ffc46b}
+  .hs.combo b{color:#ffc46b;display:inline-block;transform-origin:center;will-change:transform}
   #sleepbar{
     position:relative;flex:1;height:8px;border-radius:5px;background:#1d3346;
     border:2px solid var(--edge);overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.5);

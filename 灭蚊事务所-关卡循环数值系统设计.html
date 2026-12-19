@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灭蚊事务所 · 关卡 / 循环 / 数值 / 系统 设计</title>
+<style>
+  :root{
+    --paper:#f3efe4; --card:#fffdf7; --ink:#2b332f; --muted:#7c837a; --faint:#9aa196;
+    --line:#d9ddd2; --gold:#b58134; --green:#406b59; --red:#b0553f; --blue:#4a6d86;
+    --shadow:0 6px 20px rgba(40,52,44,.09);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--paper);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.65;font-size:15px}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px 80px}
+
+  /* 顶栏 */
+  .top{padding:34px 0 22px;border-bottom:2px solid var(--ink)}
+  .top .kicker{font:12px/1 ui-sans-serif;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
+  .top h1{font-family:ui-serif,"Songti SC",serif;font-size:30px;font-weight:700;letter-spacing:.04em;margin-top:10px}
+  .top p{margin-top:10px;color:var(--muted);font-size:14px;max-width:760px}
+  .top .meta{margin-top:14px;font:12px/1.8 ui-sans-serif;color:var(--faint);letter-spacing:.04em}
+
+  /* 章节 */
+  section{margin-top:46px}
+  h2{font-family:ui-serif,"Songti SC",serif;font-size:22px;font-weight:700;letter-spacing:.03em;
+    padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px}
+  h2 .no{font:600 13px/1 ui-sans-serif;color:var(--gold);letter-spacing:.1em;padding-top:3px}
+  h3{font-size:16px;font-weight:700;margin:26px 0 10px;color:var(--green);letter-spacing:.02em}
+  h4{font-size:14px;font-weight:700;margin:18px 0 6px}
+  p{margin:9px 0}
+  .lead{font-size:15.5px;color:#3a433d}
+  ul,ol{margin:8px 0 8px 4px;padding-left:22px}
+  li{margin:5px 0}
+  b,strong{color:#1f2723}
+  em{font-style:normal;color:var(--gold);font-weight:600}
+  code{font:12.5px/1 ui-monospace,Menlo,Consolas,monospace;background:#ece7d8;padding:2px 6px;border-radius:5px;color:#5a4a2c}
+
+  /* 卡片与提示 */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);margin:16px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+  .note{background:#fbf6e6;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;font-size:14px}
+  .note b{color:var(--gold)}
+  .danger{background:#f7ece6;border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;font-size:14px}
+  .danger b{color:var(--red)}
+
+  /* 工具卡 */
+  .tool{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px 18px;box-shadow:var(--shadow)}
+  .tool .tn{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .tool .tn .dot{width:9px;height:9px;border-radius:50%}
+  .tool .tn b{font-size:15px}
+  .tool .tn small{font:11px/1 ui-sans-serif;color:var(--faint);letter-spacing:.06em}
+  .tool .root{font:12px/1.5 ui-sans-serif;color:var(--blue);margin:2px 0 8px}
+  .tool ul{padding-left:18px;margin:6px 0}
+  .tool li{font-size:13.5px;margin:3px 0}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;background:var(--card);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#ece7d8;font-weight:700;color:#3d4438;font-size:12.5px;letter-spacing:.03em;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td .tag{display:inline-block;font:11px/1 ui-sans-serif;padding:2px 7px;border-radius:999px;background:#e6efe9;color:var(--green);margin:1px 2px}
+  .tbl-scroll{overflow-x:auto}
+
+  /* 递进阶梯 */
+  .ladder{border-left:2px solid var(--line);margin:18px 0 6px;padding-left:22px}
+  .rung{position:relative;margin:0 0 16px}
+  .rung::before{content:attr(data-n);position:absolute;left:-34px;top:1px;width:22px;height:22px;border-radius:50%;
+    background:var(--gold);color:#fff;font:700 12px/22px ui-sans-serif;text-align:center}
+  .rung b{font-size:14.5px}
+  .rung .rt{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .rung .lock{font:11px/1 ui-sans-serif;color:var(--gold);letter-spacing:.05em;margin-left:6px}
+
+  .pill{display:inline-block;font:11.5px/1 ui-sans-serif;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin:2px 3px 2px 0}
+  .foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:12px;text-align:center;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="kicker">Mosquito Agency · Design Note</div>
+    <h1>灭蚊事务所 · 关卡 / 循环 / 数值 / 系统设计</h1>
+    <p>在「摇杆 + 一个动作键」的统一操作下，让手拍、钩爪、蚊枪、节拍盒四种工具各自长出经典游戏的心，用知识锁把一张地图反复啃出新玩法。本文只谈设计，不绑定实现细节。</p>
+    <div class="meta">四工具 · 四委托人 · 九种蚊 · 十六夜 ｜ 设计基线版本</div>
+  </div>
+
+  <!-- ============ 一、总纲 ============ -->
+  <section>
+    <h2><span class="no">01</span>设计总纲：一条底线，四种「经典的心」</h2>
+    <p class="lead">整套玩法只有一套输入：<b>摇杆负责「落点 / 朝向 / 选位」，动作键负责「时机」</b>。四种工具换的不是操作方式，而是这套「落点 + 时机」被赋予了不同的意义——这就是统一的根，也是不复用美术也能做出四种手感的原因。</p>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="tool">
+        <div class="tn"><span class="dot" style="background:#b0553f"></span><b>手拍</b><small>打地鼠</small></div>
+        <div class="root">摇杆=移动手掌落点 · 键=拍下</div>
+        <ul><li>爽点：<b>「啪」一下即中</b>的即时反馈 + 连拍攒「杀红了眼」清场</li><li>核心张力：<b>别拍到皮肤</b>（误伤=减法惩罚）</li></ul>
+      </div>
+      <div class="tool">
+        <div class="tn"><span class="dot" style="background:#b58134"></span><b>捕蚊钩</b><small>黄金矿工</small></div>
+        <div class="root">摇杆=瞄准角度 · 键=甩钩 / 收钩</div>
+        <ul><li>爽点：<b>预判—甩出—拉回</b>的长线收获，一钩拖回一整群的大满足</li><li>核心张力：角度精度与时机，出手后不可反悔</li></ul>
+      </div>
+      <div class="tool">
+        <div class="tn"><span class="dot" style="background:#4a6d86"></span><b>夜视蚊枪</b><small>射击 / 找茬</small></div>
+        <div class="root">摇杆=移动准星 · 键=开镜 → 再键=开枪</div>
+        <ul><li>爽点：<b>「我发现了」</b>的洞察 + 一枪一个的干脆</li><li>核心张力：视野与电量，打偏会惊动周围</li></ul>
+      </div>
+      <div class="tool">
+        <div class="tn"><span class="dot" style="background:#406b59"></span><b>节拍诱蚊盒</b><small>音游</small></div>
+        <div class="root">摇杆=选哪台装置 · 键=踩拍</div>
+        <ul><li>爽点：<b>踩中 Perfect</b> 的身体律动 + 乐段推进的成就感</li><li>核心张力：节奏窗口与多轨切换，错拍=吵醒</li></ul>
+      </div>
+    </div>
+
+    <div class="note"><b>判据（贯穿全文）：</b>任何新蚊种 / 新场景 / 新关卡，都必须回答三个问题——①它惩罚哪一种「懒惰打法」？②它至少有两条解法（硬解 / 效率解）吗？③它出现前有预告吗？三问缺一，就是换皮，不是新玩法。</div>
+  </section>
+
+  <!-- ============ 二、经典根基 ============ -->
+  <section>
+    <h2><span class="no">02</span>经典根基拆解：它们做对了什么，怎么设计关卡</h2>
+    <p class="lead">四种工具的爽点不是凭空来的，各自有一位「老祖宗」。把老祖宗的关卡设计法拆开，直接翻译成我们的蚊种 / 困难 / 奖励，是最省力的正确。</p>
+
+    <h3>打地鼠 → 手拍：冒头即打，节奏加速，假动作</h3>
+    <p>打地鼠的经典，在于「<b>目标出现的时机不可控 + 手到即中 + 速度越来越快</b>」。它的关卡不是靠难度数字，而是靠三层递进：洞多（选择变多）→ 提速（反应窗口变窄）→ 炸弹洞（打错就罚）。</p>
+    <div class="card">
+      <b>翻译到我们：</b>
+      <ul>
+        <li><b>随机冒头</b> → 家蚊从不同方位进场（已实现）；<b>提速</b> → 波次 spawnInterval 收紧、maxAlive 提高。</li>
+        <li><b>假动作</b> → 花蚊的横跳 evade（手在移动时才触发躲避，逼迫预判落点而非追拍）。</li>
+        <li><b>铁皮地鼠（打两下）</b> → 装甲蚊 hp 2；连拍第二下才是真正的爽点。</li>
+        <li><b>炸弹洞（打错罚）</b> → 皮肤误伤：把「拍面碰到皮肤」做成常驻的减法红线，让每一次落点都要看。</li>
+        <li><b>奖励</b> → 一拍多杀 combo、金币爆点、连击攒「杀红了眼」。</li>
+      </ul>
+    </div>
+
+    <h3>黄金矿工 → 钩爪：角度、时机与大金块</h3>
+    <p>黄金矿工的经典，是「<b>算角度 + 赌时机 + 收线慢</b>」：大金块值钱但拉得慢，石头挡路，炸药桶连锁，限时逼你别贪。它的关卡用「目标价值 × 距离 × 干扰」三件事排难度。</p>
+    <div class="card">
+      <b>翻译到我们：</b>
+      <ul>
+        <li><b>角度精度</b> → 钩爪瞄准限位，窄缝场景把「能进的缝」收窄（角度容差），逼你摆正。</li>
+        <li><b>大金块拉得慢</b> → 吊钟蚊拉锯（连按收线），价值高但要耐心拖回。</li>
+        <li><b>石头挡路 / 炸药桶连锁</b> → 炸弹蚊：钩中即安全拆解，或引到蚊群里做连锁清场，一钩两得。</li>
+        <li><b>限时贪多</b> → 群聚小蚊一钩拖三只（大金块）、跳鱼水面时机一闪即逝——奖励「算得准 + 出手稳」的人。</li>
+        <li><b>奖励</b> → 整群拖回的快感、拆弹的紧张释放、水花时机的近失重赏。</li>
+      </ul>
+    </div>
+
+    <h3>射击 / 找茬 → 蚊枪：发现、锁定、一发命中</h3>
+    <p>找茬的经典是「<b>在一堆相似里找出那个不同</b>」，射击的经典是「<b>搜索—抬枪—点射</b>」。两者结合，关键不是准度，而是「<b>看清</b>」——先要看见，才谈得上打中。</p>
+    <div class="card">
+      <b>翻译到我们：</b>
+      <ul>
+        <li><b>找茬（伪装）</b> → 拟态隐身蚊：停电时与背景同色，要停留凝视或扫描才现形，乱拍只会惊动。</li>
+        <li><b>搜索限制</b> → 停电夜视野收缩、开镜耗电（电量经济），逼你在「看得远」与「打得快」之间取舍。</li>
+        <li><b>假目标</b> → 旧物寻回（黄铜镜圈）：在杂物里辨认可拾取的隐藏物，奖励眼力。</li>
+        <li><b>打偏代价</b> → 脱靶惊动周围蚊群（scare），一枪打偏反而更乱。</li>
+        <li><b>奖励</b> → 一枪命中的干脆、点射连杀、拾遗拼装新工具的「发现」。</li>
+      </ul>
+    </div>
+
+    <h3>音乐游戏 → 节拍盒：谱面、变速、多轨、断连</h3>
+    <p>音游的经典是「<b>把操作交给节奏</b>」：谱面密度定难度、变速卡手感、长按考耐性、多轨考分配注意力、断连制造压力。它的关卡设计本质是「<b>动机 → 变奏 → 升压</b>」。</p>
+    <div class="card">
+      <b>翻译到我们：</b>
+      <ul>
+        <li><b>谱面动机</b> → 每种蚊型固定对应一种节奏型：单蚊一拍、装甲「咚·咚」二连、群聚三连、连线四连拍、分裂「一 + 二」、长按蓄力。</li>
+        <li><b>变速 / 升压</b> → BPM 逐关爬升（80 → 86 → 92 → 94 → 真实曲 120），双轨 → 四轨。</li>
+        <li><b>长按</b> → 长按蚊（引信），按住到蓄力环绕满，提前松手断按。</li>
+        <li><b>多轨分配</b> → 四台诱蚊盒，摇杆选位到亮起那台再落拍。</li>
+        <li><b>奖励</b> → Perfect 判定、连击、乐段切换的视听高潮（霓虹粉 / 星浪橙 / 月光蓝）。</li>
+      </ul>
+    </div>
+
+    <table>
+      <thead><tr><th>经典</th><th>关卡设计三招</th><th>我们的「困难」从哪来</th><th>我们的「奖励」从哪来</th></tr></thead>
+      <tbody>
+        <tr><td>打地鼠</td><td>洞多 → 提速 → 炸弹洞</td><td>花蚊横跳 / 装甲两下 / 皮肤红线</td><td>连拍清群 / combo / 金币</td></tr>
+        <tr><td>黄金矿工</td><td>角度 × 距离 × 干扰</td><td>窄缝容差 / 吊钟拉锯 / 炸弹连锁 / 跳鱼时机</td><td>整群拖回 / 拆弹释放 / 水花重赏</td></tr>
+        <tr><td>射击找茬</td><td>搜索 → 锁定 → 点射 / 伪装假目标</td><td>拟态 / 停电视野 / 电量 / 打偏惊动</td><td>一枪命中 / 点射连杀 / 拾遗发现</td></tr>
+        <tr><td>音乐游戏</td><td>动机 → 变奏 → 升压 / 多轨</td><td>窗口收紧 / BPM 爬升 / 四轨分配 / 长按</td><td>Perfect / 连击 / 乐段视听高潮</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============ 三、工具系统 ============ -->
+  <section>
+    <h2><span class="no">03</span>工具系统：四把钥匙，各开一种认知的门</h2>
+    <p class="lead">工具不是四个技能，而是四种「看待战场的眼光」。同一只蚊子，换一把工具就要重新理解——这正是知识锁的钥匙孔。</p>
+
+    <h3>3.1 手拍 · 触感与红线</h3>
+    <p>最快、最即时、也最需要克制。手拍关的节奏天然是快的（出招冷却短、命中即时），适合承载「密度 + 精准」的经典打地鼠体验。它的天花板不在「打得快」，而在「<b>敢不敢在贴皮肤的地方稳稳落下</b>」——误伤红线给了它一个别的工具没有的天然惩罚维度。</p>
+    <p><b>成长方向：</b>范围（一拍覆盖更大）、准度容差（误伤判定更宽容）、连拍冲击（一拍多杀上限）。<b>专属挑战场：</b>露肤面积大的卧室、群聚高密的收尾夜。</p>
+
+    <h3>3.2 捕蚊钩 · 预判与收获</h3>
+    <p>慢、重、不可反悔。钩爪关的核心是「<b>出手前的那一刻计算</b>」：角度、距离、目标价值，按下就收不回。它天生适合「高价值高代价」的目标——吊钟（拖得慢但值钱）、群聚（一整团）、跳鱼（时机一闪）。</p>
+    <p><b>成长方向：</b>瞄准速度、收线速度、抓取半径 / 额外抓取（一钩多拖）。<b>专属挑战场：</b>窄缝、水面、高处摆荡。</p>
+
+    <h3>3.3 夜视蚊枪 · 发现与点射</h3>
+    <p>「先看见，再打中」。蚊枪把战斗拆成两段：<b>搜索（准星 + 开镜）</b>与<b>开火</b>。两段之间是它的策略空间——先开镜看得远但耗电、暴露慢；直接点射快但可能打偏惊动周围。</p>
+    <p><b>成长方向：</b>准星移动速度、视野半径、命中半径、惊动抑制、电量续航。<b>专属挑战场：</b>停电、迷雾、拟态、旧物寻回。</p>
+
+    <h4>射击装置还能玩出的新花样（保摇杆 + 一键的底线）</h4>
+    <table>
+      <thead><tr><th>花样</th><th>操作</th><th>爽点 / 用途</th><th>对应蚊种或场景</th></tr></thead>
+      <tbody>
+        <tr><td>蓄力贯穿</td><td>长按蓄力 → 松手一枪贯穿一条线</td><td>穿透排队的满足感</td><td>连线蚊 / 一列花蚊</td></tr>
+        <tr><td>标记诱爆</td><td>第一枪标记 → 蚊聚拢 → 第二枪引爆</td><td>「布一个局」的策略感</td><td>群聚 / 炸弹蚊连锁</td></tr>
+        <tr><td>镜面折射</td><td>瞄准镜子 → 子弹折射打中死角</td><td>发现「原来能这么打」</td><td>视野遮挡的场景</td></tr>
+        <tr><td>热成像判读</td><td>停电时只看热轮廓，分辨蚊与装饰</td><td>找茬升级版，看清才敢打</td><td>拟态 / 杂物多的房间</td></tr>
+        <tr><td>弹药经济</td><td>子弹有限，一发多用 / 精准点射二选一</td><td>资源决策的张力</td><td>限时 / 长线关</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><b>取舍建议：</b>先做「蓄力贯穿」和「标记诱爆」——它们只增加一键行为的分支（长按 / 二段），不增加新输入，却能把枪的策略深度拉起来。镜面折射与热成像靠场景贴图实现，留给中后期做知识锁的「新场景旧玩法」。</div>
+
+    <h3>3.4 节拍诱蚊盒 · 跟拍与多轨</h3>
+    <p>唯一一把「战场自带节拍」的武器。它把前三种工具的「时机」抽象成音乐上的「拍点」，把「落点」抽象成「选哪台装置」。音乐人的场景就是它的主场，但它也可以作为<b>客串轴</b>嫁接到别的委托人场景里（见 §6 委托人串场）。</p>
+    <p><b>成长方向：</b>判定窗口宽度、睡眠惩罚减免、长按容错、金币加成。<b>专属挑战场：</b>天台录音棚全五夜。</p>
+  </section>
+
+  <!-- ============ 四、蚊种系统 ============ -->
+  <section>
+    <h2><span class="no">04</span>蚊种系统：每个蚊种都是一道「反懒惰」的考题</h2>
+    <p class="lead">蚊种不是难度贴图，是一种行为合约。好的蚊种，会让「一直用同一招」的玩家吃亏，但给聪明玩家留两条路。下面把现有九种蚊逐一拆成「惩罚哪种懒惰 / 硬解 / 效率解 / 预告 / 爽点」。</p>
+
+    <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>蚊种</th><th>惩罚的懒惰打法</th><th>硬解（稳但慢）</th><th>效率解（快但险）</th><th>预告信号</th><th>爽点</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>家蚊</b><br><small>基础</small></td>
+          <td>站在原地等它飞来</td>
+          <td>普通一拍</td>
+          <td>预判落点提前落手</td>
+          <td>常规飞行</td>
+          <td>稳定命中的踏实感</td>
+        </tr>
+        <tr>
+          <td><b>花蚊</b><br><small>横跳</small></td>
+          <td>直线追着拍（越追越偏）</td>
+          <td>停手等它落定再拍</td>
+          <td>算它横跳后的落点抢拍</td>
+          <td>飞行轨迹大幅摆动</td>
+          <td>看穿假动作的爽</td>
+        </tr>
+        <tr>
+          <td><b>装甲蚊</b><br><small>双层</small></td>
+          <td>点一下就以为死了</td>
+          <td>原地连拍两下</td>
+          <td>钩爪一钩拖走 / 枪一枪破</td>
+          <td>硬壳外观、第一下「咔」</td>
+          <td>破甲的第二下</td>
+        </tr>
+        <tr>
+          <td><b>炸弹蚊</b><br><small>自爆/连锁</small></td>
+          <td>贴近了硬拍 / 一次清一堆</td>
+          <td>远离，用钩 / 枪远程处理</td>
+          <td>引到蚊群里引爆连锁清场</td>
+          <td>引信亮起、青色蓄力环</td>
+          <td>连锁爆炸的多重收获</td>
+        </tr>
+        <tr>
+          <td><b>分裂蚊</b><br><small>一分为二</small></td>
+          <td>拍一下就走 / 用范围一锅端</td>
+          <td>拍后追杀两只子蚊</td>
+          <td>钩爪把整串一次拖回</td>
+          <td>一拍即裂、裂开动画</td>
+          <td>追猎两只更快子蚊的紧凑</td>
+        </tr>
+        <tr>
+          <td><b>吊钟蚊</b><br><small>高处摆荡</small></td>
+          <td>点一下就想收线</td>
+          <td>钩住后连按拖回</td>
+          <td>等它摆到低点再出手</td>
+          <td>风铃预警、摆幅变大</td>
+          <td>拉锯后拖回的大收获</td>
+        </tr>
+        <tr>
+          <td><b>群聚小蚊</b><br><small>成团</small></td>
+          <td>用拍一只只硬清</td>
+          <td>逐个拍散</td>
+          <td>钩爪一钩拖走一整群</td>
+          <td>绕飞成团的光点</td>
+          <td>一网打尽的痛快</td>
+        </tr>
+        <tr>
+          <td><b>隐身蚊</b><br><small>拟态</small></td>
+          <td>对着空地乱拍</td>
+          <td>停下凝视 / 扫描等现形</td>
+          <td>用发声物把它引出来再打</td>
+          <td>背景里细微的涟漪</td>
+          <td>「原来它在这」的发现感</td>
+        </tr>
+        <tr>
+          <td><b>停电花蚊</b><br><small>黑暗进攻</small></td>
+          <td>照着记忆乱打</td>
+          <td>开夜视镜慢慢找</td>
+          <td>记它的进攻路线，反手预判</td>
+          <td>黑暗中的飞行声</td>
+          <td>黑灯里稳稳点掉一只</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>4.1 跨工具重解：同一只蚊，四种打法</h3>
+    <p>知识锁的引擎就在这里。蚊种的行为是固定的，但「硬解 / 效率解」随工具改变——玩家在旧工具下学会了它，换新工具后要重新解一遍。</p>
+    <table>
+      <thead><tr><th>蚊种</th><th>手拍</th><th>钩爪</th><th>蚊枪</th><th>节拍盒</th></tr></thead>
+      <tbody>
+        <tr><td>炸弹蚊</td><td>远离 / 长按拆引信</td><td>远程拆解 / 引连锁</td><td>远距一枪引爆当闪光照明</td><td>长按蓄力动机</td></tr>
+        <tr><td>分裂蚊</td><td>追两只子蚊连拍</td><td>整串一次拖回</td><td>贯穿一枪带走母子</td><td>「一 + 二」拍点</td></tr>
+        <tr><td>群聚小蚊</td><td>一拍清一小片</td><td>一钩拖整团</td><td>标记诱爆一锅端</td><td>三连拍</td></tr>
+        <tr><td>吊钟蚊</td><td>够不着（需仰拍高点）</td><td>连按拉锯拖回</td><td>远距点射</td><td>长按动机</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.2 三个「待定」蚊种的定案建议</h3>
+    <div class="grid3">
+      <div class="card" style="margin:0">
+        <h4>爆炸蚊 · 长按拆弹</h4>
+        <p>给炸弹蚊补一个「<b>靠近后长按拆引信</b>」的手拍解法：按住时蓄力环走满、引信熄灭，提前松手则引爆。这样它在手拍 / 钩爪 / 节拍三种工具下都有「长按」的共通手感，行为认知统一。</p>
+      </div>
+      <div class="card" style="margin:0">
+        <h4>分裂蚊 · 下沉到旧场景</h4>
+        <p>代码里分裂蚊已有雏形但未启用。把它下沉到卧室 / 客厅：拍一下后摇杆追着两只子蚊连拍——用「旧场景 + 旧手拍」承载「新蚊种」，正好做「<b>旧场景新玩法</b>」的知识锁示范。</p>
+      </div>
+      <div class="card" style="margin:0">
+        <h4>群聚蚊 · 音乐里的三连要重估</h4>
+        <p>音乐关里「群聚 = 三连拍」与手拍「一拍清片」的直觉相冲，容易让玩家误判。建议二选一：要么群聚在音乐里改成「<b>一拍拍掉整团</b>」（踩拍即清，仍考时机），要么明确把三连定义为「三次独立拍点」并在教学段预告。</p>
+      </div>
+    </div>
+
+    <div class="note"><b>可选新增蚊种（不硬塞，按需启用）：</b>①<b>携币蚊</b>——打了掉金币，做局内经济爆点；②<b>母蚊</b>——不打会持续产卵，制造「必须先清它」的时间压力，天然的知识锁；③<b>诈死蚊</b>——装死片刻再复活，惩罚「不确认就收手」，正好是找茬的假目标；④<b>寄生蚊</b>——附在皮肤上，要轻拍不能重拍，把减法红线推到极致。每个都必须通过 §1 的三问。</div>
+  </section>
+
+  <!-- ============ 五、场景系统 ============ -->
+  <section>
+    <h2><span class="no">05</span>场景系统：委托人性格即规则，场景是「轴的组合」</h2>
+    <p class="lead">场景不该只是换背景。一个场景 = <b>一位委托人的性格</b> + <b>一到两条干扰轴</b>。性格决定「他的雷区」，干扰轴决定「战场长什么样」。两者相乘，才有新局。</p>
+
+    <h3>5.1 委托人性格 → 战场规则</h3>
+    <table>
+      <thead><tr><th>委托人 / 场景</th><th>性格与需求</th><th>他的雷区（规则）</th><th>默认工具偏好</th><th>教学定位</th></tr></thead>
+      <tbody>
+        <tr><td><b>孩子 · 老巷卧室</b></td><td>觉浅、怕被碰到、容易惊醒</td><td>露肤多，误伤容错低；不能大声</td><td>手拍（精准）</td><td>精准落点教学场</td></tr>
+        <tr><td><b>加班族 · 对门客厅</b></td><td>累了一天，对声响极敏感</td><td>发声物（玩偶 / 遥控器）碰响即扣睡眠</td><td>手拍 / 可换枪</td><td>声音管理场</td></tr>
+        <tr><td><b>老钓客 · 河边钓鱼棚</b></td><td>物件精贵、有耐心</td><td>马灯等易碎品，碰碎赔钱不扣睡眠；水面有跳鱼机会</td><td>钩爪（远程 + 时机）</td><td>易碎经济 + 时机捕获场</td></tr>
+        <tr><td><b>音乐人 · 天台录音棚</b></td><td>睡得「跟着节拍走」，对错拍敏感</td><td>错拍 / 抢拍即吵醒；四轨选位</td><td>节拍盒</td><td>音游综合场</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.2 场景干扰轴：可自由叠加的「环境变量」</h3>
+    <p>把环境拆成六条正交的轴，同一张场景图就能长成多种变体，用最小美术做出最多局。每加一条轴，只加一个新变量——符合「每关只加一个东西」。</p>
+    <div class="grid3">
+      <div class="card" style="margin:0"><h4>迷雾 / 黑暗</h4><p>视野收缩，只能看清一小圈。枪的主场，手拍靠听力提示。<br><span class="pill">停电夜</span><span class="pill">雾河边</span></p></div>
+      <div class="card" style="margin:0"><h4>易碎</h4><p>场上有不能碰的物件，约束落点，碰碎赔钱。把「减法惩罚」做成经济。</p></div>
+      <div class="card" style="margin:0"><h4>窄缝</h4><p>蚊藏在缝隙，只有特定角度够得到。钩爪的角度容差战场。</p></div>
+      <div class="card" style="margin:0"><h4>不可达高低差</h4><p>蚊停在高处 / 水面，手拍够不着，逼你换工具或用时机。</p></div>
+      <div class="card" style="margin:0"><h4>声音环境</h4><p>发声物、静音要求，把「声音」当成会扣血的资源来管理。</p></div>
+      <div class="card" style="margin:0"><h4>节拍 / 共振</h4><p>整个场景跟着节奏走，节拍盒客串进任意委托人场景的钥匙。</p></div>
+    </div>
+
+    <div class="note"><b>变体公式：</b>场景变体 = <b>基础委托人（性格雷区）＋ 1 条干扰轴</b>。<br>例：客厅 + 黑暗 = 停电夜；河边 + 迷雾 = 雾钓夜；卧室 + 易碎 = 搬家夜（满地纸箱）。同一个委托人、同一张图，多一层轴就是一夜新关。</div>
+  </section>
+
+  <!-- ============ 六、玩法耦合 ============ -->
+  <section>
+    <h2><span class="no">06</span>玩法耦合：蚊 × 工具 × 场景 的三维棋盘</h2>
+    <p class="lead">单看每种系统都普通，串起来才是我们的护城河。真正让一关「只在此处成立」的，是蚊种、工具、场景三者交叉出的具体情境。</p>
+
+    <h3>6.1 耦合的三个层次</h3>
+    <ul>
+      <li><b>蚊 × 工具</b>（§4.1 矩阵）：同一只蚊，换工具就换解法——知识锁的重复与变奏。</li>
+      <li><b>蚊 × 场景</b>：同一只蚊，在不同轴下表现不同。隐形蚊放到客厅的发声物旁，会被声音「吵到现形」；放到黑暗里只能靠涟漪找。</li>
+      <li><b>工具 × 场景</b>：钩爪进窄缝、蚊枪进迷雾、节拍盒进任何有节奏的场景——工具的性格被场景放大或压制。</li>
+    </ul>
+
+    <h3>6.2 精选耦合示例（都只增加一个问题，不堆料）</h3>
+    <table>
+      <thead><tr><th>耦合</th><th>情境</th><th>新问题</th><th>玩家要重新学什么</th></tr></thead>
+      <tbody>
+        <tr><td>群聚 × 钩爪 × 窄缝</td><td>一群小蚊缩在沙发缝里绕飞</td><td>角度要准（窄缝）+ 一钩要拖整团</td><td>先摆正角度再甩，不能急</td></tr>
+        <tr><td>炸弹蚊 × 手拍 × 露肤床</td><td>炸弹蚊停在孩子手臂边</td><td>既不能碰皮肤，又不能等它炸</td><td>用长按拆引信而非拍</td></tr>
+        <tr><td>分裂蚊 × 节拍 × 双轨</td><td>踩一拍它裂开飞向另一台</td><td>摇杆要在两拍之间切位跟上</td><td>把「追子蚊」翻译成「换装置」</td></tr>
+        <tr><td>隐身蚊 × 枪 × 停电</td><td>黑灯里与背景同色</td><td>要先看清才敢开枪，乱打惊群</td><td>克制手痒，先凝视确认</td></tr>
+        <tr><td>吊钟 × 钩 × 易碎马灯</td><td>吊钟在易碎马灯旁摆荡</td><td>拖回时别甩到马灯</td><td>控制收线节奏，避开易碎</td></tr>
+      </tbody>
+    </table>
+
+    <h3>6.3 一个动作解决两个问题（二合）</h3>
+    <p>设计的甜点，是让同一个操作同时满足两个目标，玩家会有「我这一手太漂亮了」的顿悟。例：<b>钩爪把炸弹蚊引到群聚小蚊中间再拆</b>——既清了炸弹蚊，又靠连锁把整群带走，一个动作完成两件事。这类「二合时刻」应当被刻意安排进关卡，作为尖峰的奖励。</p>
+  </section>
+
+  <!-- ============ 七、知识锁与关卡递进 ============ -->
+  <section>
+    <h2><span class="no">07</span>知识锁与关卡递进：用一把拍子，反复啃同一张地图</h2>
+    <p class="lead">核心不是「换皮出新关」，而是「<b>旧场景新玩法、新场景旧玩法</b>」——玩家带着旧认知走进新情境，发现熟悉的蚊子有了新解，或陌生的工具呼应着旧战法。这就是最省成本、也最有黏性的内容乘法。</p>
+
+    <h3>7.1 知识锁的两个方向</h3>
+    <div class="grid2">
+      <div class="card" style="margin:0">
+        <h4>旧场景 · 新玩法</h4>
+        <p>回到熟悉的地图，却拿到新工具 / 撞上新轴。<br>例：卧室本是纯手拍，第 2 夜上装甲 + 炸弹；第 11 夜回访用蚊枪拾遗；停电夜让卧室变黑暗找茬。同一张床，越睡越难。</p>
+      </div>
+      <div class="card" style="margin:0">
+        <h4>新场景 · 旧玩法</h4>
+        <p>走进新地图，却发现打的是旧蚊种的节奏。<br>例：音乐人第一次上节拍盒，动机全是玩家在卧室打过的那几只蚊——单蚊一拍、装甲两连、群聚三连，全是从前战场的节奏回忆。</p>
+      </div>
+    </div>
+
+    <h3>7.2 十六夜的递进阶梯（现状梳理 + 知识锁标注）</h3>
+    <p>现有十六夜已经是一条相当完整的阶梯。下面按「教学四拍：引入—发展—转折—测试」重排，并标注每一夜锁住 / 复用的是什么认知。</p>
+    <div class="ladder">
+      <div class="rung" data-n="1"><b>初夜守夜</b> <span class="lock">引入·手拍基础</span><div class="rt">家蚊 + 花蚊。教「落点 + 拍」，花蚊教「别直线追」。</div></div>
+      <div class="rung" data-n="2"><b>翻身后守夜</b> <span class="lock">发展·装甲与炸弹</span><div class="rt">装甲（打两下）+ 炸弹（远离）。同一手拍，两种新约束。</div></div>
+      <div class="rung" data-n="3"><b>炸弹蚊夜袭</b> <span class="lock">转折·新工具钩爪</span><div class="rt">换钩爪，炸弹从「躲」变「拆 / 引连锁」——旧蚊新解。</div></div>
+      <div class="rung" data-n="4"><b>吊钟夜袭</b> <span class="lock">测试·拉锯</span><div class="rt">吊钟在高处，连按拖回。考钩爪的耐心与角度。</div></div>
+      <div class="rung" data-n="5"><b>沙发守夜</b> <span class="lock">旧场景新轴·声音</span><div class="rt">回到手拍，但客厅有发声玩偶——新增「声音管理」轴。</div></div>
+      <div class="rung" data-n="6"><b>停电夜</b> <span class="lock">新工具蚊枪 + 黑暗轴</span><div class="rt">蚊枪登场；停电让「先看见再打」成立，拟态 + 拾遗。</div></div>
+      <div class="rung" data-n="7"><b>钓鱼棚初夜</b> <span class="lock">旧钩新场景·易碎</span><div class="rt">钩爪进河边，吊钟 + 易碎马灯（碰碎赔钱）。</div></div>
+      <div class="rung" data-n="8"><b>鱼跃之夜</b> <span class="lock">时机捕获</span><div class="rt">水面跳鱼：水花预告后一闪即逝，奖励出手稳的人。</div></div>
+      <div class="rung" data-n="9"><b>群蚊夜袭</b> <span class="lock">成团 + 窄缝</span><div class="rt">群聚一钩拖三只；窄缝考角度容差。</div></div>
+      <div class="rung" data-n="10"><b>手拍收尾夜</b> <span class="lock">旧手拍·新挑战</span><div class="rt">回到手拍，用群聚高密考「一拍清片」的爽。</div></div>
+      <div class="rung" data-n="11"><b>回访·拾遗夜</b> <span class="lock">钥匙夜·解锁节拍</span><div class="rt">蚊枪回归，旧物寻回拼装出节拍盒——下一章的钥匙。</div></div>
+      <div class="rung" data-n="12"><b>节拍初夜</b> <span class="lock">新工具·音游</span><div class="rt">节拍盒登场，动机即旧蚊节奏（单 / 装甲 / 群聚 / 分裂）。</div></div>
+      <div class="rung" data-n="13"><b>双轨换位</b> <span class="lock">选位·分裂下沉</span><div class="rt">双台装置，摇杆选位；分裂蚊「一 + 二」拍点。</div></div>
+      <div class="rung" data-n="14"><b>连线合奏</b> <span class="lock">连线四连 + 四轨提速</span><div class="rt">连线蚊连拍四处，四轨齐奏，BPM 86→92。</div></div>
+      <div class="rung" data-n="15"><b>引信长按</b> <span class="lock">长按动机</span><div class="rt">长按蚊蓄力环，各动机更完整，90→94 BPM。</div></div>
+      <div class="rung" data-n="16"><b>安眠终章</b> <span class="lock">综合·真实曲</span><div class="rt">《The Arcade Swat》全曲 120 BPM 11 乐段，鼓点落谱、安静段不出蚊。</div></div>
+    </div>
+
+    <h3>7.3 可补的耦合缺口（把 §4 的三个待定项落进阶梯）</h3>
+    <ul>
+      <li><b>卧室 / 客厅插入分裂蚊</b>（旧场景新玩法）：在 L2 与 L5 之间安排一次「拍一下裂成两只、摇杆追着连拍」的小关，让玩家在手拍里预先认识分裂，等到 L13 音乐里的「一 + 二」就有旧经验可迁移。</li>
+      <li><b>手拍长按拆炸弹</b>（工具手感统一）：在 L3 用钩爪拆弹之后，回访某夜用<b>手拍长按拆引信</b>，让「长按」这个动作在枪 / 钩 / 节拍 / 手拍之间形成共通肌肉记忆。</li>
+      <li><b>音乐群聚三连重估</b>：见 §4.2，落地前先定案，避免认知冲突。</li>
+    </ul>
+
+    <h3>7.4 难度四旋钮与节奏曲线</h3>
+    <div class="grid2">
+      <div class="card" style="margin:0">
+        <h4>四个旋钮（一次只拧一个）</h4>
+        <ol style="padding-left:20px">
+          <li><b>蚊型复杂度</b>：单蚊 → 混合 → 行为变体</li>
+          <li><b>血量 / 速度</b>：装甲层数、飞行速度</li>
+          <li><b>数量 / 密度</b>：波次数量、同屏上限</li>
+          <li><b>场景干扰强度</b>：误伤红线、易碎、迷雾半径</li>
+        </ol>
+      </div>
+      <div class="card" style="margin:0">
+        <h4>节奏曲线：尖峰 — 喘息 — 尖峰</h4>
+        <p>每章内部波浪推进，波次之间留「整理窗」（掉道具、喘口气）。章节收尾夜是最大尖峰，下一章开篇是新工具的低压教学区。永远让玩家「刚有点吃力就被放过，放松下来又被推一把」。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 八、循环 · 数值 · 系统 ============ -->
+  <section>
+    <h2><span class="no">08</span>循环 · 数值 · 系统：把体验切成可以一口口吃的蛋糕</h2>
+
+    <h3>8.1 三层循环</h3>
+    <table>
+      <thead><tr><th>层级</th><th>时长</th><th>循环</th><th>给玩家的反馈</th></tr></thead>
+      <tbody>
+        <tr><td>微循环</td><td>1–3 秒</td><td>看见蚊 → 出手 → 命中 / 误伤</td><td>操作反馈：音效、粒子、飘字、轻微震屏</td></tr>
+        <tr><td>核心循环</td><td>一夜 2–3 分钟</td><td>接委托 → 守夜 → 睡眠结算 → 星级 / 金币</td><td>数值 + 状态反馈：守住 / 吵醒、三星目标</td></tr>
+        <tr><td>长期循环</td><td>跨章节</td><td>攒金币 → 升技能树 / 买新工具 / 拼旧物 → 解锁新委托</td><td>价值反馈：新工具、新蚊种、新场景、委托人好感</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><b>核心积累要「可沉淀」：</b>除了金币和技能（数值积累），最重要的是<b>蚊种认知</b>与<b>工具手感</b>这类「练在玩家身上」的积累——怪猎式的怪物 / 武器熟悉度。这样即使数值不涨，玩家也在变强，知识锁才不会变成纯数值墙。</div>
+
+    <h3>8.2 数值口径建议</h3>
+    <ul>
+      <li><b>睡眠 = 血量（我方）</b>：100 起，误伤 / 漏拍 / 咬击扣血，守住即胜。这是「玩家侧健康」模型，比纯击杀数更贴合「守夜」题材。</li>
+      <li><b>减法惩罚制造红线</b>：误伤固定扣（-4），易碎赔钱（-6 金），漏拍扣（-6 眠）。固定减法项让「别碰红线」成为稳定的策略张力——对应减法公式自带博弈的优势。</li>
+      <li><b>不同工具不同「攻血比」</b>：手拍节奏快、反馈即时（高攻血比 = 紧张）；钩爪慢蓄力、单次高价值（低攻血比 = 沉稳）；节拍跟曲速（节奏即数值）。用攻血比把四种工具的性格拉开。</li>
+      <li><b>战斗四维度分配</b>：手拍偏「操作」，钩爪偏「操作 + 时机博弈」，枪偏「操作 + 搜索策略」，节拍偏「操作 + 节奏」。任一工具都不要让「操作 + 策略」双双爆表，否则过硬核。</li>
+      <li><b>三星口径 = 通关 + 效率</b>：已实现的「守住 / 睡眠≥X / 误伤≤N / 完美踩拍≥N」就是标准的三星口径，保持「保底 + 追求」两层。</li>
+    </ul>
+
+    <h3>8.3 粘性来源</h3>
+    <div class="grid3">
+      <div class="card" style="margin:0"><h4>技能成长</h4><p>四系技能树，每级都让手感更顺（范围 / 准度 / 容差），看得见的变强。</p></div>
+      <div class="card" style="margin:0"><h4>知识解锁</h4><p>新蚊种、新工具、旧场景新轴——总有一块地图还没被你看穿。</p></div>
+      <div class="card" style="margin:0"><h4>收集与叙事</h4><p>旧物拼装、委托人好感、章节故事——给「再来一夜」一个情感理由。</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 九、落地 ============ -->
+  <section>
+    <h2><span class="no">09</span>落地优先级与灰盒验证</h2>
+    <p class="lead">一次别改太多。按「先验证手感，再批量生产」的顺序推进，每一步都先做一关代表原型。</p>
+
+    <table>
+      <thead><tr><th>优先级</th><th>动作</th><th>为什么先做它</th><th>验证方式</th></tr></thead>
+      <tbody>
+        <tr><td><b>P0</b></td><td>把「长按」做成四工具共通动作：手拍长按拆炸弹、节拍长按蓄力对齐手感</td><td>只加一键行为的分支，统一肌肉记忆，改动小收益大</td><td>灰盒：同一只炸弹蚊在两种工具下的长按反馈是否一致</td></tr>
+        <tr><td><b>P0</b></td><td>分裂蚊下沉到卧室 / 客厅一关（摇杆追子连拍）</td><td>启用已有代码，补齐「旧场景新玩法」示范</td><td>灰盒单关：追子是否顺手、是否与音乐「一+二」认知呼应</td></tr>
+        <tr><td><b>P1</b></td><td>音乐群聚三连定案（改「一拍清团」或明确预告三连）</td><td>消除现存的认知冲突，成本低</td><td>实机：新手是否会误判群聚动机</td></tr>
+        <tr><td><b>P1</b></td><td>蚊枪「蓄力贯穿」与「标记诱爆」二选一先做</td><td>给射击工具加策略深度，不加输入</td><td>灰盒：连线蚊 / 群聚蚊专场，看是否产生二合时刻</td></tr>
+        <tr><td><b>P2</b></td><td>场景干扰轴模板化（迷雾 / 易碎 / 窄缝各自一个变体关）</td><td>用最小美术做内容乘法</td><td>每个轴做一个变体，交给玩家验「新鲜感是否可感」</td></tr>
+        <tr><td><b>P2</b></td><td>委托人串场实验（音乐人搬进别的场景 / 别的委托人遇节拍轴）</td><td>知识锁的高阶玩法，锦上添花</td><td>做一个串场关，观察老玩家是否「哦原来还能这样」</td></tr>
+      </tbody>
+    </table>
+
+    <div class="danger"><b>红线（别越界）：</b>①不要为「新奇」增加输入方式——永远是摇杆 + 一键；②不要一次给一关加两个新变量；③新蚊种必须通过 §1 三问，否则宁可不加；④先做代表关原型、确认手感，再批量铺关卡，不要逐关打补丁。</div>
+  </section>
+
+  <div class="foot">灭蚊事务所 · 设计基线 ｜ 本文为设计讨论稿，落地前以灰盒原型验证为准</div>
+</div>
+</body>
+</html>

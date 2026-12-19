@@ -12,6 +12,7 @@ canvas,img{-webkit-user-drag:none;user-drag:none;pointer-events:auto}
 body{color:#fff4da;font:15px system-ui;display:grid;place-items:center;min-height:100dvh}
 main{width:min(100vw,1440px);position:relative}
 canvas{display:block;width:100%;background:#29394d}
+canvas:focus{outline:none}
 header{display:flex;justify-content:space-between;padding:12px;background:#1d2b3d}
 button{border:0;border-radius:12px;padding:12px;background:#efc574;color:#192333;font-weight:700;font-size:14px;cursor:pointer}
 nav{display:flex;gap:6px;padding:8px;flex-wrap:wrap;background:#1d2b3d}
@@ -26,6 +27,8 @@ h1{font-size:30px}
 #bootVeil img{width:min(210px,46vw);height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))}
 #bootVeil span{color:#93a4bd;letter-spacing:.12em}
 #bootVeil.gone{opacity:0;visibility:hidden}
+#coinhud.bump{animation:coinBump .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes coinBump{0%{transform:scale(1)}35%{transform:scale(1.38)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -37,7 +40,7 @@ h1{font-size:30px}
       <span id="coinhud"><img src="assets/art/props/coin/coin.webp" alt="" onerror="this.style.display='none'"><em id="coinNum">0</em></span>
     </span>
   </header>
-  <canvas width="960" height="540"></canvas>
+  <canvas width="960" height="540" tabindex="0"></canvas>
   <div id="stick"><div id="knob"></div></div>
   <button id="hit">拍！</button>
   <div style="display:none"><button id="sound">声音：关</button></div>
@@ -59,28 +62,38 @@ function overlap(p,r,s){return Math.hypot(p.x-s.x,p.y-s.y)<r+s.r}
 function die(e){
   if(e.dead)return;
   e.dead=true;kills++;
+  const rage=!!(window.__rageOneShot&&window.__rageOneShot());
   const gain=Math.round((e.type===2||e.type===5?3:1)*(window.__coinMul||1));
   coins+=gain;
+  const ch=document.querySelector('#coinhud');if(ch){ch.classList.remove('bump');void ch.offsetWidth;ch.classList.add('bump');}
+  // 击杀爆点：冲击环 + 加量彩色爆浆 + 中心白闪
   fx.push({x:e.x,y:e.y,vx:0,vy:0,life:.34,maxLife:.34,ring:true});
-  const pal=['#f2e07a','#e8b45c','#cfe36b','#ffe9a8'];
-  for(let i=0;i<14;i++){const a=Math.random()*6.2832,s=70+Math.random()*150;fx.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28+Math.random()*.22,color:pal[i%4],spin:1});}
-  fx.push({x:e.x,y:e.y,vx:0,vy:-44,life:.8,maxLife:.8,popup:'+'+gain});
+  const pal=['#f2e07a','#e8b45c','#cfe36b','#ffe9a8','#ffb347'];
+  const n=rage?28:20;
+  for(let i=0;i<n;i++){const a=Math.random()*6.2832,s=80+Math.random()*200;fx.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+Math.random()*.26,color:pal[i%5],spin:1});}
+  fx.push({x:e.x,y:e.y,vx:0,vy:0,life:.18,maxLife:.18,burst:true,big:rage});
+  // 暴击（杀红了眼）击杀：爆金币数字从蚊子处弹出（普通击杀不再飘数字）
+  if(rage){fx.push({x:e.x,y:e.y-14,vx:0,vy:-58,life:.85,maxLife:.85,popup:'+'+gain,color:'#ffd166',big:true});}
 }
 function attack(){
   if(!running||paused)return;
   if(window.__attackOverride&&window.__attackOverride())return;
   if(cool>0)return;
   cool=tool?CONFIG.cooldownRacket:CONFIG.cooldownHand*((window.__toolMods&&window.__toolMods.hand.cdMul)||1);flash=.14;attackId++;
-  let r=radius(),hit=enemies.filter(e=>!e.dead&&!(e._gap&&e.state==='gap')&&Math.hypot(e.x-hand.x,e.y-hand.y)<r+8);
+  let r=radius();
+  const handMd=!window.__hookMode&&!window.__gunMode&&!window.__beatMode&&typeof window.__handHitTest==='function';
+  let hit=enemies.filter(e=>!e.dead&&!(e._gap&&e.state==='gap')&&(handMd?window.__handHitTest(e):Math.hypot(e.x-hand.x,e.y-hand.y)<r+8));
   window.__hits=hit.length;window.__misjudged=false;
-  for(const e of hit){if(window.__rageOneShot&&window.__rageOneShot()){e.hp=0;die(e);}else{e.hp--;if(e.hp<=0)die(e);else{fx.push({x:e.x,y:e.y,vx:0,vy:-42,life:.7,maxLife:.7,popup:'-1',red:true});say('装甲裂开了，再来一拍！')}}}
+  for(const e of hit){if(window.__rageOneShot&&window.__rageOneShot()){e.hp=0;die(e);}else{e.hp--;if(e.hp<=0)die(e);else{e._flash=Math.max(e._flash||0,0.22);say('装甲裂开了，再来一拍！')}}}
   if(tool&&hit.length){let base=hit[0],near=enemies.filter(e=>!e.dead&&Math.hypot(e.x-base.x,e.y-base.y)<100).slice(0,2);for(const e of near){fx.push({x:base.x,y:base.y,ex:e.x,ey:e.y,life:.22,line:true});die(e)}}
   if(hit.length&&window.__handHit)window.__handHit();
   const hm=window.__toolMods&&window.__toolMods.hand;
   const accR=r*((hm&&hm.accMul)||1);
   const wrongLoss=Math.max(1,Math.round(CONFIG.wrong*((hm&&hm.wrongMul)||1)));
-  if((window.__maskActive!==false&&window.__skin&&window.__skin.ready)?window.__skin.hitCircle(hand.x,hand.y,accR):(overlap(hand,accR,skin)||overlap(hand,accR,arm))){
-    window.__misjudged=true;sleep=Math.max(0,sleep-wrongLoss);wrong++;combo=0;say('哎哟！拍面碰到皮肤了（睡眠 -'+wrongLoss+'）');tone(100);
+  const skinHit=handMd&&typeof window.__handSkinHit==='function'?window.__handSkinHit()
+    :((window.__maskActive!==false&&window.__skin&&window.__skin.ready)?window.__skin.hitCircle(hand.x,hand.y,accR):(overlap(hand,accR,skin)||overlap(hand,accR,arm)));
+  if(skinHit){
+    window.__misjudged=true;sleep=Math.max(0,sleep-wrongLoss);wrong++;if(!hit.length)combo=0;say('哎哟！拍面碰到皮肤了（睡眠 -'+wrongLoss+'）');tone(100);
   }else{
     tone(hit.length?450+Math.min(combo,20)*15:180);
     if(hit.length>=2)say('漂亮！一拍清群 +'+hit.length);
@@ -104,15 +117,18 @@ function draw(){x.clearRect(0,0,960,540);x.fillStyle='#29394d';x.fillRect(0,0,96
 function loop(now){let dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(loop)}
 window.addEventListener('load',()=>requestAnimationFrame(loop));
 
-if($('#hit'))$('#hit').onpointerdown=e=>{e.preventDefault();attack()};
+if($('#hit')){$('#hit').onpointerdown=e=>{e.preventDefault();attack()};$('#hit').onpointerup=e=>{if(window.__hookRelease)window.__hookRelease()};$('#hit').onpointercancel=e=>{if(window.__hookRelease)window.__hookRelease()}}
 if($('#sound'))$('#sound').onclick=()=>{sound=!sound;$('#sound').textContent='声音：'+(sound?'开':'关');tone()};
 c.onpointerdown=()=>{if(running&&paused){paused=false;say('继续守夜')}};
+// 点击游戏画面即聚焦，确保 iframe 内的键盘操作生效
+c.addEventListener('pointerdown',()=>{try{c.focus()}catch(e){}});
+window.addEventListener('load',()=>{try{c.focus()}catch(e){}});
 window.onkeydown=e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
   keys.add(e.key.toLowerCase().startsWith('arrow')?e.key:e.key.toLowerCase());
   if(e.code==='Space'&&!e.repeat)attack();
 };
-window.onkeyup=e=>keys.delete(e.key.toLowerCase().startsWith('arrow')?e.key:e.key.toLowerCase());
+window.onkeyup=e=>{keys.delete(e.key.toLowerCase().startsWith('arrow')?e.key:e.key.toLowerCase());if(e.code==='Space'&&window.__hookRelease)window.__hookRelease()};
 const stick=$('#stick');let pid=null;
 function move(e){
   const b=stick.getBoundingClientRect();
@@ -130,26 +146,28 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){p
 </script>
 <script src="core/game-save.js"></script>
 <script src="core/font-cn.js?v=1"></script>
-<script src="core/config.js?v=2"></script>
+<script src="core/config.js?v=17"></script>
 <script src="core/assets.js?v=1"></script>
-<script src="gameplay/gameplay-skin.js?v=1"></script>
-<script src="gameplay/polish.js?v=1"></script>
-<script src="gameplay/iteration.js?v=4"></script>
-<script src="core/audio.js?v=1"></script>
-<script src="core/bgm.js?v=2"></script>
+<script src="gameplay/gameplay-skin.js?v=3"></script>
+<script src="gameplay/polish.js?v=25"></script>
+<script src="gameplay/iteration.js?v=26"></script>
+<script src="core/audio.js?v=6"></script>
+<script src="core/bgm.js?v=3"></script>
 <script src="gameplay/polish-frame.js?v=1"></script>
-<script src="gameplay/gameplay-bomb.js?v=1"></script>
-<script src="ui/ui-skin.js?v=1"></script>
-<script src="gameplay/gameplay-feel.js?v=1"></script>
-<script src="gameplay/gameplay-mark.js?v=1"></script>
-<script src="gameplay/gameplay-result.js?v=2"></script>
-<script src="ui/ui-settings.js?v=1"></script>
+<script src="gameplay/gameplay-bomb.js?v=5"></script>
+<script src="gameplay/gameplay-split.js?v=2"></script>
+<script src="ui/ui-skin.js?v=7"></script>
+<script src="gameplay/gameplay-feel.js?v=8"></script>
+<script src="gameplay/gameplay-mark.js?v=4"></script>
+<script src="gameplay/gameplay-result.js?v=5"></script>
+<script src="ui/ui-settings.js?v=2"></script>
 <script src="ui/estate.js"></script>
-<script src="gameplay/gameplay-levels.js?v=6"></script>
-<script src="gameplay/gameplay-hook.js?v=2"></script>
-<script src="gameplay/gameplay-gun.js?v=1"></script>
-<script src="gameplay/gameplay-beat.js?v=6"></script>
-<script src="ui/ui-stage.js?v=1"></script>
+<script src="gameplay/gameplay-levels.js?v=23"></script>
+<script src="gameplay/gameplay-hook.js?v=9"></script>
+<script src="gameplay/gameplay-gun.js?v=17"></script>
+<script src="gameplay/gameplay-beat.js?v=7"></script>
+<script src="gameplay/gameplay-pinch.js?v=12"></script>
+<script src="ui/ui-stage.js?v=3"></script>
 <script src="ui/intro.js?v=2"></script>
 <link rel="stylesheet" href="ui/art.css">
 </body>

@@ -1,7 +1,7 @@
-// 节拍诱蚊盒（第 12~16 关 · 天台录音棚）—— 单键自动命中 · 动机节奏版
+// 节拍诱蚊盒（第 12~16 关 · 天台录音棚）—— 摇杆选位 · 动机节奏版
 // 每关一首连贯的安眠曲（1~3 个乐章），没有波次打断：声波从屋顶扩散引来蚊群，
 // 蚊子从夜空飞入、绕盒盘旋，临近拍点沿螺旋收拢，正好在拍点落到目标环。
-// 单键「拍」自动锁定最近的可用拍点，不再需要摇杆/方向键选装置。
+// 摇杆/方向键在装置间选位，选中装置的拍点亮起时按「拍」；拍错装置或空拍会扣睡眠。
 // 每种蚊型有固定节奏动机：单蚊一拍；装甲蚊二连「咚·咚」；分裂蚊拍一下后飞向另一台再跟拍两下；
 // 群聚蚊三连「哒哒哒」逐只吞掉；连线蚊沿斜线排成排依次连拍四下；长按蚊按住蓄满。
 // 有真实曲目时静音全部合成节拍/命中音，只保留原曲；空拍、漏拍、提前松手扣睡眠并打断连击。
@@ -549,7 +549,7 @@
     window.__wave = 1;
     window.__waveTotal = sections.length;
     window.__beatHud = { sec: 1, sections: sections.length, name: sections[0].name || '', theme: themeKey };
-    say('跟着收缩光环：光环落到目标圈、亮起时按「拍」，自动命中最近拍点');
+    say('先推摇杆选到亮起的装置，收缩环落到目标圈、亮起时按「拍」');
   }
 
   // ---------- 装置选择 ----------
@@ -576,10 +576,7 @@
       const score = dot * 2 - dist / 500;
       if (score > bestScore) { bestScore = score; best = i; }
     }
-    if (best < 0) {
-      if (devices === 2) best = 1 - selected;
-      else if (devices === 3) best = (selected + 1) % 3;
-    }
+    // 方向不符时不切换（避免推左反而跳到右边装置）
     if (best >= 0 && best !== selected) selectDevice(best);
   }
 
@@ -628,7 +625,8 @@
     const sec = sections[st.phrase.sec];
     const ph = st.phrase;
     const isFollow = ph.steps.indexOf(st) > 0;
-    const lb = isFollow ? 0.85 : 1.55;
+    // 摇杆选位需要反应时间：加长收缩环前摇
+    const lb = isFollow ? 1.05 : 2.1;
     let lead = lb * sec.beatLen;
     // 同一装置紧跟着上一拍时，缩短前摇让每个收缩环都从外圈完整起步
     let prevAt = -1e9;
@@ -666,24 +664,20 @@
     const mods = modsNow();
     const good = Math.max(B.goodWindow || 0.18, 0.20) * mods.windowMul;
     const perfect = Math.max(B.perfectWindow || 0.09, 0.10) * mods.windowMul;
-    // 单键自动命中：在所有装置里找当前最贴近拍点的可用 pending step
-    let best = null, bestDiff = 1e9;
-    for (const ph of phrases) {
-      if (ph.status === 'done' || ph.status === 'failed') continue;
-      for (const st of ph.steps) {
-        if (st.state !== 'pending') continue;
-        if (!stepReady(ph, st)) continue;
-        const ad = Math.abs(T - st.at);
-        if (ad > good) continue;
-        if (ad < bestDiff) { best = st; bestDiff = ad; }
-      }
-    }
-    if (best) {
-      if (best.dev >= 0 && best.dev < devices) selected = best.dev;
-      hitStep(best, bestDiff <= perfect);
+    // 摇杆选位：只命中当前选中装置上的可用 pending step
+    const st = nextRingStep(selected);
+    if (st && Math.abs(T - st.at) <= good) {
+      hitStep(st, Math.abs(T - st.at) <= perfect);
       return;
     }
-    penalize('empty', '空拍', selected);
+    // 其它装置上正有拍点临近：拍错装置
+    let elsewhere = false;
+    for (let i = 0; i < devices; i++) {
+      if (i === selected) continue;
+      const os = nextRingStep(i);
+      if (os && Math.abs(T - os.at) <= good) { elsewhere = true; break; }
+    }
+    penalize('empty', elsewhere ? '拍错装置' : '空拍', selected);
   }
 
   function release() {
@@ -1054,7 +1048,7 @@
         for (let i = devices; i < nd; i++) { devShow[i] = 0; devPulse[i] = 0.85; devFlash[i] = 0.4; }
         toneJoin();
         banner = { t0: T, text: '♪ ' + (nm || (nd === 2 ? '双轨加入' : nd >= 4 ? '四轨齐鸣' : '装置接入')), color: '#ffe6ab' };
-        say(nm ? (nm + '：新装置亮起') : (nd === 2 ? '沙发边亮起第二台诱蚊盒：双轨继续' : '四台诱蚊盒全部亮起：跟着光环，按「拍」自动命中'));
+        say(nm ? (nm + '：新装置亮起，推摇杆切过去') : (nd === 2 ? '沙发边亮起第二台诱蚊盒：摇杆在两台间切换' : '四台诱蚊盒全部亮起：摇杆选装置，跟着光环按「拍」'));
       } else {
         banner = { t0: T, text: '♪ ' + (nm || (ns.bpm > prevBpm ? '节奏加快' : '新乐段')), color: '#ffe6ab' };
         if (ns.bpm > prevBpm) say('节奏加快到 ' + ns.bpm + ' BPM，盯紧收缩光环');
@@ -1074,17 +1068,21 @@
       }
     }
 
-    // 单键自动命中：视觉焦点自动跟到最近的可拍装置（不再需要摇杆选位）
+    // 摇杆 / 方向键选位：推杆驱动最近装置切换
     if (devices > 1) {
-      let ns = -1, nd2 = 1e9;
-      for (let i = 0; i < devices; i++) {
-        const rs = nextRingStep(i);
-        if (!rs) continue;
-        const dlt = rs.at - T;
-        if (dlt < -0.25) continue;
-        if (Math.abs(dlt) < Math.abs(nd2)) { nd2 = dlt; ns = i; }
-      }
-      if (ns >= 0 && ns !== selected) selected = ns;
+      let jx = 0, jy = 0;
+      try { if (typeof joy !== 'undefined' && joy) { jx = joy.x || 0; jy = joy.y || 0; } } catch (e) {}
+      try {
+        if (typeof keys !== 'undefined' && keys) {
+          if (keys.has('ArrowLeft') || keys.has('a')) jx -= 1;
+          if (keys.has('ArrowRight') || keys.has('d')) jx += 1;
+          if (keys.has('ArrowUp') || keys.has('w')) jy -= 1;
+          if (keys.has('ArrowDown') || keys.has('s')) jy += 1;
+        }
+      } catch (e) {}
+      const mag = Math.hypot(jx, jy);
+      if (mag >= 0.55 && !joyLatch) { joyLatch = true; switchDevice(jx / mag, jy / mag); }
+      else if (mag < 0.3) joyLatch = false;
     }
 
     // 节拍器：咔哒声、装置脉动、环境音符
@@ -1602,6 +1600,10 @@
       const cx = p.x, cy = p.y - 42;
       const base = ringBase(ph);
 
+      // 只把收缩环画在选中装置上更亮，其它台稍暗，提示该切到哪台
+      x.save();
+      if (i !== selected) x.globalAlpha = 0.62;
+
       // 蚊群下方暗晕，让亮环在场景上更清楚
       x.save();
       const halo = x.createRadialGradient(cx, cy, base * 0.25, cx, cy, base + 26);
@@ -1698,6 +1700,7 @@
         drawPromptPill(cx, cy - base - 25, label, col, false, inGood);
         x.restore();
       }
+      x.restore();
 
     }
   }
@@ -2563,17 +2566,18 @@
   }
 
   // ---------- 输入接线 ----------
-  const beatStyle = document.createElement('style');
-  beatStyle.textContent = 'main.beat-mode #stick,main.beat-mode #knob{display:none!important;visibility:hidden!important;pointer-events:none!important}';
-  document.head.appendChild(beatStyle);
   const prevOverride = window.__attackOverride;
   window.__attackOverride = function () {
     if (!window.__beatMode) return prevOverride ? prevOverride() : false;
     press();
     return true;
   };
-  window.addEventListener('pointerup', function () {
-    if (window.__beatMode) release();
+  window.addEventListener('pointerup', function (e) {
+    if (!window.__beatMode) return;
+    // 摇杆松手只停选位，不算「拍」键松手，避免打断长按
+    const tg = e.target;
+    if (tg && tg.closest && tg.closest('#stick')) return;
+    release();
   });
   window.addEventListener('pointercancel', function () {
     if (window.__beatMode) release();

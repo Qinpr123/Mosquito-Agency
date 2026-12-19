@@ -29,16 +29,19 @@ def script(match):
     return f"<script>\n/* {name} */\n{code}\n</script>"
 
 
-def build():
-    html = read("index.html")
+def inline(html, extra_images=()):
+    """内联脚本、样式、图片、字体与音视频，返回可脱离服务器运行的单文件 HTML。"""
     html = re.sub(r'<link rel="preload" href="assets/fonts/[^"]+"[^>]*>', "", html)
     html = re.sub(r'<script src="([^"?]+)(?:\?[^"]*)?"></script>', script, html)
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">',
                   lambda m: "<style>\n" + read(m[1]) + "\n</style>", html)
     # CSS 内相对 ui/ 的 ../assets 和脚本内相对根目录的 assets 同时支持。
     images = re.compile(r'(?:\.\./)?((?:assets/art|local-assets)/[\w./-]+\.(?:webp|png|jpe?g|svg))(?:\?v=[\w.-]+)?')
-    cache = {p: uri(p) for p in set(images.findall(html))}
+    cache = {p: uri(p) for p in set(images.findall(html)) | set(extra_images)}
     html = images.sub(lambda m: cache[m[1]], html)
+    for p, data in cache.items():
+        if p in extra_images:
+            html = html.replace(p, data)
     # 样式里的展示字单独打包，附带字体许可。
     for font in sorted(set(re.findall(r"\.\./assets/fonts/([\w-]+\.(?:ttf|woff2))", html))):
         html = html.replace("../assets/fonts/" + font, uri("assets/fonts/" + font))
@@ -61,9 +64,14 @@ def build():
     html = html.replace("</head>", f"<script>{data}</script>\n</head>", 1)
     if "<script src=" in html or '<link rel="stylesheet"' in html or "</head>" not in html:
         raise ValueError("入口格式有变化，请核对脚本、样式和资源是否内嵌")
+    return html, len(cache)
+
+
+def build():
+    html, count = inline(read("index.html"))
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text(html, encoding="utf-8", newline="\n")
-    print(f"{OUTPUT.name}  {OUTPUT.stat().st_size / 1048576:.1f} MiB  {len(cache)} 张图片")
+    print(f"{OUTPUT.name}  {OUTPUT.stat().st_size / 1048576:.1f} MiB  {count} 张图片")
 
 
 if __name__ == "__main__":
