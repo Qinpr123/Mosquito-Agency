@@ -111,6 +111,8 @@
   // 真实曲目 / 段落演出
   let hasMusic = false, musicSrc = '', musicOffset = 0;
   let musicAudio = null, musicStarted = false, musicFailed = false, bgmHeld = false;
+  let musicBlocked = false, playRequest = 0;
+  let trackVolume = .8;
   let themeKey = 'verse', prevThemeKey = 'verse', themeMix = 1, themeFlash = 0;
   let stageKick = 0;
   let STAGE_BURSTS = [];
@@ -181,7 +183,7 @@
   function toneBuzz() { beep(235, 0.2, 0.042, 'sawtooth', 85); }
   function toneWhoosh() { beep(300, 0.15, 0.026, 'sine', 660); }
 
-  // ---------- 真实曲目：与曲目时钟 T 对齐播放 ----------
+  // 原曲是主时钟。只在入场定位一次，渲染掉帧不应打断音频。
   function musicVolume() {
     let v = 0.8;
     try {
@@ -191,13 +193,9 @@
     return v;
   }
   function stopBeatMusic(releaseBgm) {
-    if (musicStarted || musicAudio) {
-      try { if (musicAudio && !musicAudio.paused) musicAudio.pause(); } catch (e) {}
-    }
-    if (musicStarted) {
-      try { if (musicAudio) musicAudio.currentTime = 0; } catch (e) {}
-    }
+    pauseMusic();
     musicStarted = false;
+    musicBlocked = false;
     if (releaseBgm && bgmHeld) {
       bgmHeld = false;
       if (typeof window.__bgmSuppress === 'function') { try { window.__bgmSuppress(false); } catch (e) {} }
@@ -215,24 +213,68 @@
         musicAudio = a;
       } catch (e) { musicAudio = null; musicFailed = true; }
     }
-    if (musicAudio) { try { musicAudio.volume = musicVolume(); } catch (e) {} }
     return musicAudio;
   }
-  function playBeatMusic(fromT) {
+  function pauseMusic() {
+    playRequest++;
+    if (musicAudio && !musicAudio.paused) musicAudio.pause();
+  }
+  function playBeatMusic() {
     const a = ensureMusicEl();
-    if (!a || !soundOn() || musicFailed) return;
+    if (!a || musicBlocked || (a.ended && musicStarted)) return;
+    const request = ++playRequest;
     try {
-      const mt = Math.max(0, fromT);
-      if (Math.abs(a.currentTime - mt) > 0.1) a.currentTime = mt;
-      a.volume = musicVolume();
-      const p = a.play();
-      if (p && p.catch) p.catch(function () { if (a === musicAudio) musicStarted = false; });
+      // 倒计时可从歌曲中间开始。暂停续播直接使用暂停位置。
+      if (!musicStarted) {
+        const cue = Math.max(0, T - musicOffset);
+        if (cue || a.currentTime) a.currentTime = cue;
+      }
+      trackVolume = musicVolume();
+      a.volume = trackVolume;
+      a.muted = !soundOn();
       musicStarted = true;
+      const p = a.play();
+      if (p) p.catch(function (err) {
+        if (request !== playRequest || a !== musicAudio) return;
+        musicStarted = false;
+        if (err.name === 'NotAllowedError') musicBlocked = true;
+        else musicFailed = true;
+      });
     } catch (e) { musicFailed = true; musicStarted = false; }
   }
   function unlockBeatMusic() {
-    if (!window.__beatMode || !hasMusic || !running || paused) return;
-    if (T >= musicOffset && soundOn() && !musicStarted) playBeatMusic(T - musicOffset);
+    if (!window.__beatMode || !hasMusic || !running || paused || !on) return;
+    musicBlocked = false;
+    if (T >= musicOffset && !musicStarted) playBeatMusic();
+  }
+  // 后台标签页可能收不到下一帧，立即停在当前位置。
+  window.addEventListener('blur', pauseMusic);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseMusic(); });
+
+  function readMusicClock() {
+    const a = musicAudio;
+    if (musicStarted && !musicFailed && a && !a.paused && !a.seeking && a.readyState >= 2) {
+      T = Math.max(T, a.currentTime + musicOffset);
+    }
+  }
+  function advanceSong(dt) {
+    const a = musicAudio;
+    if (!a || !hasMusic || musicFailed || musicBlocked || (musicStarted && a.ended)) {
+      // 无音轨、播放受限或曲终后的结算尾拍仍可推进。
+      T += dt;
+      return;
+    }
+    if (T < musicOffset) {
+      T = Math.min(musicOffset, T + dt);
+      if (T < musicOffset) return;
+    }
+    if (!musicStarted || a.paused) playBeatMusic();
+    // 加载或缓冲时谱面与音乐一起等待。静音时保留播放进度。
+    readMusicClock();
+    const muted = !soundOn();
+    if (a.muted !== muted) a.muted = muted;
+    const gain = musicOffset < 0 ? clamp((songEndT - T) / .8) : 1;
+    if (a.volume !== trackVolume * gain) a.volume = trackVolume * gain;
   }
   function themeOf(sec, si) {
     if (sec && sec.theme && THEMES[sec.theme]) return sec.theme;
@@ -556,8 +598,7 @@
     if (hasMusic) {
       window.__bgmSuppress && window.__bgmSuppress(true);
       bgmHeld = true;
-      const el = ensureMusicEl();
-      if (el) { try { el.pause(); el.currentTime = 0; } catch (e) {} }
+      ensureMusicEl();
     }
     window.__beatProgress = 0;
     window.__wave = 1;
@@ -673,6 +714,7 @@
   function press() {
     if (!window.__beatMode || !running || paused) return;
     audioCtx();
+    readMusicClock();
     if (holding) return;
     if (T < -0.08) return; // 起拍倒数内不惩罚误触
     const mods = modsNow();
@@ -697,6 +739,7 @@
   function release() {
     if (!window.__beatMode || !running || paused) return;
     if (!holding) return;
+    readMusicClock();
     const h = holding;
     const mods = modsNow();
     if (T >= h.endT - B.holdWindow * mods.windowMul) {
@@ -1010,7 +1053,7 @@
       }
     }
     if (paused) {
-      if (hasMusic && musicAudio && musicStarted && !musicAudio.paused) { try { musicAudio.pause(); } catch (e) {} }
+      if (musicAudio && !musicAudio.paused) pauseMusic();
       return;
     }
     if (!running) {
@@ -1020,30 +1063,7 @@
     if (!sections.length) return;
     const mods = modsNow();
     const missWin = B.missWindow * mods.windowMul;
-    T += dt;
-    // 真实曲目同步：T 为主时钟，音频跟随并在漂移过大时校正
-    if (hasMusic && !musicFailed) {
-      if (!soundOn()) {
-        if (musicStarted && musicAudio && !musicAudio.paused) { try { musicAudio.pause(); } catch (e) {} }
-      } else if (T >= musicOffset) {
-        const mt = T - musicOffset;
-        if (!musicStarted) {
-          playBeatMusic(mt);
-        } else if (musicAudio) {
-          if (musicAudio.paused) {
-            try { const pr = musicAudio.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
-            try { musicAudio.currentTime = Math.max(0, mt); } catch (e) {}
-          } else {
-            if (musicOffset < 0 && T > songEndT - .8) {
-              musicAudio.volume = musicVolume() * clamp((songEndT - T) / .8);
-            }
-            const drift = musicAudio.currentTime - mt;
-            if (drift > 0.42 || drift < -0.42) { try { musicAudio.currentTime = Math.max(0, mt); } catch (e) {} }
-            else if (drift > 0.14 || drift < -0.14) { try { musicAudio.currentTime -= drift * 0.35; } catch (e) {} }
-          }
-        }
-      }
-    }
+    advanceSong(dt);
     themeMix = Math.min(1, themeMix + dt / 0.9);
     themeFlash = Math.max(0, themeFlash - dt * 1.3);
     stageKick = Math.max(0, stageKick - dt * 3.4);
