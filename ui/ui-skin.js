@@ -39,6 +39,7 @@
   const dotEls = [...dots.children];
   const toolEl = $('#tool');
   const overlayEl = $('#overlay');
+  let previousSleep=100;
   const _uiDraw = draw;
   draw = function () {
     _uiDraw();
@@ -59,6 +60,13 @@
     hitEl.dataset.tool = tool ? 'racket' : 'hand';
 
     const s = Math.max(0, Math.min(100, sleep));
+    if(!menuOpen && s<previousSleep-0.1){
+      sleepRow.classList.remove('sleep-loss');
+      void sleepRow.offsetWidth;
+      sleepRow.classList.add('sleep-loss');
+    }
+    previousSleep=s;
+    bar.classList.toggle('caution',s>=30 && s<60);
     bar.style.width = s + '%';
     bar.classList.toggle('low', s < 30);
 

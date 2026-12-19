@@ -770,3 +770,21 @@
 @keyframes archive-turn{from{transform:perspective(850px) rotateY(45deg);opacity:.3}}
 }
 #overlay .demoHome .archive-book button.dh-brief-back{color:#75461c}
+
+/* 战斗读数、纸页索引 */
+#overlay .demoHome .archive-right p{color:#473829!important;font:17px/1.46 var(--bold)!important;text-shadow:none!important}
+#overlay .demoHome .archive-list button[data-record]{width:47px;height:47px}
+.demoHome .archive-list{gap:9px}
+.demoHome .specimen.tiny img{transform:scale(.53)}
+.demoHome .specimen.decoy img{filter:sepia(.86) saturate(2)}
+.demoHome .specimen.bell:before{display:none}
+#overlay .demoHome .archive-links button{width:30px;height:30px}
+main.playing #serviceGoals{background:linear-gradient(115deg,#11253bea,#102135ad)!important;border:1px solid #ecdca958!important;border-radius:13px!important;padding:8px 11px!important;box-shadow:0 3px 9px #0003!important}
+main.playing #serviceGoals>b{font:13px var(--bold)!important;color:#ffdb8d!important}
+main.playing #serviceGoals .goal-lines{font:10.5px/1.38 var(--bold)!important;color:#fff6e4!important}
+main.playing #serviceGoals .goal-stars img{width:14px!important}
+main.playing #sleepbar i.caution{background:linear-gradient(#ffdc70,#eb8d37)!important}
+main.playing #sleepbar #sleepval{font:13px var(--bold)!important;text-shadow:0 1px 3px #18232e}
+main.playing #sleeprow.sleep-loss #sleepbar{animation:nightLoss .48s ease-out}
+@keyframes nightLoss{0%,35%{box-shadow:0 0 0 3px #fa7058,0 0 17px #ef542a;translate:-4px}18%,55%{translate:4px}100%{translate:0}}
+@media(prefers-reduced-motion:reduce){main.playing #sleeprow.sleep-loss #sleepbar{animation:none}}

@@ -26,7 +26,7 @@
     bedroomTurn: 'assets/art/scenes/01-bedroom/background_after_turnover.webp',
     livingroom: 'assets/art/scenes/02-livingroom/background_final.webp',
     river: 'assets/art/scenes/scene5_river/background_final.webp',
-    music: 'local-assets/music-scene.webp',
+    music: 'local-assets/night/studio.webp',
   };
   const sceneImg = {};
   for (const k of Object.keys(IMG)) {
@@ -1706,6 +1706,23 @@
   // ---------- 场景装饰：窄缝暗槽 + 易碎品提示 + 客厅发声物（画在敌人之下） ----------
   window.__drawStageDecor = function (c, vt) {
     if (window.__beatMode) return;
+    // 同一坐标系内进行照明，保留皮肤和交互物的命中范围
+    const no=window.__currentLevel;
+    if(no===6 || no===19 || no===10 || no===11){
+      c.save();
+      const light=c.createRadialGradient(700,125,28,700,125,750);
+      light.addColorStop(0,'rgba(71,104,153,.12)');
+      light.addColorStop(1,'rgba(4,14,42,.46)');
+      c.fillStyle=light;c.fillRect(0,0,960,540);c.restore();
+    }
+    if(no===7 || no===8 || no===9 || no===21){
+      c.save();c.strokeStyle='rgba(174,222,255,.26)';c.lineWidth=1.5;
+      for(let i=0;i<18;i++){
+        const px=645+(i*97)%295+Math.sin(vt+i)*7,py=140+(i*53)%78;
+        c.beginPath();c.moveTo(px,py);c.lineTo(px+9+Math.cos(vt*2+i)*7,py);c.stroke();
+      }
+      c.restore();
+    }
     const nowSec = performance.now() / 1000;
     for (const n of (window.__gunMode ? [] : (window.__noises || []))) {
       const lit = n.flashUntil && nowSec < n.flashUntil;
@@ -1849,7 +1866,7 @@
     const met = goals.map((g) => !!g.ok(gs2));
     const stars = met.map((ok) => '<img src="' + (ok ? 'assets/art/ui/star/star_on.webp' : 'assets/art/ui/star/star_off.webp') + '" alt="">').join('');
     const lines = goals.map((g, i) => (met[i] ? '✓ ' : '○ ') + g.label).join('\n');
-    const title = '目标' + (window.__currentOrder > 1 ? ' · 第' + window.__currentOrder + '次' : '');
+    const title = '守夜目标　' + met.filter(Boolean).length + '/' + goals.length;
     const html = '<b>' + title + '</b><div class="goal-stars">' + stars + '</div><div class="goal-lines">' + lines + '</div>';
     if (goalsEl._html !== html) { goalsEl._html = html; goalsEl.innerHTML = html; }
   }
@@ -1959,7 +1976,7 @@
     flower:['花蚊','assets/art/mosquitoes/flower/flower_big.webp','飞得快，喜欢左右变向。','等它短暂停住，别追着尾巴拍。'],
     armor:['装甲蚊','assets/art/mosquitoes/armor/armor_big.webp','厚甲能挡住第一次拍击。','先破甲，再补一下。节拍关听二连拍。'],
     bomb:['炸弹蚊','assets/art/mosquitoes/bomb/bomb_big.webp','被拍中时爆炸，会惊动附近的客户。','远离客户再引爆，捕蚊钩能安全拆弹。'],
-    bell:['吊钟蚊','assets/art/mosquitoes/house/house_big.webp','声音会打扰客户睡眠。','留意扩散的声波，及时出钩。'],
+    bell:['吊钟蚊','assets/art/ui/book/bell-stamp.webp','声音会打扰客户睡眠。','留意扩散的声波，及时出钩。'],
     cluster:['群聚蚊','assets/art/mosquitoes/house/house_big.webp','成群飞行，单只很小。','等它们聚拢再出手。节拍关连续拍三下。'],
     shadow:['隐身蚊','assets/art/mosquitoes/flower/flower_big.webp','暗处只有一丝折射。','放大观察，停稳准星再开火。'],
     split:['分裂蚊','assets/art/mosquitoes/split/split_big.webp','拍中后分裂，节拍关会换位。','手拍时追小蚊，节拍关换位再拍两下。'],
@@ -2190,7 +2207,7 @@
         6:['按住「瞄」辨真假，松开省电','放大耗电，远离客人再引爆照明'],
         7:['按住手指捏稳吊钟蚊','别让铃声吵醒钓客'],
         8:['瞄准虚线，鱼出水后出钩','钩鱼有奖金，碰倒易碎品要赔钱'],
-        9:['群聚蚊分批钩，藏蚊要对准缝口','打断铃声，避开易碎品'],
+        9:['群聚蚊分批钩，藏蚊要对准缝口','看清窄缝出口，避开易碎品'],
         10:['开镜找蚊，瞄准再射击','别拍到马灯、水瓶和收音机'],
         11:['开镜寻找两块唱片碎片','用镜片搜寻窗台缝和衣柜角'],
         12:['收缩环落到目标圈时按「拍」','单蚊拍一下，装甲两下，群聚三下'],

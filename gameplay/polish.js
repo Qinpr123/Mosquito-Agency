@@ -119,6 +119,14 @@ if(e.type===5){
   ellipse(-3,1,2.2,5.2,'#fff0b8');
   circle(0,15,2.6,'#6b4519');
   x.restore();
+  if(tug||isBiting||e.state==='ring'){
+    x.save();x.strokeStyle='#ffe393';x.lineWidth=2;
+    for(let dir of [-1,1]){
+      x.scale(dir,1);
+      for(let r of [17,23]){x.beginPath();x.arc(0,7,r+Math.sin(visualTime*17)*2,-.6,.6);x.stroke()}
+    }
+    x.restore();
+  }
   if(isBiting){const pulse=.5+.5*Math.sin(visualTime*6);x.strokeStyle='rgba(255,110,90,'+(.6+.4*pulse)+')';x.lineWidth=2.5;x.beginPath();x.arc(0,0,22+pulse*3,0,7);x.stroke()}
   if(e._hooked){x.strokeStyle='rgba(255,224,150,.9)';x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();x.arc(0,0,25,0,7);x.stroke();x.setLineDash([])}
   x.restore();return;

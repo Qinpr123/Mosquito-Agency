@@ -769,7 +769,7 @@
         return;
       }
       toneOk(perfect);
-      pop(p.x, p.y - 82, perfect ? '完美' : '不错', perfect ? '#ffe08a' : '#c8f6d0', 0.5);
+      pop(p.x, p.y - 82, perfect ? '★ 完美' : '合格', perfect ? '#ffe08a' : '#c8f6d0', 0.5);
       addRing(p.x, p.y - 42, col, 12, 40, 0.26, 2.6, 0.8);
       burstAt(p.x + 4, p.y - 46, 5, col, false);
       spawnMote(p.x, p.y - 72, col, '♪', 12);
@@ -828,7 +828,7 @@
     const gain = Math.max(1, Math.round(count * (B.coinBase || 1) * mods.coinMul));
     coins += gain;
     if (!isHold) toneOk(perfect);
-    const txt = count > 1 ? (perfect ? '完美群吞' : '群吞') + ' +' + gain : (perfect ? '完美' : '不错') + ' +' + gain;
+    const txt = count > 1 ? (perfect ? '完美群吞' : '群吞') + ' +' + gain : (perfect ? '★ 完美' : '合格') + ' +' + gain;
     pop(p.x, p.y - 84, txt, perfect ? '#ffe08a' : '#c8f6d0', 0.64);
     addRing(p.x, p.y - 42, col, 14, 56, 0.4, 3.6, 0.95);
     addRing(p.x, p.y - 42, '#fff3d0', 8, 32, 0.26, 2.2, 0.8);
@@ -1450,7 +1450,14 @@
     const ringCol = sel ? '#ffd98a' : '#d9a45a';
     if (boxArt.naturalWidth) {
       // The speaker cone is offset within the three-quarter view of the box.
-      x.drawImage(boxArt, -29, -33, 63, 58);
+      x.drawImage(boxArt,-34,-38,72,66);
+      x.save();
+      x.strokeStyle=sel?'#fff0a2':'#75dedb';x.lineWidth=sel?2.5:1.3;
+      for(let j=-2;j<=2;j++){
+        const h=3+(pulse+fb)*5+Math.sin(vt*6+j)*2;
+        x.beginPath();x.moveTo(j*5,30);x.lineTo(j*5,30-h);x.stroke();
+      }
+      x.restore();
       x.fillStyle = sel ? '#fff3bc' : '#ffb6dc';
       x.globalAlpha *= Math.min(1, .35 + pulse + fb);
       x.beginPath(); x.arc(-10, -3, 3 + pulse * 2, 0, Math.PI * 2); x.fill();
@@ -1602,7 +1609,17 @@
 
       // 只把收缩环画在选中装置上更亮，其它台稍暗，提示该切到哪台
       x.save();
-      if (i !== selected) x.globalAlpha = 0.62;
+      if (i !== selected) x.globalAlpha = 0.78;
+      if(i===selected){
+        x.save(); x.translate(cx,cy);
+        x.fillStyle=inPerf?'#ffdc68':inGood?'#97ffe1':'#fff8d5';
+        x.shadowColor='#182336';x.shadowBlur=4;
+        const edge=base+16+Math.sin(vt*7)*2;
+        for(let k=0;k<2;k++){
+          x.beginPath();x.moveTo(edge,0);x.lineTo(edge+9,-6);x.lineTo(edge+9,6);x.fill();x.rotate(Math.PI);
+        }
+        x.restore();
+      }
 
       // 蚊群下方暗晕，让亮环在场景上更清楚
       x.save();
@@ -1619,8 +1636,8 @@
       x.strokeStyle = 'rgba(12,7,18,.66)';
       x.lineWidth = 5.6;
       x.beginPath(); x.arc(cx, cy, base, 0, 6.2832); x.stroke();
-      x.strokeStyle = inGood ? '#fff7dc' : hexA(col, 0.72 + 0.24 * Math.sin(vt * 7 + i));
-      x.lineWidth = inGood ? 3.4 : 2.4;
+      x.strokeStyle = inPerf ? '#ffda51' : inGood ? '#90ffdf' : hexA(col, 0.72 + 0.24 * Math.sin(vt * 7 + i));
+      x.lineWidth = inPerf ? 5 : inGood ? 3.6 : 2.4;
       if (inGood) { x.shadowColor = col; x.shadowBlur = 12; }
       x.beginPath(); x.arc(cx, cy, base, 0, 6.2832); x.stroke();
       x.shadowBlur = 0;
@@ -2005,6 +2022,13 @@
       x.globalAlpha = clamp(alpha);
       x.translate(q.x, yy);
       x.scale(sc, sc);
+      if(/完美|合格|漏拍|断按|空拍/.test(q.text)){
+        const miss=/漏拍|断按|空拍/.test(q.text);
+        if(miss)x.translate(4*Math.sin(k*30),0);
+        const width=22+q.text.length*15;
+        x.fillStyle=miss?'#8c3029ed':q.text.includes('完美')?'#7c4817ec':'#124753ed';
+        rr(x,-width/2,-13,width,26,12);x.fill();
+      }
       x.font = 'bold 15px "Microsoft YaHei",system-ui';
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
       x.lineWidth = 4.5; x.strokeStyle = 'rgba(14,7,16,.9)';
