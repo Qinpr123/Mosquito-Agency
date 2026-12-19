@@ -1681,7 +1681,146 @@
     15:['看到引信，按住「拍」两拍！','青色环走满一圈再松手。','松得太早，会扣睡眠哦。','分裂蚊先一后二，连线蚊拍四下。'],
     16:['最后一首，跟着原曲的鼓点走！','不用摇杆，听准节拍再出手。','装甲拍两下，群聚拍三下。','分裂先一后二，连线拍四下。','看到引信就按住，等青环走满！']
   };
-  function openBrief(lvNo) {
+  const residents=[
+    ['孩子',26,72,'抱着旧兔子入睡，床头总留一盏小夜灯。','翻身后，先看清露在被子外的小腿。'],
+    ['加班族',64,74,'忙了一整天，靠在沙发上睡着了。','遥控器和玩偶会发声，落手要避开。'],
+    ['老钓客',16,42,'钓竿还在水边，人已经靠着椅子打盹。','钩鱼时留意马灯和水瓶。'],
+    ['音乐人',78,36,'录音棚的灯还亮着，窗外已经升起月亮。','看准收缩环，跟着鼓点落拍。']
+  ];
+  const species={
+    house:['家蚊','assets/art/mosquitoes/house/house_big.webp','飞得慢，路线比较直。','等它进入出手范围，再对准落点。'],
+    flower:['花蚊','assets/art/mosquitoes/flower/flower_big.webp','飞得快，喜欢左右变向。','等它短暂停住，别追着尾巴拍。'],
+    armor:['装甲蚊','assets/art/mosquitoes/armor/armor_big.webp','厚甲能挡住第一次拍击。','先破甲，再补一下。节拍关听二连拍。'],
+    bomb:['炸弹蚊','assets/art/mosquitoes/bomb/bomb_big.webp','被拍中时爆炸，会惊动附近的客户。','远离客户再引爆，捕蚊钩能安全拆弹。'],
+    bell:['吊钟蚊','assets/art/mosquitoes/house/house_big.webp','声音会打扰客户睡眠。','留意扩散的声波，及时出钩。'],
+    cluster:['群聚蚊','assets/art/mosquitoes/house/house_big.webp','成群飞行，单只很小。','等它们聚拢再出手。节拍关连续拍三下。'],
+    shadow:['隐身蚊','assets/art/mosquitoes/flower/flower_big.webp','暗处只有一丝折射。','放大观察，停稳准星再开火。'],
+    split:['分裂蚊','assets/art/mosquitoes/split/split_big.webp','在两台诱蚊盒之间转移。','先拍一下，再去另一台连拍两下。'],
+    line:['连线蚊','assets/art/mosquitoes/flower/flower_big.webp','排成一列，沿轨道移动。','跟着节奏连拍四下。'],
+    hold:['引信蚊','assets/art/mosquitoes/bomb/bomb_big.webp','出现持续的蓄力环。','按住两拍，等环走满再松开。']
+  };
+  const bugKey=t=>({0:'house',1:'flower',2:'armor',3:'bomb',5:'bell',6:'cluster',8:'shadow',11:'flower',single:'house'})[t]||t;
+  function nightBugs(n){
+    const waves=levelOf(n).beatData?.waves||buildPlan(n);
+    return [...new Set(waves.flatMap(w=>w.phrases?w.phrases.map(p=>p.t):w.seq||[]).map(bugKey).filter(k=>species[k]))];
+  }
+  const seen=new Set(),fresh=new Set();
+  try{
+    const saved=window.gameSave.getItem('atlas.v1');
+    if(saved)for(const k of JSON.parse(saved))seen.add(k);
+    else{
+      for(const n of ORDER_CHAIN)if(getProg(n).clears)nightBugs(n).forEach(k=>seen.add(k));
+      window.gameSave.setItem('atlas.v1',JSON.stringify([...seen]));
+    }
+  }catch{}
+  window.recordNightBug=t=>{
+    const k=bugKey(t);
+    if(!species[k]||seen.has(k))return;
+    seen.add(k);fresh.add(k);
+    try{window.gameSave.setItem('atlas.v1',JSON.stringify([...seen]))}catch{}
+  };
+  const known=k=>testAll||seen.has(k);
+  const met=c=>c.nights.some(n=>!progressLocked(n));
+  function portrait(c){
+    const [name,x,y]=residents[COMMISSIONS.indexOf(c)];
+    return `<i class="profile-face ${met(c)?'':'unknown'}" style="background-image:url(${IMG[c.bgKey]});background-position:${x}% ${y}%"></i>`;
+  }
+  const specimen=k=>`<i class="specimen ${k} ${known(k)?'':'unknown'}"><img alt="" src="${species[k][1]}"></i>`;
+  function tabs(page){
+    return '<div class="archive-tabs">'+['关卡地图','客户档案','蚊种图鉴'].map((v,i)=>`<button data-library="${i}" aria-pressed="${page===i}">${v}</button>`).join('')+'</div>';
+  }
+  function library(host,focusPage=1,focusKey){
+    const prev=document.activeElement;
+    const modal=document.createElement('div');
+    modal.className='archive-modal';
+    host.append(modal);
+    const close=()=>{modal.remove();prev?.focus({preventScroll:true})};
+    function draw(page,key){
+      const people=page===1;
+      const keys=people?COMMISSIONS.map(c=>c.id):Object.keys(species);
+      const visible=k=>people?met(commissionOf(k)):known(k);
+      key=key||keys.find(visible)||keys[0];
+      const unlocked=visible(key),c=commissionOf(key);
+      const label=k=>!visible(k)?'未发现':people?residents[COMMISSIONS.indexOf(commissionOf(k))][0]:species[k][0];
+      const art=k=>people?portrait(commissionOf(k)):specimen(k);
+      const notes=people?residents[COMMISSIONS.indexOf(c)].slice(3):species[key].slice(2);
+      const nights=people?c.nights:ORDER_CHAIN.filter(n=>nightBugs(n).includes(key)&&!progressLocked(n));
+      modal.innerHTML=`<div class="map-spread archive-book" role="dialog" aria-modal="true" aria-label="${people?'客户档案':'蚊种图鉴'}">
+        ${tabs(page)}<button class="dh-brief-back">‹ 返回</button>
+        <div class="archive-left"><strong>${label(key)}</strong>${art(key)}
+        <div class="archive-list">${keys.map(k=>`<button data-record="${k}" aria-label="${label(k)}" aria-pressed="${key===k}">${art(k)}</button>`).join('')}</div></div>
+        <div class="archive-right">${unlocked?`<strong>${people?c.name:'辨认与应对'}</strong><p>${notes[0]}</p><p>${notes[1]}</p>
+        <b>${people?'历史委托 · 已守 '+nights.filter(n=>getProg(n).clears).length+'/'+nights.length+' 夜':'出没关卡 · 已开放'}</b>
+        <div class="archive-history">${nights.map(n=>`<button data-visit="${n}" ${progressLocked(n)?'disabled':''}><img src="${nightArt[n]}" alt="">${levelOf(n).title}<small>${progressLocked(n)?'未解锁':getProg(n).clears?getProg(n).stars+' ★':'可接单'}</small></button>`).join('')||'暂无开放关卡'}</div>`:`<strong>待收录</strong><p>${people?'解锁对应场景后，客户会出现在这里。':'守夜时遇见这种蚊子，就能点亮它的图鉴。'}</p>`}</div>
+        <div class="map-binding"></div></div>`;
+      modal.querySelector('.dh-brief-back').onclick=close;
+      modal.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>draw(page,b.dataset.record));
+      modal.querySelectorAll('[data-library]').forEach(b=>b.onclick=()=>{
+        const next=+b.dataset.library;
+        if(next)draw(next);else{close();showHome(null,true)}
+      });
+      modal.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{
+        const n=+b.dataset.visit;
+        close();
+        openBrief(n,()=>{showHome(null,true);library(overlay.querySelector('.demoHome'),page,key)});
+      });
+      focusDialog(modal);
+      modal.onkeydown=((handler)=>e=>{e.stopPropagation();handler(e)})(modal.onkeydown);
+    }
+    draw(focusPage,focusKey);
+  }
+  function bindArchive(host,scene){
+    host.querySelector('[data-profile]').onclick=()=>library(host,1,scene.id);
+    host.querySelectorAll('[data-bug]').forEach(b=>b.onclick=()=>library(host,2,b.dataset.bug));
+  }
+
+  function openNightMap(scene, selected) {
+    const root=overlay.querySelector('.demoHome');
+    const veil=document.createElement('div');
+    veil.className='dh-veil call-veil night-map';
+    const nights=scene.nights;
+    const points={
+      2:[[190,222],[600,135]],
+      4:[[90,237],[265,115],[515,230],[710,128]],
+      5:[[85,240],[226,140],[331,245],[530,136],[705,232]]
+    }[nights.length];
+    const current=nights.find(n=>!getProg(n).clears && levelUnlock(n).ok);
+    const trail=points.map(([x,y],i)=>{
+      if(!i)return 'M'+x+' '+y;
+      const [px,py]=points[i-1],mid=(x+px)/2;
+      return 'C'+mid+' '+py+' '+mid+' '+y+' '+x+' '+y;
+    }).join(' ');
+    const stops=nights.map((n,i)=>{
+      const p=getProg(n),locked=progressLocked(n),[x,y]=points[i];
+      const state=locked?'未解锁':p.clears?p.stars+' 星':current===n?'当前':'可接单';
+      return `<button data-map-night="${n}" class="map-pin ${locked?'locked':p.clears?'done':n===current?'current':''}" style="left:${x}px;top:${y}px" aria-label="第${i+1}夜 ${levelOf(n).title} ${state}">
+        <b>${String(i+1).padStart(2,'0')}</b><span>${levelOf(n).title}</span>
+        <small>${locked?'<i></i>未解锁':p.clears?starsHtml(p.stars):state}</small></button>`;
+    }).join('');
+    veil.innerHTML=`<div class="map-spread" role="dialog" aria-modal="true" aria-label="${scene.name}选夜">
+      <div class="map-head"><button class="dh-brief-back">‹ 委托簿</button><strong>${scene.name}</strong><button data-profile aria-label="客户档案">${portrait(scene)}</button><span>已守 ${nights.filter(n=>getProg(n).clears).length} / ${nights.length} 夜</span></div>
+      <div class="map-field" style="background-image:url(${IMG[scene.bgKey]})">
+        <svg viewBox="0 0 790 355" aria-hidden="true"><path transform="translate(0 -27)" d="${trail}" fill="none" stroke="#ffda82" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 8"/></svg>
+        ${stops}
+      </div><div class="map-binding"></div><footer role="status">选择夜晚，查看玩法和目标</footer>
+    </div>`;
+    root.append(veil);
+    bindArchive(veil,scene);
+    const close=()=>{veil.remove();root.querySelector('[data-client="'+scene.id+'"]')?.focus({preventScroll:true});};
+    veil.querySelector('.dh-brief-back').onclick=close;
+    veil.onclick=e=>{if(e.target===veil)close();};
+    veil.querySelectorAll('[data-map-night]').forEach(btn=>btn.onclick=()=>{
+      const n=Number(btn.dataset.mapNight);
+      if(progressLocked(n)){
+        veil.querySelector('footer').textContent=levelUnlock(n).reqText;
+        return;
+      }
+      openBrief(n,()=>openNightMap(scene,n));
+    });
+    focusDialog(veil);
+    veil.querySelector('[data-map-night="'+(selected||current||nights[0])+'"]').focus({preventScroll:true});
+  }
+  function openBrief(lvNo,returnToMap) {
     const root=overlay.querySelector('.demoHome');
     if (!root) return;
     root.querySelector('.dh-veil')?.remove();
@@ -1691,7 +1830,7 @@
     root.appendChild(veil);
     let hintTimer, hintLevel, hintIndex=0;
     function stopHints(){clearTimeout(hintTimer);veil.remove();}
-    function close(){stopHints();prev?.focus({preventScroll:true});}
+    function close(){stopHints();if(returnToMap)return returnToMap();prev?.focus({preventScroll:true});}
     function showHints(no){
       clearTimeout(hintTimer);
       if(hintLevel!==no){hintLevel=no;hintIndex=0;}
@@ -1736,11 +1875,6 @@
       }
       speak();
     }
-    const tabs=[
-      ['info','玩法','assets/art/ui/book/lens.png'],
-      ['goals','目标','assets/art/ui/book/star.png'],
-      ['route','详情','assets/art/ui/book/map.png']
-    ];
     const symbols={
       lens:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
       star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
@@ -1772,17 +1906,10 @@
         /拍|连击|节奏/.test(label)?'music':/旧物|收集/.test(label)?'lens':
         /击杀|蚊/.test(label)?'bug':'warn');
     }
-    function display(no,view='info'){
+    function display(no){
       const lv=levelOf(no), comm=commissionOf(lv.no), p=getProg(lv.no);
-      const u=levelUnlock(lv.no), tool=TOOLS[lv.defaultTool], idx=ORDER_CHAIN.indexOf(lv.no);
-      const start=Math.max(0,Math.min(idx-1,ORDER_CHAIN.length-3));
+      const u=levelUnlock(lv.no), tool=TOOLS[lv.defaultTool];
       const scene=IMG[lv.bgKey]||IMG[comm.bgKey];
-      const route=ORDER_CHAIN.slice(start,start+3).map(n=>{
-        const item=levelOf(n),locked=progressLocked(n) && !(testAll && n===lv.no),done=getProg(n).clears;
-        const state=locked?'未解锁':done?'已完成':'可接单';
-        return `<button class="route-stop ${locked?'dim':''}" data-route="${n}" aria-pressed="${n===lv.no}" aria-label="第${jobNumber(n)}关 ${item.title} ${state}">
-          <img src="${nightArt[n]}" alt=""><i>${jobNumber(n)}</i><b>${item.title}</b>${icon(locked?'lock':done?'check':'next')}</button>`;
-      }).join('');
       const tips = {
         1:['摇杆移手，按「拍」打蚊子','红环预警吸血，避开孩子的皮肤'],
         2:['装甲蚊要连拍两下','炸弹蚊远离孩子后再拍'],
@@ -1802,65 +1929,35 @@
         16:['听原曲鼓点按「拍」，自动锁定','看清蚊型，分辨单拍、连拍和长按']
       }[no];
       const pages={
-        route:'<div class="route-line">'+route+'</div>',
         goals:'<div class="targets">'+lv.goals.map(g=>`<div>${goalArt(g.label)}<span>${g.label}</span>${icon('star')}</div>`).join('')+'</div>',
         info:'<div class="job-scroll">'+tips.map((text,i)=>`<div class="book-tip">${i?stamp('warn'):badge(lv.defaultTool)}<span>${text}</span></div>`).join('')+'</div>'
       };
-      const speaking=veil.querySelector(".brief-agent");
-      veil.innerHTML=`<div class="job-sheet" data-page="${view}" role="dialog" aria-modal="true" aria-label="委托详情">
-        <div class="job-tabs">${tabs.map(([key,label,src])=>`<button data-tab="${key}" aria-pressed="${key===view}"><img alt="" src="${src}"><span>${label}</span></button>`).join('')}</div>
+      veil.innerHTML=`<div class="job-sheet spread-job" role="dialog" aria-modal="true" aria-label="委托详情">
         <div class="book-leaf">
-          <div class="job-head"><button class="dh-brief-back" aria-label="返回${fromHome?'天台':'委托簿'}">‹ 返回</button><strong>${lv.title}</strong><span>${jobNumber(lv.no)}/${ORDER_CHAIN.length}</span></div>
+          <div class="job-head"><button class="dh-brief-back">‹ ${returnToMap?'地图':fromHome?'天台':'返回'}</button><strong>${lv.title}</strong><span>${jobNumber(lv.no)}/16</span></div>
           <div class="book-photo"><img alt="${comm.name} 第${lv.night}夜" src="${scene}">
-            ${lv.no===5&&view==='info'?'<i class="shelf-risk">玩偶</i><i class="remote-risk">遥控器</i>':''}
+            ${lv.no===5?'<i class="shelf-risk">玩偶</i><i class="remote-risk">遥控器</i>':''}
             <small>${lv.metaL}</small>
+            <div class="archive-links"><button data-profile aria-label="客户档案">${portrait(comm)}</button>${nightBugs(no).map(k=>`<button data-bug="${k}" aria-label="${known(k)?species[k][0]:'未发现'}">${specimen(k)}</button>`).join('')}</div>
           </div>
-          <div class="book-content">${pages[view]}</div>
+          <div class="book-content">${pages.info}</div><div class="goal-page"><strong>守夜目标</strong>${pages.goals}</div>
         <div class="job-actions"><div class="job-tool">${badge(lv.defaultTool)}<div>${tool.name}<small>${toolOwned(lv.defaultTool)?toolBuildText(lv.defaultTool):testAll?'测试借用':'未购入'}</small></div></div>
-        ${view==="route"?`<button class="dh-brief-go seal" ${u.ok?"":"disabled"}><i aria-hidden="true" data-tool="${lv.defaultTool}">${stamp("bug")}${badge(lv.defaultTool)}</i>${!u.ok?"未解锁":p.clears?"再守一夜":"出发"}</button>`:`<button class="brief-next seal" aria-label="${view==="info"?"查看目标":"查看详情"}"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M4 12h30M24 3l10 9-10 9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}</div>
+        <button class="dh-brief-go seal" ${u.ok?"":"disabled"}><i aria-hidden="true" data-tool="${lv.defaultTool}">${stamp("bug")}${badge(lv.defaultTool)}</i>${!u.ok?"未解锁":p.clears?"再守一夜":"出发"}</button></div>
         ${u.ok?"":'<div class="job-lock" tabindex="0">'+u.reqText+'</div>'}
         </div>
         <div class="book-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>`;
-      if(speaking && hintLevel===no)veil.appendChild(speaking);
-      else{
+      {
         const agent=document.createElement('div');
         agent.className='office-cat brief-agent';
         agent.innerHTML='<i class="art-cut"></i><span class="agent-line"></span>';
         veil.appendChild(agent);
         showHints(no);
       }
+      bindArchive(veil,comm);
       veil.querySelector('.dh-brief-back').onclick=close;
-      const nextPage=veil.querySelector('.brief-next');
-      if(nextPage)nextPage.onclick=()=>flip(no,view==='info'?'goals':'route');
-      else veil.querySelector('.dh-brief-go').onclick=()=>{if(u.ok){stopHints();startLevel(lv.no);}};
-      function flip(next,key){
-        if(next===no && key===view)return;
-        const previous=veil.querySelector('.book-leaf:not([inert])');
-        display(next,key);
-        const leaf=veil.querySelector('.book-leaf');
-        if(!leaf.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-        const forward=key===view ? ORDER_CHAIN.indexOf(next)>idx
-          : tabs.findIndex(t=>t[0]===key)>tabs.findIndex(t=>t[0]===view);
-        previous.querySelectorAll('button').forEach(b=>b.disabled=true);
-        previous.setAttribute('inert','');
-        previous.setAttribute('aria-hidden','true');
-        previous.querySelectorAll('[data-route]').forEach(el=>el.removeAttribute('data-route'));
-        leaf.after(previous);
-        const turning=forward ? previous : leaf;
-        turning.style.zIndex='2';
-        const frames=[
-          {transform:'perspective(1400px) rotateY(0deg)',filter:'brightness(1)'},
-          {transform:'perspective(1400px) rotateY(-48deg) skewY(-2deg)',filter:'brightness(.91)',offset:.55},
-          {transform:'perspective(1400px) rotateY(-90deg)',filter:'brightness(.68)'}
-        ];
-        const anim=turning.animate(frames,{duration:440,direction:forward?'normal':'reverse',easing:'ease-in-out'});
-        anim.onfinish=anim.oncancel=()=>{previous.remove();turning.style.zIndex='';};
-      }
-      veil.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(view!==b.dataset.tab)display(lv.no,b.dataset.tab)});
-      veil.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>flip(Number(b.dataset.route),'route'));
+      veil.querySelector('.dh-brief-go').onclick=()=>{if(u.ok){stopHints();startLevel(lv.no);}};
       focusDialog(veil);
-      veil.querySelector(view==='route'?'.route-stop[aria-pressed=true]':'[data-tab][aria-pressed=true]').focus({preventScroll:true});
     }
     veil.onclick=e=>{if(e.target===veil)close();};
     display(lvNo);
@@ -2166,7 +2263,7 @@
       <button class="dh-gear" id="dhGear" aria-label="设置"><img alt="" src="assets/art/ui/home/btn_gear.webp"></button>
       <div id="dhSub" role="status" class="${homeNotice?'notice':''}">${homeNotice}</div>
       <div class="dh-dispatch plank" aria-label="委托簿">
-        <div class="dh-disp-head">${dispatchHead}</div>${dispatchBody}
+        ${tabs(0)}<div class="dh-disp-head">${dispatchHead}</div>${dispatchBody}
       </div>
       <aside class="dh-workshop plank">
         <div class="ws-head"><strong>工具间</strong><span>挑一件看看</span></div>
@@ -2176,6 +2273,10 @@
     </div>`;
     const root = overlay.querySelector('.demoHome');
     mountExterior(root);
+    root.querySelectorAll('.dh-dispatch [data-library]').forEach(b=>b.onclick=()=>{
+      if(+b.dataset.library)library(root,+b.dataset.library);
+      else if(selectedComm){selectedComm='';showHome(null,true)}
+    });
     if (!desk && !selectComm) root.classList.add('outside');
     else if (desk === 'tools') root.classList.add('tool-focus');
     const gear = overlay.querySelector('#dhGear');
@@ -2195,10 +2296,8 @@
       btn.onclick = (e) => {
         e.stopPropagation();
         const scene = commissionOf(btn.dataset.client);
-        const next = scene.nights.find(n => !getProg(n).clears && levelUnlock(n).ok)
-          ?? scene.nights.find(n => !getProg(n).clears)
-          ?? scene.nights[0];
-        openBrief(next);
+        openNightMap(scene);
+
       };
     });
     overlay.querySelectorAll('.ws-btn').forEach(btn => {
@@ -2278,6 +2377,7 @@
     const isBeat = toolKey === 'beat';
     const comm = commissionOf(lv.no);
     window.__homeShowing = false;
+    fresh.clear();
     window.__currentLevel = lv.no;
     window.__currentChapter = lv.no;
     window.__currentTool = toolKey;
@@ -2354,6 +2454,17 @@
     _end(win);
     const lvNo = window.__currentLevel || window.__currentChapter || 1;
     const toolKey = window.__currentTool || 'hand';
+    const first=win && window.__lastStars>0 && !commissionOf(lvNo).nights.some(n=>getProg(n).clears);
+    const panel=document.querySelector('body > .result2');
+    if(panel && (first||fresh.size)){
+      const note=document.createElement('div');
+      note.className='archive-toast';
+      note.setAttribute('role','status');
+      note.textContent=[first?'客户档案已更新':'',fresh.size?'图鉴新收录 · '+[...fresh].map(k=>species[k][0]).join('、'):''].filter(Boolean).join('　');
+      panel.append(note);
+      setTimeout(()=>note.remove(),3600);
+    }
+    fresh.clear();
     if (win && window.__lastStars > 0) {
       const p = getProg(lvNo);
       p.stars = Math.max(p.stars || 0, window.__lastStars);

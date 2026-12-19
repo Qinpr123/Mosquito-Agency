@@ -437,6 +437,7 @@ function updateObstacleTrip(e,dt,spd){
 function spawnMosquito(waveIdx,plan){
   const w=plan[waveIdx];
   const rawT=(w.seq&&w.seq.length)?w.seq[Math.min(Math.max(0,waveSpawned-1),w.seq.length-1)]:pickType(w.mix);
+  window.recordNightBug?.(rawT);
   const attacker=rawT===11;
   const t=attacker?1:rawT;
   if(t===6){spawnCluster(waveIdx,plan,w);return;}

@@ -1119,7 +1119,7 @@
     // 入场、声波预警、汇聚、漏拍判定
     for (const ph of phrases) {
       if (ph.status === 'done' || ph.status === 'failed') continue;
-      if (!ph.hinted && T >= ph.appearT) { ph.hinted = true; hintFor(ph); }
+      if (!ph.hinted && T >= ph.appearT) { ph.hinted = true; window.recordNightBug?.(ph.type); hintFor(ph); }
       if (!ph.warned && T >= ph.gatherT - 0.05) { ph.warned = true; emitSonar(ph); }
       if (!ph.snapped && T >= ph.snapT) {
         ph.snapped = true;
