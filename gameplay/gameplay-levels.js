@@ -1991,7 +1991,7 @@
     ['音乐人',78,36,'录音棚的灯还亮着，窗外已经升起月亮。','看准收缩环，跟着鼓点落拍。']
   ];
   const species={
-    decoy:['伪装蚊','assets/art/mosquitoes/house/house_big.webp','停在陈设上的假蚊，打错会惊动客户。','先观察它是否移动，射击时用瞄准镜辨认。'],
+    decoy:['伪装蚊','assets/art/mosquitoes/house/house_big.webp','停在陈设上的假蚊，打错会惊动客户。','钩爪避开静止目标，开镜留意禁拍标志。'],
     tiny:['极细小蚊','assets/art/mosquitoes/house/house_big.webp','裸眼只能看见一个小点。','按住瞄准键放大，确认轮廓再开火。'],
     house:['家蚊','assets/art/mosquitoes/house/house_big.webp','飞得慢，路线比较直。','等它进入出手范围，再对准落点。'],
     flower:['花蚊','assets/art/mosquitoes/flower/flower_big.webp','飞得快，喜欢左右变向。','等它短暂停住，别追着尾巴拍。'],
@@ -2395,6 +2395,39 @@
       </div>
       <button class="office-cat"><i class="art-cut"></i><span>可以翻新啦！</span></button>
       <aside class="news-slip"><div class="news-head"><b>小城晚报</b><small>夜班快讯</small></div><div class="news-lead"></div></aside>`;
+    const newsLink=home.querySelector('.news-slip');
+    newsLink.setAttribute('role','button');
+    newsLink.tabIndex=0;
+    newsLink.setAttribute('aria-label','展开小城晚报');
+    newsLink.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();newsLink.click()}
+    };
+    newsLink.onclick=()=>{
+      if(root.querySelector('.dh-veil'))return;
+      root.scrollTop=0;
+      const veil=document.createElement('div');
+      veil.className='dh-veil call-veil news-veil';
+      const done=nights.filter(n=>getProg(n).clears).length;
+      const lv=progressLocked(current.no)?task||levelOf(1):current;
+      const caption=commissionOf(lv.no).name;
+      const item=nightBugs(lv.no).find(k=>known(k)&&k!=='house')||nightBugs(lv.no).find(known);
+      const column=done>=15?'天台的唱针又落下了。街坊说，今夜连路灯都在打拍子。':
+        done>=7?'河边钓客挂起了马灯。听说水里那条大鱼，专挑人打盹的时候上钩。':
+        done>=2?'隔壁的电视关了，沙发上还有一点响动。遥控器又被谁压住了？':
+        '老巷的小夜灯亮了。居民托人带话，经过窗前请把脚步放轻。';
+      veil.innerHTML=`<div class="night-paper" role="dialog" aria-modal="true" aria-label="小城晚报">
+        <div class="edition-line"><span>夜班特刊　第 ${String(done+1).padStart(2,'0')} 期</span><strong>小城晚报</strong><button class="dh-brief-back">收起 ×</button></div>
+        <div class="edition-grid"><article><img alt="" src="${IMG[lv.bgKey]}"><b>今夜头条　${caption}</b><p>${callNotes[lv.no]||lv.title}</p>
+        <b>街坊短讯</b><p>${column}</p></article><article>
+        <b>蚊情预报</b><p>${item?species[item][0]+'　'+species[item][2]+species[item][3]:'暂未收录本区蚊种，守夜时留意红圈。'}</p>
+        <b>事务所公告</b><p>已守 ${done} / ${nights.length} 夜　声望 ${repNow()}</p>
+        <div class="record-press"><i style="--turn:${relicCount()*120}deg"></i><div>唱片碎片　${relicCount()} / 3<br>${relicAll()?'唱片已拼好':'在停电的屋里找找看'}</div></div>
+        </article></div></div>`;
+      const close=()=>{veil.remove();newsLink.focus({preventScroll:true})};
+      veil.querySelector('button').onclick=close;
+      veil.onclick=e=>{if(e.target===veil)close()};
+      root.append(veil);focusDialog(veil);
+    };
     function renderNight() {
       const lv = current, client = commissionOf(lv.no), index = nights.indexOf(lv.no);
       const first = Math.max(0, Math.min(index - 2, nights.length - 5));

@@ -1591,10 +1591,14 @@
           // 开镜辨识：伪装蚊外画一圈静止虚线圈 + 白描边，提示别打（静止不动）
           x.save();
           x.globalAlpha = 0.8;
+          x.fillStyle='#402518';x.beginPath();x.arc(p.x+16,p.y-16,8,0,7);x.fill();
+          x.strokeStyle='#ffcd83';x.lineWidth=2;
+          x.beginPath();x.arc(p.x+16,p.y-16,7,0,7);x.moveTo(p.x+11,p.y-21);x.lineTo(p.x+21,p.y-11);x.stroke();
           x.strokeStyle = '#ffcf8a'; x.lineWidth = 1.4; x.setLineDash([3, 3]);
           x.beginPath(); x.arc(p.x, p.y, 22, 0, 7); x.stroke(); x.setLineDash([]);
           x.restore();
         }
+        if (isTiny(e))drawBracket(p.x,p.y,'#c3fff3',12);
         if (e._foundT > 0) drawBracket(p.x, p.y, isToy(e) ? '#ffd9a0' : '#9df3e6', 24);
       } else {
         if (isAttacking(e)) continue;

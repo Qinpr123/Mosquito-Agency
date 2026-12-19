@@ -223,10 +223,10 @@
           : isLiving
             ? statCell(ICONS.wrong, '噪音触发', noiseHits, noiseHits > 0 ? 'bad' : 'good')
             : hiddenTotal > 0
-              ? statCell(ICONS.combo, '旧物', hiddenFound + '/' + hiddenTotal, hiddenFound >= hiddenTotal ? 'good' : 'bad')
+              ? statCell(ICONS.combo, '唱片碎片', hiddenFound + '/' + hiddenTotal, hiddenFound >= hiddenTotal ? 'good' : 'bad')
               : statCell(ICONS.wrong, '误伤', wrong, wrong > 0 ? 'bad' : 'good')) +
         (showLivingRelic
-          ? statCell(ICONS.combo, '旧物', hiddenFound + '/' + hiddenTotal, hiddenFound >= hiddenTotal ? 'good' : 'bad')
+          ? statCell(ICONS.combo, '唱片碎片', hiddenFound + '/' + hiddenTotal, hiddenFound >= hiddenTotal ? 'good' : 'bad')
           : '') +
         (isBlackout
           ? statCell(ICONS.combo, '限时剩余', Math.ceil(timeLeft) + 's', timeLeft >= 15 ? 'good' : 'bad')
@@ -251,8 +251,8 @@
         const relicAll = typeof window.__relicAll === 'function' && window.__relicAll();
         const relicN = typeof window.__relicCount === 'function' ? window.__relicCount() : hiddenFound;
         unlockTxt = relicAll
-          ? '回访委托完成 · 旧物 3/3 拼成新工具「节拍诱蚊盒」，天台录音棚的音乐人发来了委托'
-          : '回访委托完成 · 本局旧物 ' + hiddenFound + '/' + hiddenTotal + ' · 永久旧物 ' + relicN + '/3（停电夜与回访夜集齐拼成「节拍诱蚊盒」）';
+          ? '回访委托完成 · 唱片碎片 3/3 拼成新工具「节拍诱蚊盒」，天台录音棚的音乐人发来了委托'
+          : '回访委托完成 · 本局唱片碎片 ' + hiddenFound + '/' + hiddenTotal + ' · 永久唱片碎片 ' + relicN + '/3（停电夜与回访夜集齐拼成「节拍诱蚊盒」）';
       } else if (isMusic) {
         unlockTxt = '音乐人委托完结 · 天台录音棚的安眠夜告一段落，可回事务所工具间点亮「节拍诱蚊盒」技能树或复玩任意夜晚';
       } else {
@@ -356,6 +356,19 @@
     const panel = ov.querySelector('.result2');
     if (!panel) return;
     document.body.appendChild(panel);
+    if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+      const counters=Array.from(panel.querySelectorAll('.rr-num:not(.pen)')).map(el=>({el,value:Number(el.textContent),end:el.textContent}));
+      const start=performance.now();
+      function countUp(now){
+        if(!panel.isConnected)return;
+        const fraction=Math.min(1,Math.max(0,(now-start)/680));
+        for(const {el,value,end} of counters){
+          if(Number.isFinite(value))el.textContent=fraction===1?end:signed(Math.round(value*(1-(1-fraction)**3)));
+        }
+        if(fraction<1)requestAnimationFrame(countUp);
+      }
+      requestAnimationFrame(countUp);
+    }
 
     function syncPanel() {
       try {
