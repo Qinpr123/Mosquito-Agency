@@ -3,9 +3,9 @@
 (function () {
   const W = 960, H = 540;
   const SRCS = {
-    livingroom: 'local-assets/masks/livingroom.svg',
-    river: 'local-assets/masks/river.png',
-    music: 'local-assets/masks/music.svg',
+    livingroom: 'assets/art/masks/livingroom.svg',
+    river: 'assets/art/masks/river.png',
+    music: 'assets/art/masks/music.svg',
     init: 'assets/art/scenes/01-bedroom/skin_mask_init.webp',
     leg: 'assets/art/scenes/01-bedroom/skin_mask_leg.webp',
   };

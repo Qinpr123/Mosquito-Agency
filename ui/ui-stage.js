@@ -384,8 +384,8 @@
       'assets/art/ui/result/ic_home.webp',
       'assets/art/ui/card/card_panel_wide.webp',
       'assets/art/scenes/01-bedroom/skin_mask_init.webp',
-      'local-assets/music-scene.webp',
-      'local-assets/music-customer.webp',
+      'assets/art/ui/pass06/music-scene.webp',
+      'assets/art/customers/cust6_musician/customer_close.webp',
     ];
     let loaded = 0;
     const count = () => {

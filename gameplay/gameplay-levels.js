@@ -785,7 +785,7 @@
       skin: { x: 800, y: 322, r: 38 },
       arm: { x: 760, y: 372, r: 24 },
       beatData: {
-        audio: '音游关卡/曲目1裁剪.MP3', audioCue: 0.067,
+        audio: 'assets/audio/beat/1_Half_Past_Moonrise.mp3', audioCue: 0.067,
         waves: [
           { name: 'intro · 单拍', theme: 'intro', devices: 1, bpm: 90, startBeat: 0, beats: 8, energy: 0.32, phrases: [ { t: 'single', b: 1, d: 0 }, { t: 'single', b: 3, d: 0 }, { t: 'single', b: 5, d: 0 }, { t: 'flower', b: 7, d: 0 } ] },
           { name: '渐入', theme: 'verse', devices: 2, bpm: 90, startBeat: 8, beats: 15, energy: 0.6, phrases: [ { t: 'flower', b: 1.5, d: 0 }, { t: 'flower', b: 3.5, d: 1 }, { t: 'flower', b: 5.5, d: 0 }, { t: 'flower', b: 7.5, d: 1 }, { t: 'flower', b: 9.5, d: 0 }, { t: 'armor', b: 12, d: 0 } ] },
@@ -816,22 +816,23 @@
       short: '左耳右耳',
       tool: '节拍诱蚊盒',
       toolHtml: BEAT_ICON,
-      desc: '音乐人的第二夜：沙发靠背亮起第二台诱蚊盒，双轨一左一右。这一夜先把「变位」练熟——单蚊在两台装置间轮流亮起，推摇杆切到亮起的那台再按「拍」，跟着节奏左右应答；稳住之后再叠加装甲二连。全程只有单蚊、装甲两种，单蚊一拍一下，装甲蚊连拍两下，段落内顺序固定，不临时换花样。',
-      metaL: '三乐段 · 90 BPM',
-      metaR: '双轨变位 / 装甲二连',
-      intro: '天台录音棚第2夜：双轨间练变位，再叠装甲二连，90 BPM',
-      brief: ['推摇杆切到亮起的那台装置，再按「拍」——先练左右应答的变位', '装甲蚊连拍两下「咚 · 咚」；单蚊一拍一下', '别在老装置上多拍：拍错装置、抢拍、漏拍都会扣睡眠'],
+      desc: '音乐人的第二夜：先由三台诱蚊盒从左到右轮着亮，用花蚊与装甲二连练左右变位；随后收回到两台，混入分裂、群聚与单蚊的变位应答，全程 89 BPM。分裂蚊一拍打中会裂成两只飞到另一台，盯住补拍；群聚蚊一拍连按四下。',
+      metaL: '四乐段 · 89 BPM',
+      metaR: '三台变位 / 分裂·群聚',
+      intro: '天台录音棚第2夜：三台练变位，段落收束后再叠分裂与群聚，89 BPM',
+      brief: ['推摇杆切到亮起的那台装置，再按「拍」——三台时从左往右轮换', '装甲蚊连拍两下「咚 · 咚」；分裂蚊一拍后裂成两只飞到另一台，追着补拍', '群聚蚊一拍连按四下；拍错装置、抢拍、漏拍都会扣睡眠'],
       bgKey: 'music',
       mask: 'music',
       maskActive: true,
       skin: { x: 800, y: 322, r: 38 },
       arm: { x: 760, y: 372, r: 24 },
       beatData: {
-        audio: '音游关卡/曲目2 删减.MP3', audioCue: 0.116,
+        audio: 'assets/audio/beat/2_Late_Session_Shuffle.mp3', audioCue: 0.116,
         waves: [
-          { name: 'intro · 变位', theme: 'intro', devices: 2, bpm: 90, startBeat: 0, beats: 24, energy: 0.32, phrases: [{ t: 'single', b: 0, d: 0 }, { t: 'single', b: 2, d: 1 }, { t: 'single', b: 4, d: 0 }, { t: 'single', b: 6, d: 1 }, { t: 'single', b: 8, d: 0 }, { t: 'single', b: 10, d: 1 }, { t: 'single', b: 12, d: 0 }, { t: 'single', b: 14, d: 1 }, { t: 'single', b: 16, d: 0 }, { t: 'single', b: 18, d: 1 }, { t: 'single', b: 19, d: 0 }, { t: 'single', b: 21, d: 1 }] },
-          { name: 'verse · 变位与装甲', theme: 'verse', devices: 2, bpm: 90, startBeat: 24, beats: 72, energy: 0.55, phrases: [{ t: 'single', b: 0, d: 0 }, { t: 'armor', b: 2, d: 1 }, { t: 'single', b: 5, d: 0 }, { t: 'single', b: 6, d: 1 }, { t: 'single', b: 8, d: 0 }, { t: 'armor', b: 10, d: 1 }, { t: 'single', b: 13, d: 0 }, { t: 'single', b: 14, d: 1 }, { t: 'single', b: 16, d: 0 }, { t: 'armor', b: 18, d: 1 }, { t: 'single', b: 21, d: 0 }, { t: 'single', b: 22, d: 1 }, { t: 'single', b: 24, d: 0 }, { t: 'armor', b: 26, d: 1 }, { t: 'single', b: 29, d: 0 }, { t: 'single', b: 30, d: 1 }, { t: 'single', b: 32, d: 0 }, { t: 'armor', b: 34, d: 1 }, { t: 'single', b: 37, d: 0 }, { t: 'single', b: 38, d: 1 }, { t: 'single', b: 40, d: 0 }, { t: 'armor', b: 42, d: 1 }, { t: 'single', b: 45, d: 0 }, { t: 'single', b: 46, d: 1 }, { t: 'single', b: 48, d: 0 }, { t: 'armor', b: 50, d: 1 }, { t: 'single', b: 53, d: 0 }, { t: 'single', b: 54, d: 1 }, { t: 'single', b: 56, d: 0 }, { t: 'armor', b: 58, d: 1 }, { t: 'single', b: 61, d: 0 }, { t: 'single', b: 62, d: 1 }, { t: 'single', b: 64, d: 0 }, { t: 'armor', b: 66, d: 1 }, { t: 'single', b: 69, d: 0 }, { t: 'single', b: 70.5, d: 1 }] },
-          { name: 'chorus · 加密', theme: 'drop', devices: 2, bpm: 90, startBeat: 96, beats: 44, energy: 0.8, phrases: [{ t: 'single', b: 0, d: 0 }, { t: 'single', b: 1, d: 1 }, { t: 'armor', b: 3, d: 0 }, { t: 'single', b: 5, d: 1 }, { t: 'armor', b: 6, d: 0 }, { t: 'single', b: 8, d: 0 }, { t: 'single', b: 9, d: 1 }, { t: 'armor', b: 11, d: 0 }, { t: 'single', b: 13, d: 1 }, { t: 'armor', b: 14, d: 0 }, { t: 'single', b: 16, d: 0 }, { t: 'single', b: 17, d: 1 }, { t: 'armor', b: 19, d: 0 }, { t: 'single', b: 21, d: 1 }, { t: 'armor', b: 22, d: 0 }, { t: 'single', b: 24, d: 0 }, { t: 'single', b: 25, d: 1 }, { t: 'armor', b: 27, d: 0 }, { t: 'single', b: 29, d: 1 }, { t: 'armor', b: 30, d: 0 }, { t: 'single', b: 32, d: 0 }, { t: 'single', b: 33, d: 1 }, { t: 'armor', b: 35, d: 0 }, { t: 'single', b: 37, d: 1 }, { t: 'armor', b: 37.5, d: 0 }, { t: 'single', b: 40, d: 0 }, { t: 'single', b: 41, d: 1 }] },
+          { name: 'intro · 变位', theme: 'intro', devices: 3, bpm: 89.1, startBeat: 0, beats: 24, energy: 0.32, phrases: [{ t: 'armor', b: 1, d: 0 }, { t: 'armor', b: 3, d: 1 }, { t: 'armor', b: 5, d: 2 }, { t: 'armor', b: 7, d: 0 }, { t: 'flower', b: 8, d: 1 }, { t: 'armor', b: 9, d: 1 }, { t: 'flower', b: 10, d: 2 }, { t: 'armor', b: 11, d: 2 }, { t: 'flower', b: 12, d: 0 }, { t: 'armor', b: 13, d: 0 }, { t: 'flower', b: 14, d: 1 }, { t: 'armor', b: 15, d: 1 }, { t: 'flower', b: 16, d: 2 }, { t: 'armor', b: 17, d: 2 }, { t: 'flower', b: 18, d: 0 }, { t: 'armor', b: 19, d: 0 }] },
+          { name: 'verse · 变位与装甲', theme: 'verse', devices: 2, bpm: 89.1, startBeat: 24, beats: 32, energy: 0.55, phrases: [{ t: 'split', b: 0, d: 0, to: 1 }, { t: 'single', b: 2, d: 0 }, { t: 'cluster', b: 3, d: 0, n: 4 }, { t: 'split', b: 4, d: 0, to: 1 }, { t: 'split', b: 6, d: 0, to: 1 }, { t: 'armor', b: 8, d: 0 }, { t: 'single', b: 9, d: 0 }, { t: 'single', b: 10, d: 1 }, { t: 'single', b: 11, d: 1 }, { t: 'split', b: 12, d: 0, to: 1 }, { t: 'split', b: 14, d: 0, to: 1 }, { t: 'armor', b: 16, d: 0 }, { t: 'single', b: 17, d: 0 }, { t: 'single', b: 18, d: 1 }, { t: 'single', b: 19, d: 1 }, { t: 'single', b: 20, d: 0 }, { t: 'single', b: 21, d: 0 }, { t: 'single', b: 22, d: 1 }, { t: 'cluster', b: 23, d: 1, n: 4 }, { t: 'armor', b: 24, d: 0 }, { t: 'single', b: 25, d: 0 }, { t: 'armor', b: 26, d: 1 }, { t: 'cluster', b: 27, d: 1, n: 4 }, { t: 'armor', b: 28, d: 0 }, { t: 'single', b: 29, d: 0 }, { t: 'single', b: 30, d: 1 }, { t: 'cluster', b: 31, d: 1, n: 4 }] },
+          { name: '新段落', theme: 'verse', devices: 2, bpm: 89.1, startBeat: 56, beats: 25, energy: 0.6, phrases: [] },
+          { name: '新段落', theme: 'verse', devices: 2, bpm: 89.1, startBeat: 81, beats: 64, energy: 0.6, phrases: [] },
         ],
       },
       goals: [
@@ -866,7 +867,7 @@
       skin: { x: 800, y: 322, r: 38 },
       arm: { x: 760, y: 372, r: 24 },
       beatData: {
-        audio: '音游关卡/3_Tumbao_Crossing.mp3', audioCue: 0.105,
+        audio: 'assets/audio/beat/3_Tumbao_Crossing.mp3', audioCue: 0.105,
         waves: [
           { name: 'intro · 三台轮转', theme: 'intro', devices: 3, bpm: 105, startBeat: 0, beats: 64, energy: 0.35, phrases: [{ t: 'single', b: 0, d: 0 }, { t: 'single', b: 1.5, d: 1 }, { t: 'armor', b: 4, d: 2 }, { t: 'single', b: 5.5, d: 0 }, { t: 'single', b: 8, d: 1 }, { t: 'single', b: 10, d: 2 }, { t: 'armor', b: 12, d: 0 }, { t: 'single', b: 14, d: 1 }, { t: 'single', b: 16, d: 2 }, { t: 'single', b: 17.5, d: 0 }, { t: 'armor', b: 20, d: 1 }, { t: 'single', b: 22, d: 2 }, { t: 'single', b: 24, d: 0 }, { t: 'single', b: 26, d: 1 }, { t: 'armor', b: 28, d: 2 }, { t: 'single', b: 30, d: 0 }, { t: 'single', b: 32, d: 1 }, { t: 'single', b: 34, d: 2 }, { t: 'armor', b: 36, d: 0 }, { t: 'single', b: 38, d: 1 }, { t: 'single', b: 40, d: 2 }, { t: 'single', b: 42, d: 0 }, { t: 'armor', b: 44, d: 1 }, { t: 'single', b: 46, d: 2 }, { t: 'single', b: 48, d: 0 }, { t: 'single', b: 50, d: 1 }, { t: 'armor', b: 52, d: 2 }, { t: 'single', b: 54, d: 0 }, { t: 'single', b: 56, d: 1 }, { t: 'single', b: 58, d: 2 }, { t: 'armor', b: 60, d: 0 }, { t: 'single', b: 62, d: 1 }] },
           { name: 'verse · 连线整排', theme: 'verse', devices: 3, bpm: 105, startBeat: 64, beats: 52, energy: 0.55, phrases: [{ t: 'line', b: 0, d: 0, n: 4 }, { t: 'single', b: 5, d: 1 }, { t: 'line', b: 8, d: 2, n: 4 }, { t: 'single', b: 13, d: 0 }, { t: 'line', b: 16, d: 1, n: 4 }, { t: 'single', b: 21, d: 2 }, { t: 'line', b: 24, d: 0, n: 4 }, { t: 'single', b: 29, d: 1 }, { t: 'line', b: 32, d: 2, n: 4 }, { t: 'single', b: 37, d: 0 }, { t: 'line', b: 40, d: 1, n: 4 }, { t: 'single', b: 45, d: 2 }, { t: 'line', b: 48, d: 0, n: 4 }] },
@@ -907,7 +908,7 @@
       skin: { x: 800, y: 322, r: 38 },
       arm: { x: 760, y: 372, r: 24 },
       beatData: {
-        audio: '音游关卡/4_The_Midnight_Corte.mp3', audioCue: 0.5,
+        audio: 'assets/audio/beat/4_The_Midnight_Corte.mp3', audioCue: 0.5,
         waves: [
           { name: 'intro · 长按入门', theme: 'break', devices: 2, bpm: 100, startBeat: 0, beats: 32, energy: 0.3, phrases: [{ t: 'hold', b: 0, d: 0, hold: 2 }, { t: 'single', b: 4, d: 1 }, { t: 'hold', b: 8, d: 0, hold: 2 }, { t: 'single', b: 12, d: 1 }, { t: 'hold', b: 16, d: 0, hold: 2 }, { t: 'single', b: 20, d: 1 }, { t: 'hold', b: 24, d: 0, hold: 2 }, { t: 'single', b: 28, d: 1 }] },
           { name: 'verse · 三角动机', theme: 'verse', devices: 3, bpm: 100, startBeat: 32, beats: 80, energy: 0.58, phrases: [{ t: 'single', b: 0, d: 0 }, { t: 'armor', b: 2, d: 1 }, { t: 'hold', b: 4, d: 2, hold: 2 }, { t: 'single', b: 6.5, d: 0 }, { t: 'single', b: 8, d: 1 }, { t: 'armor', b: 10, d: 2 }, { t: 'hold', b: 12, d: 0, hold: 2 }, { t: 'single', b: 14.5, d: 1 }, { t: 'single', b: 16, d: 2 }, { t: 'armor', b: 18, d: 0 }, { t: 'hold', b: 20, d: 1, hold: 2 }, { t: 'single', b: 22.5, d: 2 }, { t: 'single', b: 24, d: 0 }, { t: 'armor', b: 26, d: 1 }, { t: 'hold', b: 28, d: 2, hold: 2 }, { t: 'single', b: 30.5, d: 0 }, { t: 'single', b: 32, d: 1 }, { t: 'armor', b: 34, d: 2 }, { t: 'hold', b: 36, d: 0, hold: 2 }, { t: 'single', b: 38.5, d: 1 }, { t: 'single', b: 40, d: 2 }, { t: 'armor', b: 42, d: 0 }, { t: 'hold', b: 44, d: 1, hold: 2 }, { t: 'single', b: 46.5, d: 2 }, { t: 'single', b: 48, d: 0 }, { t: 'armor', b: 50, d: 1 }, { t: 'hold', b: 52, d: 2, hold: 2 }, { t: 'single', b: 55.5, d: 0 }, { t: 'single', b: 56, d: 1 }, { t: 'armor', b: 58, d: 2 }, { t: 'hold', b: 60, d: 0, hold: 2 }, { t: 'single', b: 62, d: 1 }, { t: 'single', b: 64, d: 2 }, { t: 'armor', b: 66, d: 0 }, { t: 'hold', b: 68, d: 1, hold: 2 }, { t: 'single', b: 71, d: 2 }, { t: 'single', b: 72, d: 0 }, { t: 'armor', b: 74, d: 1 }, { t: 'hold', b: 76, d: 2, hold: 2 }, { t: 'single', b: 78, d: 0 }] },
@@ -948,7 +949,7 @@
       skin: { x: 800, y: 322, r: 38 },
       arm: { x: 760, y: 372, r: 24 },
       beatData: {
-        audio: '音游关卡/5_Before_the_First_Light.mp3',
+        audio: 'assets/audio/beat/5_Before_the_First_Light.mp3',
         audioCue: 2.624,
         waves: [
           { name: '前奏 · 入夜', theme: 'intro', devices: 1, bpm: 103.36, startBeat: 0, beats: 28, energy: 0.22, phrases: [
@@ -1101,7 +1102,7 @@
       name: '天台录音棚',
       title: '天台音乐人的节拍委托',
       bgKey: 'music',
-      desc: '集齐三块唱片碎片拼成一张唱片后点亮的新委托人：天台录音棚的音乐人只有听着节拍才能入睡。唱片放出的声波把蚊子从夜空引进录音棚，蚊群从夜空飞入、绕盒盘旋，临近拍点沿螺旋收拢；推摇杆在装置间选位、目标圈亮起时按「拍」，目标环与指示游标会告诉你何时该拍：单蚊一拍、装甲蚊二连「咚·咚」、分裂蚊拍一下后飞向另一台再跟拍两下、群聚蚊三连「哒哒哒」逐只吞掉、连线蚊四连拍沿排吞噬、长按蚊按住蓄满；拍错装置、漏拍、断按会有蚊子扑向音乐人。共五夜：第 1 夜「天台试音」混音台单台 90 BPM 的三种基础动机；第 2 夜「左耳右耳」90 BPM 双轨应答与分裂蚊；第 3 夜「星光成串」连线蚊登场，105 BPM 升到三台齐奏；第 4 夜「屏住呼吸」长按蚊与各蚊型完整动机，100 BPM 三台齐奏；第 5 夜「天亮以前」改用整首真实曲目《Before the First Light》：约 163 秒、103 BPM、六段（前奏·入夜→星浪·主歌→断拍·呼吸→霓虹·高潮→云隙·留白→蓄势·终曲），按真实鼓点逐拍落谱（71 处动机），同一种鼓点固定对应同一种蚊型：孤立底鼓=家蚊、同拍二连=装甲、三/四连八分=群聚、整小节均匀下拍=连线、低音厚长重音=炸弹（按住）、个别单拍=花蚊（摆荡）；只有旋律与沙锤、没有鼓点的安静段落不出蚊。关闭合成命中音只留原曲，舞台夜色、灯光、均衡器、镜头摇摆与烟花随乐段切换。',
+      desc: '集齐三块唱片碎片拼成一张唱片后点亮的新委托人：天台录音棚的音乐人只有听着节拍才能入睡。唱片放出的声波把蚊子从夜空引进录音棚，蚊群从夜空飞入、绕盒盘旋，临近拍点沿螺旋收拢；推摇杆在装置间选位、目标圈亮起时按「拍」，目标环与指示游标会告诉你何时该拍：单蚊一拍、装甲蚊二连「咚·咚」、分裂蚊拍一下后飞向另一台再跟拍两下、群聚蚊三连「哒哒哒」逐只吞掉、连线蚊四连拍沿排吞噬、长按蚊按住蓄满；拍错装置、漏拍、断按会有蚊子扑向音乐人。共五夜：第 1 夜「天台试音」混音台单台 90 BPM 的三种基础动机；第 2 夜「左耳右耳」89 BPM 三台变位与分裂·群聚；第 3 夜「星光成串」连线蚊登场，105 BPM 升到三台齐奏；第 4 夜「屏住呼吸」长按蚊与各蚊型完整动机，100 BPM 三台齐奏；第 5 夜「天亮以前」改用整首真实曲目《Before the First Light》：约 163 秒、103 BPM、六段（前奏·入夜→星浪·主歌→断拍·呼吸→霓虹·高潮→云隙·留白→蓄势·终曲），按真实鼓点逐拍落谱（71 处动机），同一种鼓点固定对应同一种蚊型：孤立底鼓=家蚊、同拍二连=装甲、三/四连八分=群聚、整小节均匀下拍=连线、低音厚长重音=炸弹（按住）、个别单拍=花蚊（摆荡）；只有旋律与沙锤、没有鼓点的安静段落不出蚊。关闭合成命中音只留原曲，舞台夜色、灯光、均衡器、镜头摇摆与烟花随乐段切换。',
       nights: [12, 13, 14, 15, 16],
     },
   ];
@@ -1609,10 +1610,10 @@
   const nightProps={};
   for(const [key,url] of Object.entries({
     小熊玩偶:'assets/art/ui/pass07/bear.webp',兔子玩偶:'assets/art/ui/pass07/rabbit.webp',小鸭玩偶:'assets/art/ui/pass07/duck.webp',
-    马灯:'local-assets/night/lantern.webp',水瓶:'local-assets/night/bottle.webp',
-    收音机:'local-assets/night/radio.webp',遥控器:'local-assets/night/remote.webp',
-    纸箱:'local-assets/night/parcel.webp',旧杂志:'local-assets/night/magazines.webp',
-    汽水罐:'local-assets/night/soda.webp',靠垫:'local-assets/night/cushion.webp'
+    马灯:'assets/art/props/night/lantern.webp',水瓶:'assets/art/props/night/bottle.webp',
+    收音机:'assets/art/props/night/radio.webp',遥控器:'assets/art/props/night/remote.webp',
+    纸箱:'assets/art/props/night/parcel.webp',旧杂志:'assets/art/props/night/magazines.webp',
+    汽水罐:'assets/art/props/night/soda.webp',靠垫:'assets/art/props/night/cushion.webp'
   })){
     const image=new Image();image.src=url;nightProps[key]=image;
   }
@@ -1834,7 +1835,7 @@
   function portraitFor(comm) {
     if (comm.id === 'river') return 'assets/art/customers/cust5_angler/customer_close.webp';
     if (comm.id === 'livingroom') return 'assets/art/customers/cust3_student/customer_close.webp';
-    if (comm.id === 'music') return 'local-assets/music-customer.webp';
+    if (comm.id === 'music') return 'assets/art/customers/cust6_musician/customer_close.webp';
     return 'assets/art/customers/01-child/customer_close.webp';
   }
   // 委托簿以客户为入口，关卡编号按实际路线显示。

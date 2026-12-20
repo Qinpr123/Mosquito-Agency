@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 666 346" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="copper" x2=".6" y2="1"><stop stop-color="#ffe2a2"/><stop offset=".13" stop-color="#ad754e"/><stop offset=".43" stop-color="#85543d"/><stop offset="1" stop-color="#452826"/></linearGradient>
+ <g id="bolt"><circle r="3.4" fill="#422421"/><circle r="2.6" fill="url(#copper)"/><path d="M-1.7 1.5L1.7 -1.5" stroke="#4b2920"/></g>
+ <g id="edge"><path fill="url(#copper)" stroke="#472c26" stroke-width="1.4" d="M2 43V18Q2 2 18 2H43L40 12H22Q12 12 12 22V40Z"/>
+ <path fill="none" stroke="#f2c28c" stroke-width=".8" d="M4 38V18Q4 4 18 4H41"/><use href="#bolt" x="9" y="10"/><use href="#bolt" x="32" y="7"/><use href="#bolt" x="7" y="32"/></g>
+</defs>
+<rect x="6" y="6" rx="13" width="654" height="334" stroke="#93cbd9" stroke-opacity=".6" fill="none"/>
+<rect x="11" y="11" rx="11" width="644" height="324" stroke="#ffcb77" stroke-opacity=".6" stroke-dasharray="4 3" fill="none"/>
+<use href="#edge"/><use href="#edge" transform="translate(666 0) scale(-1 1)"/><use href="#edge" transform="translate(0 346) scale(1 -1)"/><use href="#edge" transform="translate(666 346) scale(-1 -1)"/>
+</svg>
