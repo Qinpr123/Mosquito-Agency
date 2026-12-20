@@ -56,7 +56,7 @@
     },
     beat: {
       key: 'beat', name: '节拍诱蚊盒', short: '诱蚊盒', icon: BEAT_ICON,
-      desc: '集齐唱片碎片解锁的音律诱蚊装置：摇杆/方向键在装置间选位，选中装置的目标圈亮起时按「拍」；各蚊型对应固定节奏动机，踩准拍点把蚊子吞掉。拍错装置、错拍、漏拍会吵醒听节拍入睡的音乐人。',
+      desc: '在工具间购入的音律诱蚊装置：摇杆/方向键在装置间选位，选中装置的目标圈亮起时按「拍」；各蚊型对应固定节奏动机，踩准拍点把蚊子吞掉。拍错装置、错拍、漏拍会吵醒听节拍入睡的音乐人。',
       how: '摇杆选位 · 拍键落拍',
     },
   };
@@ -177,7 +177,7 @@
       ],
     },
     beat: {
-      purchase: 0,
+      purchase: 70,
       branches: [
         {
           id: 'timing', short: '节拍容错', name: '节拍容错', desc: '放宽完美/合格判定窗口，拍得更随意也不易吵醒音乐人',
@@ -436,11 +436,11 @@
       short: '全城熄灯',
       tool: '夜视蚊枪',
       toolHtml: GUN_ICON,
-      desc: '停电客厅一片漆黑：90 秒清光 14 只暗处小蚊。裸眼只能靠小范围夜视轮廓和声纹摸索，戳中玩具蚊会报警扣睡眠；点准星键开镜才能看清蚊种、辨真假蚊、也才看得见极细小蚊——但开镜持续耗能、视野收窄，看不清有没有蚊子在攻击。开镜与射击共用一条能量：杀真蚊回能，打空不但不划算还会惊飞附近蚊子；能量打空要强制充能一会儿。末波会来一只要补枪的装甲蚊和 1 只带红环声纹的攻击型花蚊。炸弹蚊离客户远打爆会照亮更大一片暗处、并把附近蚊子短暂吸引过去；书架暗格下沿留着前夜拍落的唱片碎片，镜片里找到它可拼唱片。',
+      desc: '停电客厅一片漆黑：90 秒清光 14 只暗处小蚊。裸眼只能靠小范围夜视轮廓和声纹摸索，戳中玩具蚊会报警扣睡眠；点准星键开镜才能看清蚊种、辨真假蚊、也才看得见极细小蚊——但开镜持续耗能、视野收窄，看不清有没有蚊子在攻击。开镜与射击共用一条能量：杀真蚊回能，打空不但不划算还会惊飞附近蚊子；能量打空要强制充能一会儿。末波会来一只要补枪的装甲蚊和 1 只带红环声纹的攻击型花蚊。炸弹蚊离客户远打爆会照亮更大一片暗处、并把附近蚊子短暂吸引过去；停电后，客厅深处偶尔会闪过一道微光。',
       metaL: '3 波 · 14 只 · 限时 90 秒',
       metaR: '裸眼/开镜 双模式 / 伪装蚊 / 极细小蚊',
       intro: '全城熄灯，客厅漆黑：90 秒清光 14 只；裸眼摸索、点准星键开镜看清再射；伪装蚊、小脏点都要开镜辨；炸弹离客户远打爆可照明',
-      brief: ['点准星键开镜：看清真假蚊/极细小蚊，但耗能且视野窄；松「瞄」裸眼连射但瞄不准，打空会惊飞附近蚊子', '伪装蚊（假的）别打，会扣睡眠还得结算赔钱、打烂的假蚊留在原地；裸眼只能看见模糊轮廓、蚊型要开镜辨；红环攻击型花蚊扑人前先出声纹；装甲蚊要补一枪；书架暗格下沿有前夜拍落的唱片碎片'],
+      brief: ['点准星键开镜：看清真假蚊/极细小蚊，但耗能且视野窄；松「瞄」裸眼连射但瞄不准，打空会惊飞附近蚊子', '伪装蚊（假的）别打，会扣睡眠还得结算赔钱、打烂的假蚊留在原地；裸眼只能看见模糊轮廓、蚊型要开镜辨；红环攻击型花蚊扑人前先出声纹；装甲蚊要补一枪；客厅里似乎有东西在反光'],
       bgKey: 'livingroom',
       mask: 'livingroom',
       maskActive: true,
@@ -732,11 +732,11 @@
       short: '抽屉深处',
       tool: '夜视蚊枪',
       toolHtml: GUN_ICON,
-      desc: '老宅的放松回访：卧室没有停电，只剩零星家蚊和一只慢吞吞的装甲蚊，没有时间限制，慢慢来。重点是用夜视蚊枪的镜片，把前几夜守夜时碰落、滚进暗角里的唱片碎片找齐——窗台缝、衣柜角各有一点反光疑点；开镜放大对准片刻即可拾取，炸弹蚊若能引爆也会闪光照亮附近藏物。这一带一共散落三块唱片碎片（「全城熄灯」的书架暗格下沿还留着一块），集齐三块拼成一张唱片，就能点亮天台录音棚音乐人的节拍委托。',
-      metaL: '2 种蚊 · 3 波 8 只 · 无时限',
-      metaR: '唱片碎片 / 装甲补枪 / 开镜拾取',
-      intro: '回访老巷卧室：没有时限，慢慢来——用镜片找回滚进窗台缝与衣柜角的唱片碎片，集齐三块拼成一张唱片点亮天台节拍委托',
-      brief: ['点准星键开镜，对准暗角反光疑点停留片刻拾取唱片碎片', '装甲蚊拖沓要补一枪；炸弹蚊离客户远打爆可闪光照明', '连同「全城熄灯」书架暗格下沿那块，共 3 块碎片拼成一张唱片'],
+      desc: '老巷的夜灯又亮了。豆豆说，有几只蚊子总围着一点微光打转。带上夜视蚊枪，趁他睡着去看一眼。这里没有时限，等炸弹蚊远离豆豆再开枪。',
+      metaL: '2 种蚊 · 3 波 7 只 · 无时限',
+      metaR: '唱片碎片 / 炸弹诱光 / 开镜拾取',
+      intro: '老巷的夜灯又亮了。豆豆说，屋里有点光，蚊子总绕着它飞。带上夜视蚊枪，轻轻地找找看。',
+      brief: ['点准星键开镜，留意微弱的反光', '等炸弹蚊离孩子远了再打', '这晚没有时限，慢慢来'],
       bgKey: 'bedroomTurn',
       mask: 'leg',
       maskActive: true,
@@ -1216,7 +1216,7 @@
       name: '老巷卧室',
       title: '老巷住户的守夜委托',
       bgKey: 'bedroomInit',
-      desc: '同一间卧室、同一个孩子：第 1、2 夜用手拍守夜（露头→翻身后）；之后改用较慢的捕蚊钩，先在「窗帘轻扬」熟悉手感，再到「兔子没睡」——家蚊、装甲蚊、炸弹蚊齐上，钩中炸弹蚊可安全拆弹。完成河边委托后追加「抽屉深处」：老宅的灯还亮着，改用夜视蚊枪清光少量家蚊与装甲蚊，借镜片找回前几夜碰落、滚进窗台缝与衣柜角的两块唱片碎片，连同「全城熄灯」拍落的碎片共三块，拼成一张唱片，点亮天台录音棚的节拍委托。',
+      desc: '同一间卧室、同一个孩子：第 1、2 夜用手拍守夜（露头→翻身后）；之后改用较慢的捕蚊钩，先在「窗帘轻扬」熟悉手感，再到「兔子没睡」——家蚊、装甲蚊、炸弹蚊齐上，钩中炸弹蚊可安全拆弹。完成河边委托后追加「抽屉深处」：老宅的灯还亮着，改用夜视蚊枪清光家蚊与炸弹蚊，顺便替豆豆弄明白，屋里那点微光是怎么回事。',
       nights: [1, 2, 20, 3, 11],
     },
     {
@@ -1246,7 +1246,7 @@
       name: '天台录音棚',
       title: '天台音乐人的节拍委托',
       bgKey: 'music',
-      desc: '集齐三块唱片碎片拼成一张唱片后点亮的新委托人：天台录音棚的音乐人只有听着节拍才能入睡。唱片放出的声波把蚊子从夜空引进录音棚，蚊群从夜空飞入、绕盒盘旋，临近拍点沿螺旋收拢；推摇杆在装置间选位、目标圈亮起时按「拍」，目标环与指示游标会告诉你何时该拍：单蚊一拍、装甲蚊二连「咚·咚」、分裂蚊拍一下后飞向另一台再跟拍两下、群聚蚊三连「哒哒哒」逐只吞掉、连线蚊四连拍沿排吞噬、长按蚊按住蓄满；拍错装置、漏拍、断按会有蚊子扑向音乐人。共五夜：第 1 夜「天台试音」混音台单台 82 BPM 的三种基础动机；第 2 夜「左耳右耳」90 BPM 双轨应答与分裂蚊；第 3 夜「星光成串」连线蚊登场，双乐章 90 BPM 升到四台齐奏；第 4 夜「屏住呼吸」长按蚊与各蚊型完整动机，双乐章 90 BPM；第 5 夜「天亮以前」改用整首真实曲目《The Arcade Swat》：保持 120 BPM、127 秒、11 个乐段（前奏·入夜→引子·底鼓登场→霓虹·拍点降下→月光·断拍→星浪·主歌→星浪·变奏→云隙·呼吸→静夜·留白→蓄势·过门→终曲·安眠→尾奏·晚安），按真实鼓点逐拍落谱（79 组动机、139 拍），同一种鼓点固定对应同一种蚊型：孤立底鼓=单蚊、连续两拍重击=装甲、三/四拍底鼓=连线、三连八分=群聚、重拍接后半拍双击=分裂、军鼓滚奏=长按；只有旋律与沙锤、没有鼓点的安静段落不出蚊。关闭合成命中音只留原曲，舞台夜色、灯光、均衡器、镜头摇摆与烟花随乐段切换。',
+      desc: '集齐三块唱片碎片后点亮的新委托人：天台录音棚的音乐人只有听着节拍才能入睡。唱片放出的声波把蚊子从夜空引进录音棚，蚊群从夜空飞入、绕盒盘旋，临近拍点沿螺旋收拢；推摇杆在装置间选位、目标圈亮起时按「拍」，目标环与指示游标会告诉你何时该拍：单蚊一拍、装甲蚊二连「咚·咚」、分裂蚊拍一下后飞向另一台再跟拍两下、群聚蚊三连「哒哒哒」逐只吞掉、连线蚊四连拍沿排吞噬、长按蚊按住蓄满；拍错装置、漏拍、断按会有蚊子扑向音乐人。共五夜：第 1 夜「天台试音」混音台单台 82 BPM 的三种基础动机；第 2 夜「左耳右耳」90 BPM 双轨应答与分裂蚊；第 3 夜「星光成串」连线蚊登场，双乐章 90 BPM 升到四台齐奏；第 4 夜「屏住呼吸」长按蚊与各蚊型完整动机，双乐章 90 BPM；第 5 夜「天亮以前」改用整首真实曲目《The Arcade Swat》：保持 120 BPM、127 秒、11 个乐段（前奏·入夜→引子·底鼓登场→霓虹·拍点降下→月光·断拍→星浪·主歌→星浪·变奏→云隙·呼吸→静夜·留白→蓄势·过门→终曲·安眠→尾奏·晚安），按真实鼓点逐拍落谱（79 组动机、139 拍），同一种鼓点固定对应同一种蚊型：孤立底鼓=单蚊、连续两拍重击=装甲、三/四拍底鼓=连线、三连八分=群聚、重拍接后半拍双击=分裂、军鼓滚奏=长按；只有旋律与沙锤、没有鼓点的安静段落不出蚊。关闭合成命中音只留原曲，舞台夜色、灯光、均衡器、镜头摇摆与烟花随乐段切换。',
       nights: [12, 13, 14, 15, 16],
     },
   ];
@@ -1289,7 +1289,7 @@
   // ---------- 工具持有 / 技能树进度 ----------
   const TOOLS_KEY = 'mosq.demo3.tools';
   const toolState = { owned: ['hand'], lv: { hand: 0, hook: 0, gun: 0, beat: 0 }, skills: { hand: {}, hook: {}, gun: {}, beat: {} } };
-  // 「全城熄灯」与回访夜的三块唱片碎片：跨局永久保存，集齐三块拼成一张唱片、点亮天台节拍委托
+  // 击落携带碎片的蚊子或开镜拾取，都会写入同一份永久唱片进度。
   const RELICS_KEY = 'mosq.demo3.relics';
   const RELIC_IDS = ['ring', 'key', 'lens'];
   const relicState = { ring: false, key: false, lens: false };
@@ -1304,13 +1304,12 @@
   window.__relicCount = relicCount;
   window.__relicAll = relicAll;
   window.__relicCollect = function (id) {
-    if (!RELIC_IDS.includes(id) || relicState[id]) return { first: false, all: relicAll(), count: relicCount(), unlocked: toolOwned('beat') };
+    if (!RELIC_IDS.includes(id) || relicState[id]) return { first: false, all: relicAll(), count: relicCount(), unlocked: false };
     relicState[id] = true;
     saveRelics();
-    const wasOwned = toolOwned('beat');
-    if (relicAll()) unlockBeatTool();
-    refreshToolMods();
-    return { first: true, all: relicAll(), count: relicCount(), unlocked: toolOwned('beat') && !wasOwned };
+    const count = relicCount(), all = relicAll();
+    const message = all ? '唱片拼好了！天台来电 · 已解锁「天台试音」' : '唱片碎片 ' + count + '/3 · 已保存';
+    return { first:true, all, count, unlocked:all, message };
   };
   // 测试开关：默认全关卡开放，方便直接体验每个夜晚；可在首页左上角手动关掉
   const testAll = window.gameSave.test;
@@ -1359,14 +1358,7 @@
     if (hadHook) toolState.owned.push('hook');
   }
   const saveTools = () => { try { window.gameSave.setItem(TOOLS_KEY, JSON.stringify(toolState)); } catch (e) {} };
-  function unlockBeatTool() {
-    if (!toolOwned('beat')) {
-      toolState.owned.push('beat');
-      saveTools();
-    }
-  }
-  // 三块唱片碎片集齐自动拼成一张唱片并解锁节拍诱蚊盒；旧存档若已集齐也自动补发
-  if (relicAll()) unlockBeatTool();
+  // 唱片只开启委托。保留旧档已有工具，拾取和读档都不新增工具。
   function toolOwned(key) { return toolState.owned.includes(key); }
   function skillLv(key, branchId) { return (toolState.skills[key] && toolState.skills[key][branchId]) || 0; }
   function skillTotal(key) { return SKILL_TREE[key].branches.reduce((a, b) => a + b.levels.length, 0); }
@@ -1398,7 +1390,7 @@
     };
   }
   function toolBuildText(key) {
-    if (!toolOwned(key)) return key === 'beat' ? ('唱片碎片 ' + relicCount() + '/3 · 未拼装') : '未购买';
+    if (!toolOwned(key)) return '未购买';
     return '已点亮 ' + toolLv(key) + '/' + skillTotal(key) + ' 项';
   }
   function toolEffectText(key) {
@@ -1511,23 +1503,67 @@
       req.push(owned ? '已购夜视蚊枪' : '需购夜视蚊枪');
       return { ok: done && owned, reqText: req.join(' · ') };
     }
-    if (lv.no === 12) {
-      const done = cleared(11);
-      const owned = toolOwned('beat');
-      const req = [];
-      if (!done) req.push('需先完成老巷卧室「抽屉深处」');
-      req.push(owned ? '已拼成一张唱片' : '需集齐 3 块唱片碎片拼成一张唱片');
-      return { ok: done && owned, reqText: req.join(' · ') };
-    }
-    if (lv.no >= 13 && lv.no <= 16) {
-      const prevNo = ORDER_CHAIN[Math.max(0, ORDER_CHAIN.indexOf(lv.no) - 1)];
-      const done = cleared(prevNo);
-      return { ok: done, reqText: done ? '已完成' + orderLabel(prevNo) : '需先完成' + orderLabel(prevNo) };
+    // 天台是唱片支线。工具只影响能否出战，购买本身不授予关卡。
+    if (lv.commissionId === 'music') {
+      if (!relicAll()) return { ok:false, reqText:'唱片碎片 ' + relicCount() + '/3 · 集齐三片开启天台委托' };
+      if (lv.no === ROOFTOP) return { ok:true, reqText:'唱片已拼好' };
     }
     const prevNo = ORDER_CHAIN[Math.max(0, ORDER_CHAIN.indexOf(lv.no) - 1)];
     const done = cleared(prevNo);
     return { ok: done, reqText: done ? '已完成' + orderLabel(prevNo) : '需先完成' + orderLabel(prevNo) };
   }
+  const BLACKOUT = 6, DRAWER = 11, ROOFTOP = 12;
+  let recordCountAtStart = relicCount();
+  // 只提街坊和工具，不指定夜晚。早期从有携带蚊的已开放委托中取一条消息。
+  const recordRumors = {
+    bedroom: {
+      hand: ['老巷的夜灯', '豆豆刚睡着，几只花蚊就绕着夜灯跳起了舞。带上手拍，轻点儿，别把他吵醒。'],
+      hook: ['老巷的夜灯', '豆豆说，窗帘一动，蚊子就往床边钻。借你的捕蚊钩，把这群捣蛋鬼请出去吧。'],
+      gun: ['老巷又亮灯了', '豆豆说，关了灯，屋里还有一点光，蚊子都围着它转。带上夜视蚊枪，替他瞧瞧吧。'],
+    },
+    livingroom: {
+      hand: ['对门的梦话', '知夏累得在沙发上睡着了，花蚊还在她耳边唱个不停。带上手拍，轻些，别碰响玩偶。'],
+      hook: ['隔墙传来的嗡嗡声', '对门的知夏刚合眼，蚊子就躲进玩偶堆里。用捕蚊钩把它们悄悄拎出来，好吗？'],
+      gun: ['对门停电了', '知夏说，客厅一黑，就有东西在蚊群里一闪一闪的。夜视蚊枪带上了吗？别让她再熬一夜。'],
+    },
+    river: {
+      hand: ['河湾的铃声', '老钓客才打了个盹，马灯边又响起小铃铛。带上手拍，替他捏住那只摇铃的蚊子吧。'],
+      hook: ['河边的夜曲', '老钓客关了收音机，耳旁还响着同一段调子。带上捕蚊钩，瞧瞧是哪群蚊子在伴奏。'],
+    },
+  };
+  const recordStory = [
+    '昨晚，楼顶那支曲子忽然停了。小猫只捡到一个空唱片套，上面写着“天台录音棚”。几只蚊子飞过，背上闪着金光。',
+    '小猫把碎片翻了个面，黑亮的纹路闪了一下。“咦？昨晚从楼顶飞下来的蚊子，背上也闪着这样的光。”',
+    '两片一合，纸签上露出半行字——“天台录音……”小猫用尾巴打着拍子，到了缺口那儿，忽然停了。',
+  ];
+  function recordRumor() {
+    const fixed = !relicState.ring ? BLACKOUT : DRAWER;
+    if (levelUnlock(fixed).ok) return recordRumors[levelOf(fixed).commissionId].gun;
+    for (const no of [...ORDER_CHAIN].reverse()) {
+      const lv = levelOf(no);
+      if (!lv.fragDrops || !levelUnlock(no).ok || (!testAll && !toolOwned(lv.defaultTool))) continue;
+      const carries = buildPlan(no).some(w => w.seq?.some(type => type === 1 || type === 3));
+      if (carries) return recordRumors[lv.commissionId][lv.defaultTool];
+    }
+    return recordRumors.bedroom.hand;
+  }
+  // 先在老巷引出唱片，再在夜视寻物委托前后提醒。按实际委托顺序判断，不依赖显示编号。
+  const recordStops = ORDER_CHAIN.filter(no =>
+    no === 2 || levelOf(no).treasures?.length || nextOrderAfter(no)?.treasures?.length);
+  function recordJourney(settlingNo) {
+    const count = relicCount(), ready = relicAll();
+    const [clue, rumor] = ready
+      ? ['第' + jobNumber(ROOFTOP) + '关「' + levelOf(ROOFTOP).title + '」已解锁', '']
+      : recordRumor();
+    const equipment = toolOwned('beat') ? '带上节拍诱蚊盒，跟着鼓点收蚊。' : testAll
+      ? '测试模式可借用节拍诱蚊盒。' : '出发前需购入节拍诱蚊盒（' + SKILL_TREE.beat.purchase + ' 资金）。';
+    const found = count > recordCountAtStart;
+    const introduced = count > 0 || toolOwned('beat') || recordStops.some(no => getProg(no).clears);
+    const checkpoint = recordStops.includes(settlingNo) && !getProg(settlingNo).clears;
+    return { count, ready, clue, rumor, equipment, found, introduced, checkpoint, arrived:ready && found, rooftop:ROOFTOP };
+  }
+  window.__recordJourney = recordJourney;
+
   function nextOrderAfter(no) {
     const i = ORDER_CHAIN.indexOf(Number(no));
     if (i < 0 || i >= ORDER_CHAIN.length - 1) return null;
@@ -1547,7 +1583,7 @@
     return u.ok ? { ok: true, reqText: '' } : { ok: false, reqText: u.reqText };
   }
   function buyTool(key) {
-    if (!SKILL_TREE[key] || key === 'hand' || key === 'beat' || toolOwned(key)) return false;
+    if (!SKILL_TREE[key] || key === 'hand' || toolOwned(key)) return false;
     const cost = SKILL_TREE[key].purchase;
     const fund = fundNow();
     if (fund < cost) {
@@ -1563,6 +1599,9 @@
     if (key === 'hook') {
       const l2done = getProg(2).clears > 0;
       tip = l2done ? '「窗帘轻扬」已可接取，点开捕蚊钩技能树点亮分支' : '完成老巷卧室「被角的风」后可接取「窗帘轻扬」；点开捕蚊钩技能树点亮分支';
+    } else if (key === 'beat') {
+      tip = relicAll() ? '带上它去天台录音棚试音吧！'
+        : '唱片碎片 ' + relicCount() + '/3 · 集齐三片开启天台委托';
     } else {
       const l9done = getProg(21).clears > 0;
       tip = l9done ? '新委托「月落时分」已可接取，点开夜视蚊枪技能树点亮分支' : '完成河边钓鱼棚「芦苇里的客人」后可接取「月落时分」；点开夜视蚊枪技能树点亮分支';
@@ -1917,7 +1956,7 @@
   const callNotes = {
     1:'孩子刚睡着，蚊子又来了。', 2:'孩子翻了个身，别惊醒他。', 5:'沙发旁有会响的玩偶。', 3:'小心，蚊群里藏着炸弹蚊。',
     4:'吊钟蚊要响了，快拦住它！', 6:'整条街停了电，屋里一片黑。', 7:'今晚的钓鱼棚来了不速之客。', 8:'鱼跳出了水面，当心误伤。',
-    9:'一大群蚊子正往棚里飞！',10:'夜里的河边，黑黢黢一片。',11:'再回老巷，凑齐滚落的唱片碎片。',12:'录音棚开灯了，跟着节拍拍。',
+    9:'一大群蚊子正往棚里飞！',10:'夜里的河边，黑黢黢一片。',11:'豆豆说，老巷的蚊子正围着一点光打转。',12:'录音棚开灯了，跟着节拍拍。',
     13:'两个声道，两个方向。',14:'听好连拍，别漏了下一只。',15:'听到长音，记得按住。',16:'最后一曲，守到天亮！',
     17:'沙发上方，好像有两道影子。',18:'客厅的玩偶别钩，会拉响。',19:'夜半又回来了，暗处更多家伙。',20:'新入手捕蚊钩，先练练手。',
     21:'青蛙抢蚊子吃，钩它几次驯服。'
@@ -1960,12 +1999,12 @@
     3:['慢慢转摇杆，对准了再出钩。','钩住炸弹蚊后按住不放，等青环走满！','收线有点慢，先挑最危险的。'],
     4:['听，床头有吊钟蚊！','铃声传开前，快出钩打断它。','钩住后连按「钩」，稳住再收线！'],
     5:['邻居刚下班，别吵醒他喵。','小熊、兔子和小鸭都拍不得！','沙发旁的遥控器也会响哦。'],
-    6:['90 秒内找出 14 只蚊子！','点准星键放大，注意剩余电量。','哪里有折射，就把准星停在哪儿。','看到红环声纹，先拦住花蚊！','用镜片瞧瞧书架暗格的下沿。','集齐三块唱片碎片，能拼成一张唱片！'],
+    6:['90 秒内找出 14 只蚊子！','点准星键放大，注意剩余电量。','哪里有折射，就把准星停在哪儿。','看到红环声纹，先拦住花蚊！','停电了，怎么还有一点光呢？'],
     7:['捏稳吊钟蚊，别让铃响！','小心桌上的马灯。','碰倒了不扣睡眠，但要赔钱喵。'],
     8:['水花冒出来了，先瞄准虚线。','等鱼跃出水面，再对准鱼身出钩！','拖回跳鱼有额外报酬。','马灯和水瓶碰倒了都要赔哦。'],
     9:['一钩抓不完，分几次清掉蚊群。','木棚有两处窄缝，正对缝口出钩。','别让吊钟蚊响起来！','当心马灯、水瓶和收音机。'],
     10:['河畔射击夜：100 秒清光暗处蚊群！','点准星键开镜看清再点射。','群聚小蚊整群俯冲时连射！','打空会惊飞附近的蚊子。'],
-    11:['没有时限，慢慢来喵。','窗台缝和衣柜角都有碎片反光。','开镜对准暗角停留片刻拾取碎片。','等炸弹蚊远离孩子，再引爆照明。','连同「全城熄灯」那块，三块碎片拼成一张唱片！'],
+    11:['没有时限，慢慢来喵。','豆豆说，那点光跟星星一样。','开镜时别急着挪开，仔细瞧一眼。','等炸弹蚊远离孩子，再引爆照明。'],
     12:['盯住盒口，目标圈亮了就按「拍」。','单蚊拍一下，装甲蚊拍两下！','群聚蚊跟着鼓点连拍三下。','这一夜只有一台盒子，先把拍感练熟。'],
     13:['两台盒子轮流亮，推摇杆切到亮的那台！','分裂蚊先拍一下，趁它飞过去时把摇杆推过去。','到位后，再跟拍两下！'],
     14:['连线蚊排成一列，准备好喵！','沿着连线，跟节奏连拍四下。','四台盒子轮着亮，推摇杆选到亮起的那台。'],
@@ -2244,6 +2283,7 @@
     function display(no){
       const lv=levelOf(no), comm=commissionOf(lv.no), p=getProg(lv.no);
       const u=levelUnlock(lv.no), tool=TOOLS[lv.defaultTool];
+      const needPurchase = u.ok && !testAll && !toolOwned(lv.defaultTool);
       const scene=IMG[lv.bgKey]||IMG[comm.bgKey];
       const tips = {
         1:['摇杆移手，按「拍」打蚊子','红环预警吸血，避开孩子的皮肤'],
@@ -2252,12 +2292,12 @@
         4:['铃声扩散前钩住吊钟蚊','连按「钩」拉满进度，稳住收线'],
         5:['摇杆移手，按「拍」清蚊','避开玩偶和遥控器，以免吵醒客人'],
         17:['分裂蚊一拍裂成两只更快的小蚊','等它们飞散再逐个拍，别碰玩偶和遥控器'],
-        6:['点准星开镜，再点一次关闭','放大耗电，远离客人再引爆照明'],
+        6:['点准星开镜，再点一次关闭','镜里有微光时，多看一会儿'],
         7:['按住手指捏稳吊钟蚊','别让铃声吵醒钓客'],
         8:['瞄准虚线，鱼出水后出钩','钩鱼有奖金，碰倒易碎品要赔钱'],
         9:['芦苇在晃，瞄准露出的翅膀出钩','看清窄缝出口，避开易碎品'],
         10:['开镜找蚊，瞄准再射击','避开马灯和水瓶再射击'],
-        11:['开镜寻找两块唱片碎片','用镜片搜寻窗台缝和衣柜角'],
+        11:['用夜视蚊枪守着熟睡的豆豆','看见反光，稳住镜头瞧一瞧'],
         12:['收缩环落到目标圈时按「拍」','单蚊拍一下，装甲两下，群聚三下'],
         13:['推摇杆切到亮起的盒子按「拍」','分裂蚊先拍一下，推到对面再拍两下'],
         14:['四台轮着亮，推摇杆选到亮的那台','连线蚊排成一列，按节奏连拍四下'],
@@ -2281,8 +2321,8 @@
             <div class="archive-links"><button data-profile aria-label="客户档案">${portrait(comm)}</button>${nightBugs(no).map(k=>`<button data-bug="${k}" aria-label="${known(k)?species[k][0]:'未发现'}">${specimen(k)}</button>`).join('')}</div>
           </div>
           <div class="book-content">${pages.info}</div><div class="goal-page"><strong>守夜目标</strong>${pages.goals}</div>
-        <div class="job-actions"><div class="job-tool">${badge(lv.defaultTool)}<div>${tool.name}<small>${toolOwned(lv.defaultTool)?toolBuildText(lv.defaultTool):testAll?'测试借用':'未购入'}</small></div></div>
-        <button class="dh-brief-go seal" ${u.ok?"":"disabled"}><i aria-hidden="true" data-tool="${lv.defaultTool}">${stamp("bug")}${badge(lv.defaultTool)}</i>${!u.ok?"未解锁":p.clears?"再守一夜":"出发"}</button></div>
+        <div class="job-actions"><div class="job-tool">${badge(lv.defaultTool)}<div>${tool.name}<small>${toolOwned(lv.defaultTool)?toolBuildText(lv.defaultTool):testAll?'测试借用':needPurchase?'未购入 · '+SKILL_TREE[lv.defaultTool].purchase+' 资金':'未购入'}</small></div></div>
+        <button class="dh-brief-go seal" ${u.ok?"":"disabled"}><i aria-hidden="true" data-tool="${lv.defaultTool}">${stamp("bug")}${badge(lv.defaultTool)}</i>${!u.ok?"未解锁":needPurchase?"去购买":p.clears?"再守一夜":"出发"}</button></div>
         ${u.ok?"":'<div class="job-lock" tabindex="0">'+u.reqText+'</div>'}
         </div>
         <div class="book-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -2294,14 +2334,22 @@
         veil.appendChild(agent);
         showHints(no);
       }
-      if(lv.hiddenItems?.some(h=>h.relic)||[6,11].includes(lv.no)){
+      if(lv.treasures?.some(h=>h.relic)||lv.no===ROOFTOP){
         const tag=document.createElement('span');tag.className='vinyl-tag';
-        tag.textContent='唱片碎片 '+relicCount()+'/3';
+        tag.textContent=relicAll()?'唱片已拼好 3/3':'唱片碎片 '+relicCount()+'/3';
         veil.querySelector('.book-photo').append(tag);
       }
       bindArchive(veil,comm);
       veil.querySelector('.dh-brief-back').onclick=close;
-      veil.querySelector('.dh-brief-go').onclick=()=>{if(u.ok){stopHints();startLevel(lv.no);}};
+      veil.querySelector('.dh-brief-go').onclick=()=>{
+        if (!u.ok) return;
+        stopHints();
+        if (needPurchase) {
+          openToolPanel = lv.defaultTool;
+          branchIndex = 0;
+          showHome(null, 'tools', lv.no);
+        } else startLevel(lv.no);
+      };
       focusDialog(veil);
     }
     veil.onclick=e=>{if(e.target===veil)close();};
@@ -2332,7 +2380,7 @@
   const toolPrice = amount => '<span class="fund-price"><img src="assets/art/ui/home/icon_fund.webp" alt="资金">'+amount+'</span>';
   function toolShelfCard(key) {
     const T=TOOLS[key], owned=toolOwned(key);
-    const note=owned?'升级 '+toolLv(key)+' / '+skillTotal(key):key==='beat'?'零件 '+relicCount()+' / 3':'购入 '+toolPrice(SKILL_TREE[key].purchase);
+    const note=owned?'升级 '+toolLv(key)+' / '+skillTotal(key):'购入 '+toolPrice(SKILL_TREE[key].purchase);
     return `<button class="ws-btn ${key} ${owned?'open':''}" data-tool="${key}">
       <i><img alt="" src="${shelfArt[key]}"></i><b>${T.name}</b><small>${note}</small></button>`;
   }
@@ -2380,14 +2428,16 @@
     const diagram=def.branches.map((b,i)=>{
       const n=skillLv(key,b.id);
       return `<button class="branch" data-index="${i}" aria-pressed="${i===branchIndex}">
-        <img class="skill-glyph" src="${skillArt[b.id]}" alt=""><span>${b.short}<small>${!owned?"未解锁":n===3?"已满级":n?"已改装":"未改装"}</small><span class="grade" aria-label="${n}级">${b.levels.map((_,j)=>j<n?"<b></b>":"<i></i>").join("")}</span></span></button>`;
+        <img class="skill-glyph" src="${skillArt[b.id]}" alt=""><span>${b.short}<small>${!owned?"未购入":n===3?"已满级":n?"已改装":"未改装"}</small><span class="grade" aria-label="${n}级">${b.levels.map((_,j)=>j<n?"<b></b>":"<i></i>").join("")}</span></span></button>`;
     }).join('');
     const price=owned?next?.cost:def.purchase;
-    const locked=!owned&&key==='beat';
-    const action=locked?'收集零件 '+relicCount()+'/3':owned&&!next?'已达最高级':
-      fundNow()<price?'请支付 '+toolPrice(price):(owned?'升级 ':'购入 ')+toolPrice(price);
+    const shortfall = price - fundNow();
+    const action = owned && !next ? '已达最高级' : (owned?'升级 ':'购入 ')+toolPrice(price);
+    const paymentHint = shortfall > 0 ? '还差 '+shortfall+' 资金'
+      : key==='beat' && !owned && !relicAll() ? '集齐三片开启天台' : !owned ? '购入后可改装'
+      : next ? '下一阶 · '+(count+1)+'/3' : '此项已满级';
     return `<div class="dh-veil sk-veil"><div class="bench" role="dialog" aria-modal="true" aria-label="工具改装">
-      <div class="felt"><div class="bench-top"><strong>${T.name}</strong><button class="sk-close">↶ 返回工具间</button><small>${owned?'已升级 '+toolLv(key)+' / '+skillTotal(key):'未解锁'}</small></div>
+      <div class="felt"><div class="bench-top"><strong>${T.name}</strong><button class="sk-close">↶ 返回工具间</button><small>${owned?'已升级 '+toolLv(key)+' / '+skillTotal(key):'未购入'}</small></div>
       <div class="bench-how">${T.how}</div>
       ${key==="hand"?palmPreview():`<div class="preview-action demo-${key}" aria-hidden="true"><img class="demo-bug" alt="" src="assets/art/ui/book/bug-stamp.webp"><img class="display-tool" alt="" src="${shelfArt[key]}"><i></i></div>`}
       </div>
@@ -2395,13 +2445,56 @@
 
       <div class="skill-copy">${br.desc}</div>
       <ol>${br.levels.map((n,i)=>`<li class="${i<count?'lit':i===count?'upcoming':''}"><i>${i<count?'✓':''}</i>${n.text}</li>`).join('')}</ol>
-      <div class="bench-top bench-pay"><small>${locked?'在「全城熄灯」「抽屉深处」找碎片':!owned?'购入后可改装':next?'下一阶 · '+(count+1)+'/3':'此项已满级'}</small><button class="sk-node next seal" data-tool="${key}" data-branch="${br.id}" ${locked||!price||price>fundNow()?'disabled':''}>${action}</button></div>
+      <div class="bench-top bench-pay"><small>${paymentHint}</small><button class="sk-node next seal" data-tool="${key}" data-branch="${br.id}" ${!price||shortfall>0?'disabled':''}>${action}</button></div>
       </div><div class="bench-rack" aria-label="当前工具的改装路线">${diagram}</div></div></div>`;
   }
 
   let selectedComm = '';
   let openToolPanel = null;
   const toolTip='点工具看改装，选技能再升级！';
+  // 唱片卡只在取得新进展的结算弹出。已有存档可在事务所随时重看。
+  function showRecordStory(fromResult = false) {
+    if (document.querySelector('.record-story')) return;
+    const {count, ready, clue, rumor, equipment} = recordJourney();
+    const action = ready ? '查看委托' : '翻开委托簿';
+    const title = ready ? '天台来的电话' : '散落的唱片';
+    const text = ready ? '“原来是你找回了我的唱片！可唱针一落，蚊子也跟着鼓点飞进来了。今晚，能来天台帮帮我吗？”'
+      : recordStory[count];
+    const dlg = document.createElement('dialog');
+    dlg.className = 'record-story';
+    dlg.setAttribute('aria-labelledby','record-title');
+    dlg.innerHTML = `<div class="record-layout">
+      <div class="record-cover" aria-hidden="true">
+        <img class="record-scene" src="${nightArt[ROOFTOP]}" alt="">
+        <div class="record-platter ${ready?'assembled':''}" style="--filled:${count*120}deg"></div>
+        <img class="record-prop" src="${ready?'assets/art/ui/home/phone.webp':'assets/art/ui/pass08/cat.webp'}" alt="">
+        <span>唱片碎片　${count} / 3</span>
+      </div>
+      <div class="record-letter">
+        <div class="record-by">${ready?'天台录音棚　·　音乐人':'事务所　·　小猫捎话'}</div>
+        <h2 id="record-title">${title}</h2><p>${text}</p>
+        <div class="record-hint"><strong>${clue}</strong>${ready?equipment:rumor}</div>
+        <div class="record-actions">
+          <button type="button" data-dismiss>${fromResult?'查看结算':'收起'}</button>
+          <button type="button" data-visit>${action}</button>
+        </div>
+      </div></div>`;
+    window.stopOfficeRing?.();
+    window.homeSound?.(ready?'answer':'page');
+    document.body.append(dlg);
+    dlg.onclose = () => dlg.remove();
+    dlg.querySelector('[data-dismiss]').onclick = () => dlg.close();
+    dlg.querySelector('[data-visit]').onclick = () => {
+      dlg.close();
+      if (fromResult) document.getElementById('rsHome').click();
+      if (ready) openBrief(ROOFTOP);
+      else overlay.querySelector('.roof-book').click();
+    };
+    dlg.showModal();
+  }
+
+  window.__showRecordStory = showRecordStory;
+
   function mountExterior(root) {
     const nights = ORDER_CHAIN.filter(no => !levelOf(no).hidden);
     const pending = nights.map(levelOf).filter(l => !getProg(l.no).clears);
@@ -2421,6 +2514,18 @@
       </div>
       <button class="office-cat"><i class="art-cut"></i><span>可以翻新啦！</span></button>
       <aside class="news-slip"><div class="news-head"><b>小城晚报</b><small>夜班快讯</small></div><div class="news-lead"></div></aside>`;
+    const journey = recordJourney();
+    if (journey.introduced) {
+      const record = document.createElement('button');
+      record.type = 'button';
+      record.className = 'record-link';
+      const caption = journey.ready ? (getProg(ROOFTOP).clears?'天台唱片':'天台来电')
+        : '唱片线索';
+      record.innerHTML = `<i aria-hidden="true"></i><span>${caption}</span><b>${journey.count}/3</b>`;
+      record.setAttribute('aria-haspopup','dialog');
+      record.onclick = () => showRecordStory();
+      home.append(record);
+    }
     const newsLink=home.querySelector('.news-slip');
     newsLink.setAttribute('role','button');
     newsLink.tabIndex=0;
@@ -2437,7 +2542,7 @@
       const lv=progressLocked(current.no)?task||levelOf(1):current;
       const caption=commissionOf(lv.no).name;
       const item=nightBugs(lv.no).find(k=>known(k)&&k!=='house')||nightBugs(lv.no).find(known);
-      const column=done>=15?'天台的唱针又落下了。街坊说，今夜连路灯都在打拍子。':
+      const column=recordJourney().ready?'天台的唱针又落下了。街坊说，今夜连路灯都在打拍子。':
         done>=7?'河边钓客挂起了马灯。听说水里那条大鱼，专挑人打盹的时候上钩。':
         done>=2?'隔壁的电视关了，沙发上还有一点响动。遥控器又被谁压住了？':
         '老巷的小夜灯亮了。居民托人带话，经过窗前请把脚步放轻。';
@@ -2447,7 +2552,7 @@
         <b>街坊短讯</b><p>${column}</p></article><article>
         <b>蚊情预报</b><p>${item?species[item][0]+'　'+species[item][2]+species[item][3]:'暂未收录本区蚊种，守夜时留意红圈。'}</p>
         <b>事务所公告</b><p>已守 ${done} / ${nights.length} 夜　声望 ${repNow()}</p>
-        <div class="record-press"><i style="--turn:${relicCount()*120}deg"></i><div>唱片碎片　${relicCount()} / 3<br>${relicAll()?'唱片已拼好':'在停电的屋里找找看'}</div></div>
+        <div class="record-press"><i style="--turn:${relicCount()*120}deg"></i><div>唱片碎片　${relicCount()} / 3<br>${recordJourney().clue}</div></div>
         </article></div></div>`;
       const close=()=>{veil.remove();newsLink.focus({preventScroll:true})};
       veil.querySelector('button').onclick=close;
@@ -2462,7 +2567,7 @@
       const strip = home.querySelector('.night-strip');
       const allowed = levelUnlock(lv.no).ok;
       const needsTool = !testAll && allowed && !toolOwned(lv.defaultTool);
-      const label = !allowed ? '查看解锁条件' : needsTool ? '查看工具' : '向右滑动接听';
+      const label = !allowed ? '查看解锁条件' : needsTool ? '查看委托' : '向右滑动接听';
       const arrow = '<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M22 4L8 18l14 14" fill="none" stroke="#643e23" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 3L8 17l14 14" fill="none" stroke="#ffcf66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 1L7 16" stroke="#fff1b6" stroke-width="2.5" stroke-linecap="round"/></svg>';
       const neighbor = dir => nights[index+dir];
       function preview(dir) {
@@ -2555,7 +2660,7 @@
         turn(dir);
       };
       const call=card.querySelector('.roof-call');
-      const accept=()=>{window.homeSound?.('answer');needsTool ? desk('tools') : openBrief(lv.no)};
+      const accept=()=>{window.homeSound?.('answer');openBrief(lv.no)};
       let start=null, dragged=false;
       call.onpointerdown=e=>{
         if(!e.isPrimary || e.button!==0)return;
@@ -2621,7 +2726,7 @@
       else back.click();
     };
   }
-  function showHome(selectComm, desk = false) {
+  function showHome(selectComm, desk = false, purchaseFor = null) {
     if (!desk && !selectComm) { selectedComm = ""; openToolPanel = null; }
     running = false; paused = false;
     clearBattleHint();
@@ -2709,7 +2814,7 @@
     root.querySelectorAll('.branch').forEach(btn => {
       btn.onclick = () => {
         branchIndex = Number(btn.dataset.index);
-        showHome(null,'tools');
+        showHome(null,'tools',purchaseFor);
         overlay.querySelector('.branch[aria-pressed="true"]')?.focus({preventScroll:true});
       };
     });
@@ -2718,7 +2823,11 @@
       if (!pay.isConnected || pay.disabled) return;
       const key=pay.dataset.tool;
       if(toolOwned(key)) learnSkill(key,pay.dataset.branch);
-      else buyTool(key);
+      else if (buyTool(key) && purchaseFor && levelOf(purchaseFor).defaultTool === key) {
+        showHome();
+        openBrief(purchaseFor);
+        return;
+      }
       showHome(null,'tools');
     };
     overlay.querySelectorAll('.dh-oc').forEach((btn) => {
@@ -2770,6 +2879,7 @@
     refreshToolMods();
     window.__currentToolLv = toolLv(toolKey);
     const p = getProg(lv.no);
+    recordCountAtStart = relicCount();
     const order = p.clears + 1;
     const isHook = toolKey === 'hook';
     const isGun = toolKey === 'gun';
@@ -2853,6 +2963,7 @@
   // ---------- 记录进度：星级 + 通关次数 + 已用工具 ----------
   const _end = end;
   end = function (win) {
+    if (window.__settled) return;
     _end(win);
     const lvNo = window.__currentLevel || window.__currentChapter || 1;
     const toolKey = window.__currentTool || 'hand';
@@ -2876,6 +2987,7 @@
       p.lastTool = toolKey;
       setProg(lvNo, p);
     }
+    if (panel && recordJourney().arrived) showRecordStory(true);
   };
 
   // ---------- 每帧 HUD ----------

@@ -40,13 +40,12 @@ function collectFrag(e){
   const st=window.__relicState||{ring:false,key:false,lens:false};
   const nextId=['ring','key','lens'].find(id=>!st[id]);
   const rc=nextId&&window.__relicCollect?window.__relicCollect(nextId):null;
+  if(!rc?.first)return;
   window.__fragRun=(window.__fragRun||0)+1;
   fx.push({x:e.x,y:e.y-16,vx:0,vy:-30,life:1.05,maxLife:1.05,popup:'唱片碎片到手 +1',cyan:true});
   fx.push({x:e.x,y:e.y,vx:0,vy:0,life:.5,maxLife:.5,ring:true,ringColor:'#8ef6dc'});
   try{ if(window.__sfx)window.__sfx('coin',{vol:.5}); else if(typeof tone==='function')tone(720); }catch(err){}
-  const done=!!(rc&&rc.all);
-  if(done)say('唱片碎片集齐！拼成一张唱片，天台的节拍委托亮起来了');
-  else say('捡到一块唱片碎片（'+(rc?rc.count:1)+'/3），集齐三块拼成一张唱片');
+  say(rc.message);
 }
 const baseDie=die;die=function(e){if(e&&e._frag)collectFrag(e);baseDie(e);};
 
@@ -67,11 +66,6 @@ const LEVEL_PLANS={
     {n:5, mix:[[0,1]], seq:[0,0,0,0,0], interval:2.2, biteR:6, tag:'钩爪第二夜：先钩几只家蚊热身——摇杆调角度、出钩收线已熟些'},
     {n:6, mix:[[2,0.5],[0,0.5]], seq:[0,2,0,2,0,2], interval:2.0, biteR:8, tag:'装甲蚊登场：像重物拖得极慢，被钩住要多收一会儿线'},
     {n:8, mix:[[0,0.4],[2,0.3],[3,0.3]], seq:[0,2,3,0,2,3,0,3], interval:1.9, biteR:9, tag:'装甲蚊与炸弹蚊混编——炸弹蚊钩中按住「钩」原地拆弹，别慌'},
-  ],
-  11:[
-    {n:3, mix:[[0,1]], seq:[0,0,0], interval:3.0, biteR:7, tag:'放松的一夜：几只在窗边慢飞的蚊子，点准星开镜看清再点射；暗角里有唱片碎片的一点反光'},
-    {n:3, mix:[[0,0.5],[2,0.5]], seq:[0,2,0], interval:2.8, biteR:8, tag:'一只装甲蚊混进来，补一枪；趁空当用镜片找角落的唱片碎片'},
-    {n:2, mix:[[0,1]], seq:[0,0], interval:3.2, biteR:7, tag:'最后两只——别急，慢慢把碎片集齐，凑一张唱片就能解锁天台的节拍委托'},
   ],
   5:[
     {n:6, mix:[[0,1]], seq:[0,0,0,0,0,0], interval:2.0, biteR:6, tag:'对门邻居在沙发睡着了——先清家蚊，别拍到货架上的发声玩偶和遥控器'},
@@ -104,9 +98,9 @@ const LEVEL_PLANS={
     {n:6, mix:[[1,0.34],[0,0.33],[6,0.33]], seq:[1,6,0,6,1,0], interval:2.1, biteR:9, tag:'末波：一小群群聚小蚊俯冲扑向水面顾客会带走睡眠，趁整群下冲时连射'},
   ],
   11:[
-    {n:2, mix:[[0,1]], seq:[0,0], interval:3.0, biteR:7, tag:'回访老卧室：先找暗处的家蚊；把放大电量留给寻物，前几夜碰落的旧物还藏在暗角'},
-    {n:3, mix:[[3,0.67],[0,0.33]], seq:[3,0,3], interval:2.9, biteR:8, tag:'两只炸弹蚊：离客户远打爆可闪光，照亮附近暗处和滚落的旧镜零件'},
-    {n:2, mix:[[3,0.5],[0,0.5]], seq:[3,0], interval:3.0, biteR:9, tag:'最后两只：炸弹贴近客户会扣睡眠；先确认旧物位置再收尾，集齐调节钥匙与旧镜片'},
+    {n:2, mix:[[0,1]], seq:[0,0], interval:3.0, biteR:7, tag:'豆豆刚睡着，先赶走耳边的家蚊，留点电量看看那道微光'},
+    {n:3, mix:[[3,0.67],[0,0.33]], seq:[3,0,3], interval:2.9, biteR:8, tag:'等炸弹蚊飞远了再打，借着闪光，看看暗处有什么'},
+    {n:2, mix:[[3,0.5],[0,0.5]], seq:[3,0], interval:3.0, biteR:9, tag:'还剩两只，不用急。再替豆豆看一眼，那点光还在吗？'},
   ],
   19:[
     {n:4, mix:[[0,0.3],[13,0.4],[12,0.3]], seq:[13,0,12,13], interval:2.6, biteR:8, tag:'凌晨两点：这屋伪装蚊和小脏点更多了——裸眼几乎看不见极小蚊，先开镜扫一圈定位'},
@@ -692,7 +686,7 @@ const baseReset=reset;reset=function(){
   const gunTotal=(window.__LEVEL_TOTALS&&window.__LEVEL_TOTALS[window.__currentChapter])||12;
   const gunChapter=window.__currentChapter||window.__currentLevel;
   const gunSay=(gunChapter===11)
-    ?'回访老卧室：没有时限，慢慢来 · 点准星开镜对准暗角反光，找回滚落的唱片碎片拼成一张唱片'
+    ?'老巷的夜灯又亮了 · 豆豆说，关了灯，还有一点光在陪他捉迷藏'
     :(gunChapter===10
       ?'河畔射击夜：'+gunLimit+' 秒清光 '+gunTotal+' 只 · 点准星开镜看清暗处的蚊子再点射；群聚小蚊整群俯冲时连射'
       :(gunChapter===19

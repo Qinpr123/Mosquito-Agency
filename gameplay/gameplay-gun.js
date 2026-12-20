@@ -2,7 +2,7 @@
 // 双模式：摇杆=准星。点「瞄」开镜（放大清晰、辨真假/见极细小蚊、视野受限、耗能 17/秒，满电约 6 秒够看清找目标）；
 // 再点退镜裸眼（准星小而抖、看不清真假、极细小蚊不可见不可打、视野只剩小圈轮廓）。
 // 「射」连射（裸眼 17ms 间隔耗 5/发，开镜 13ms 间隔耗 6/发）；能量打空自动退镜并强制充能 1.2s，收镜回能 12/秒，击杀真蚊回 4。
-// 伪装蚊（真假蚊外观一致，开镜后按布面缝线和纽扣眼辨认，钉在陈设上纹丝不动）打中=报警器尖叫扣睡眠+赔钱；极细小蚊只携碎片不攻击、必开镜才可见可打。
+// 伪装蚊（真假蚊外观一致，开镜后按布面缝线和纽扣眼辨认，钉在陈设上纹丝不动）打中=报警器尖叫扣睡眠+赔钱；极细小蚊只奖励额外金币，不攻击、必开镜才可见可打。
 // 打空惊飞附近蚊子；炸弹蚊爆炸杀附近并照亮更大一片，蚊子短暂被光吸引；本夜限时清光
 (function () {
   const G = () => CONFIG.gun;
@@ -202,7 +202,7 @@
     }
     const nm = TYPE_NAME[e.type] || '蚊子';
     if (e.type === 12) return '缝线玩具 · 别打';
-    if (e.type === 13) return nm + ' · 携碎片';
+    if (e.type === 13) return nm + ' · 额外金币';
     if (e.type === 2) return nm + (e.hp > 1 ? ' · 2 枪' : ' · 破甲');
     if (e.type === 1) return nm + ' · 乱窜';
     if (e.type === 3) return nm + ' · 闪光(近客户扣睡)';
@@ -232,12 +232,11 @@
     coins += val;
     const rc = window.__relicCollect ? window.__relicCollect(h.relic || h.kind) : null;
     const justDone = !!(rc && rc.first && rc.all);
-    fx.push({ x: h.x, y: h.y - 18, vx: 0, vy: -26, life: justDone ? 1.25 : .95, maxLife: justDone ? 1.25 : .95, popup: justDone ? '唱片集齐！解锁天台节拍委托' : '唱片碎片 · ' + h.short + ' +' + val + ' 金币', cyan: justDone });
+    fx.push({ x: h.x, y: h.y - 18, vx: 0, vy: -26, life: justDone ? 1.25 : .95, maxLife: justDone ? 1.25 : .95, popup: justDone ? '唱片拼好了！3/3' : h.short + (rc?.first ? ' · 已收集' : ' · 已有') + '  金币 +' + val, cyan: justDone });
     fx.push({ x: h.x, y: h.y, vx: 0, vy: 0, life: .55, maxLife: .55, ring: true, ringColor: '#ffe3a0' });
     gunTone('treasure');
-    if (justDone) say('三块唱片碎片集齐，拼成一张唱片！天台录音棚音乐人的节拍委托已点亮');
-    else if (rc && rc.first) say('找回' + h.name + '！金币 +' + val + ' · 唱片碎片 ' + rc.count + '/3');
-    else say('找回' + h.name + '！金币 +' + val + (rc ? ' · 唱片碎片 ' + rc.count + '/3' : ''));
+    if (rc?.first) say(rc.message);
+    else say(h.short + ' 已收录 · 本局目标 +1，金币 +' + val);
   }
 
   function noiseHit(aim, hitR, forceNoise) {
@@ -390,7 +389,7 @@
         if (isTinyKill) {
           window.__tinyKills = (window.__tinyKills || 0) + 1;
           coins += tinyVal;
-          fx.push({ x: hx, y: hy - 22, vx: 0, vy: -30, life: .9, maxLife: .9, popup: '碎片到手 +' + tinyVal, cyan: true });
+          fx.push({ x: hx, y: hy - 22, vx: 0, vy: -30, life: .9, maxLife: .9, popup: '额外金币 +' + tinyVal, cyan: true });
         }
         gunTone('hit');
         if (isBomb) {

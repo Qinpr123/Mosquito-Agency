@@ -1009,3 +1009,58 @@ main #modal .seg button,main #modal .mfoot #backOffice{
     linear-gradient(90deg,transparent,#000 7% 94%,transparent),
     linear-gradient(transparent,#000 9% 95%,transparent)
 }
+
+/* 唱片线索和天台来电。贴在事务所招牌下方，切换到其他页面时收起。 */
+#overlay .demoHome.outside:not(:has(.dh-veil,.renovating)) .roof .record-link{
+  position:absolute;z-index:3;left:2.6%;top:17%;height:38px;padding:0 13px 0 4px;gap:7px;
+  display:inline-flex;align-items:center;border:1px solid #edc173b0;border-radius:21px;
+  color:#ffeabd;background:linear-gradient(#294960,#122537);font:16px NightBold,GameCN,sans-serif;
+  box-shadow:0 3px 0 #0c1928cc,0 4px 9px #07162750
+}
+#overlay .demoHome .roof button.record-link{display:none}
+.record-link i{box-sizing:border-box;width:29px;height:29px;border-radius:50%;border:1px solid #121421;
+  background:radial-gradient(circle,#fff0b4 6%,#de6436 8% 29%,transparent 31%),
+  repeating-radial-gradient(#060e1b44 0 1px,transparent 1px 3px),repeating-conic-gradient(#101722 0deg 80deg,#849399 110deg,#0d1322 180deg)}
+.record-link b{font-weight:400;color:#ffca60;font-size:14px}
+.record-story{font:normal min(1.6667vw,2.963vh)/1.4 NightRound,GameCN,sans-serif;
+  padding:.32em;border:.1em solid #dfb063;border-radius:1.35em;color:#432b20;width:45.5em;
+  background:linear-gradient(160deg,#475a63,#1c3040);box-shadow:0 .45em 0 #0d1825,0 1.4em 5em #03091487;
+  margin:auto;text-align:left;overflow:visible}
+.record-story::backdrop{background:#061323b8;backdrop-filter:blur(5px)}
+.record-layout{display:grid;grid-template-columns:41% 59%;overflow:hidden;border-radius:.98em;
+  background:radial-gradient(ellipse at 18% 16%,#fff5d9,#f5e6c9 77%,#ecd3a8);box-shadow:inset 0 0 1em #ad6e2f45}
+.record-cover{position:relative;isolation:isolate;display:grid;place-items:center;
+  background:#132636;border-right:.18em solid #cd9856;color:#ffedbc;overflow:hidden}
+.record-cover .record-scene,.record-cover::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;object-position:77% 50%}
+.record-cover::after{content:"";z-index:-1;background:linear-gradient(#14274c24,#151d3055 52%,#081628f7)}
+.record-cover span{position:absolute;bottom:1em;font:1.13em NightBold,GameCN,sans-serif;letter-spacing:.08em}
+.record-platter{width:12.7em;aspect-ratio:1;border-radius:50%;margin:0 1em 2em 0;position:relative;
+  background:radial-gradient(circle,#ffe7ab 0 2%,#76391c 2.4% 3%,#c14d2c 3.3% 13%,#eda761 13.5% 14%,#c4522f 14.6% 19%,#efc070 19.6% 20%,transparent 20.5%),
+  repeating-radial-gradient(transparent 0 .12em,#adc6d41f .13em .18em),
+  repeating-conic-gradient(#111828 0deg 42deg,#43516a 74deg,#232936 87deg,#515667 94deg,#151926 123deg,#111828 180deg);
+  box-shadow:inset 0 0 0 .22em #15121c,inset 0 0 0 .29em #7c7060,0 .6em 1em #05071794}
+.record-platter:not(.assembled)::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(transparent var(--filled),#081422cf 0),repeating-conic-gradient(transparent 0deg 119deg,#fbd088 119deg 120deg)}
+.record-platter::before{content:"";position:absolute;inset:-.45em;border-radius:50%;
+  background:repeating-conic-gradient(transparent 0deg 118deg,#0f1d2e 118deg 120deg),conic-gradient(#ffce71 var(--filled),#f8dfb145 0);
+  mask:radial-gradient(transparent 66%,#000 67%)}
+.record-cover .record-prop{position:absolute;right:1.1em;bottom:3.3em;width:6.5em;max-height:6.5em;object-fit:contain;filter:drop-shadow(0 .3em .28em #130e0ec9)}
+.record-letter{display:flex;flex-direction:column;gap:.72em;padding:1.75em 1.85em 1.55em}
+.record-letter .record-by{font:1em NightBold,GameCN,sans-serif;color:#995323;letter-spacing:.07em}
+.record-letter h2{font:2.18em/1.12 NightBold,GameCN,sans-serif;color:#183751;margin:0}
+.record-letter p{font:1.13em/1.6 NightRound,GameCN,sans-serif;margin:0;min-height:4.8em;color:#503a29}
+.record-hint{border-top:1px dashed #ad7846ac;padding-top:.7em;color:#79503b;font-size:1em;line-height:1.58}
+.record-hint strong{display:block;font:1.12em/1.6 NightBold,GameCN,sans-serif;color:#9a471d}
+.record-actions{display:flex;justify-content:flex-end;gap:.75em;margin-top:.4em}
+.record-story .record-actions button{margin:0;padding:.52em 1em;font:1.13em NightBold,GameCN,sans-serif;
+  color:#ffe8b5;background:linear-gradient(#44657e,#21384b);border:2px solid #273a49;border-radius:.8em;
+  box-shadow:0 .18em #0f2434,inset 0 .11em #ffffff40;cursor:pointer;touch-action:manipulation}
+.record-story .record-actions [data-visit]{color:#532b10;background:linear-gradient(#ffeda8,#f8b546);border-color:#b0722a;box-shadow:0 .18em #794214,inset 0 .12em #fff2bd}
+.record-story .record-actions button:hover{filter:brightness(1.09)}
+.record-story .record-actions button:focus-visible{outline:solid .15em #1e7189;outline-offset:.18em}
+@media (prefers-reduced-motion:no-preference){
+  .record-story[open] .record-platter.assembled{animation:record-turn 10s linear infinite}
+  .record-story[open]{animation:record-arrive .32s ease-out}
+  @keyframes record-turn{to{transform:rotate(360deg)}}
+  @keyframes record-arrive{from{opacity:0;transform:translateY(1em) scale(.97)}}
+}

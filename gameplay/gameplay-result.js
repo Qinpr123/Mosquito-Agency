@@ -1,4 +1,4 @@
-// 结算页（守夜完成 / 守夜失败）——十夜委托试玩版
+// 结算页（守夜完成 / 守夜失败）
 // 结算资金/声望与解锁提示；易碎品赔偿从资金扣除；按钮为「再来一次 / 下一夜(已通关且下一夜已解锁时) / 回事务所」。
 (function () {
   let maxCombo = 0;
@@ -29,7 +29,7 @@
     0: ['蚊子没拍完，我倒是醒了。', '师傅，你这是来练手的吧？', '这一晚，我与蚊共眠。', '下回再来试试吧。'],
   };
   const RIVER_LINES = {
-    3: ['这一觉比钓鱼还舒服，一宿没听见嗡嗡声。', '师傅，你这钩子比我的鱼竿还准。', '明晚还点你，顺便帮我看看鱼漂。', '总算没被蚊子抬走，睡得香。'],
+    3: ['这一觉比钓鱼还舒服，一宿没听见嗡嗡声。', '师傅，您这眼力，夜里也能看清鱼漂吧？', '明晚还点你，顺便帮我看看鱼漂。', '总算没被蚊子抬走，睡得香。'],
     2: ['还行，就是半夜听见几声铃响，跟渔铃似的。', '比上回强，耳朵边清净多了。', '睡是睡着了，就是有点吵。', '行吧，至少没被咬。'],
     1: ['半睡半醒，好像还碰倒了点什么。', '半夜响了好几回，你看看办吧。', '至少没被咬成筛子。', '明晚再来一趟吧。'],
     0: ['得，我这一宿净跟蚊子作伴了。', '师傅，你这是来河边练手的吧？', '今晚我与蚊共眠，鱼也没钓着。', '下回换个准头再来试试吧。'],
@@ -124,7 +124,7 @@
     const curLv = levels.find((l) => l.no === lvNo) || {};
     const isRiver = curLv.commissionId === 'river' || window.__sceneId === 'river';
     const isLiving = curLv.commissionId === 'livingroom' || window.__sceneId === 'livingroom';
-    const isBlackout = !!curLv.blackout || lvNo === 6;
+    const timedGun = curLv.blackout && curLv.timeLimit > 0;
     const isMusic = curLv.commissionId === 'music' || window.__sceneId === 'music';
     const beatHits = window.__beatHits || 0;
     const beatPerfect = window.__beatPerfect || 0;
@@ -205,12 +205,12 @@
           : isLiving
             ? statCell(ICONS.wrong, '噪音触发', noiseHits, noiseHits > 0 ? 'bad' : 'good')
             : hiddenTotal > 0
-              ? statCell(ICONS.combo, '唱片碎片', hiddenFound + '/' + hiddenTotal, hiddenFound >= hiddenTotal ? 'good' : 'bad')
+              ? statCell('assets/art/ui/book/music-stamp.webp', '本局碎片', hiddenFound + '/' + hiddenTotal, hiddenFound >= hiddenTotal ? 'good' : 'bad')
               : statCell(ICONS.wrong, '误伤', wrong, wrong > 0 ? 'bad' : 'good')) +
         (showLivingRelic
-          ? statCell(ICONS.combo, '唱片碎片', hiddenFound + '/' + hiddenTotal, hiddenFound >= hiddenTotal ? 'good' : 'bad')
+          ? statCell('assets/art/ui/book/music-stamp.webp', '本局碎片', hiddenFound + '/' + hiddenTotal, hiddenFound >= hiddenTotal ? 'good' : 'bad')
           : '') +
-        (isBlackout
+        (timedGun
           ? statCell(ICONS.combo, '限时剩余', Math.ceil(timeLeft) + 's', timeLeft >= 15 ? 'good' : 'bad')
           : statCell(ICONS.combo, '最高连击', 'x' + maxCombo, 'good')) +
         (isRiver && isHook
@@ -218,6 +218,7 @@
             statCell(ICONS.coin, '本局金币', coins, 'gold')
           : statCell(ICONS.coin, '本局金币', coins, 'gold', !showLivingRelic));
 
+    const record = window.__recordJourney(lvNo);
     const nextLv = typeof window.__nextOrderAfter === 'function'
       ? window.__nextOrderAfter(lvNo)
       : (levels.find((l) => l.no === lvNo + 1) || null);
@@ -229,13 +230,7 @@
         ? '时间到 · 还有蚊子没清完，本次未解锁新的夜晚，再试一次吧'
         : (isMusic ? '节拍乱了 · 本次未解锁新的夜晚，稳住拍子再试一次' : '守夜失败 · 本次未解锁新的夜晚，调整一下再试一次');
     } else if (isLast) {
-      if (lvNo === 11) {
-        const relicAll = typeof window.__relicAll === 'function' && window.__relicAll();
-        const relicN = typeof window.__relicCount === 'function' ? window.__relicCount() : hiddenFound;
-        unlockTxt = relicAll
-          ? '回访委托完成 · 唱片碎片 3/3 拼成新工具「节拍诱蚊盒」，天台录音棚的音乐人发来了委托'
-          : '回访委托完成 · 本局唱片碎片 ' + hiddenFound + '/' + hiddenTotal + ' · 永久唱片碎片 ' + relicN + '/3（在「全城熄灯」和「抽屉深处」集齐唱片）';
-      } else if (isMusic) {
+      if (isMusic) {
         unlockTxt = '音乐人委托完结 · 天台录音棚的安眠夜告一段落，可回事务所工具间点亮「节拍诱蚊盒」技能树或复玩任意夜晚';
       } else {
         unlockTxt = '夜晚委托试玩完成 · 可回事务所工具间点亮手拍/捕蚊钩/夜视蚊枪/节拍诱蚊盒技能树，复玩任意夜晚仍生效';
@@ -249,9 +244,6 @@
         if (nextLv.no === 11) {
           unlockTxt = '旧地回访已解锁 · ' + nextLabel + '，指定工具：' + nextTool;
           nextTxt = '回访委托 · ' + nextLabel + ' →';
-        } else if (nextLv.no === 12) {
-          unlockTxt = '天台音乐人的委托已送达 · ' + nextLabel + '，指定工具：' + nextTool + '（跟节拍按「拍」，错了会吵醒音乐人）';
-          nextTxt = '新委托 · ' + nextLabel + ' →';
         } else {
           unlockTxt = (sameComm
             ? '下一单已解锁 · ' + nextLabel
@@ -265,16 +257,50 @@
         unlockTxt = '下一单 ' + nextLabel + ' 待解锁：' + nu.reqText;
       }
     }
+    // 首次集齐的来电优先于相邻关卡。委托详情负责引导购入出战工具。
+    const awaitingRecord = nextLv?.no === record.rooftop && !record.ready;
+    const remind = win && n > 0 && !record.ready && !isMusic &&
+      (record.found || record.checkpoint || awaitingRecord);
+    let briefTarget = null;
+    let nextCaption = '下一单';
+    if (record.arrived || (win && nextLv?.no === record.rooftop && record.ready)) {
+      unlockTxt = '唱片已拼好 3/3 · ' + record.clue + ' · ' + record.equipment;
+      briefTarget = record.rooftop;
+      nextCaption = '天台试音';
+    } else if (win && awaitingRecord) {
+      unlockTxt = '拼好唱片，天台的音乐人就会来电。小猫在事务所等你。';
+      if (window.__getTestAll()) nextCaption = '测试试玩';
+      else nextTxt = '';
+    } else if (record.found || hiddenTotal > 0) {
+      const progress = '累计唱片碎片 ' + record.count + '/3 · ';
+      unlockTxt = progress + (win ? unlockTxt : '收集进度已保存，' + record.clue);
+    }
+    if (briefTarget) nextTxt = '查看委托 · ' + levels.find(l => l.no === briefTarget).title;
     const rewardTitle = (win ? '基础报酬 ' + baseFund + ' + 星级奖励 ' + starFund : '基础报酬 0 + 星级奖励 0') +
       ' + 金币折算 ' + coinConvert + (fishBonus ? ' + 跳鱼薪资 ' + fishBonus : '') +
       (fragileComp ? ' - 易碎赔偿 ' + fragileComp : '') +
       (toyComp ? ' - 假蚊赔偿 ' + toyComp : '') +
       ' = 资金 ' + signed(fundGain) + '；声望 +' + repGain;
 
+    // 和回所按钮做成同一张可点的便笺，不自动打断连续接单。
+    const recordLine = remind && ({
+      2: '昨晚楼顶的歌还没唱完，怎么就停了呀？',
+      21: '刚才有只蚊子，背上闪得比鱼鳞还亮！',
+      6: '明明停了电，客厅里怎么还一闪一闪的？',
+      10: '你家小猫刚来过，嘴里还叼着张小纸条呢。',
+      11: '小猫哼的歌，怎么每回都少一截呀？',
+    })[lvNo];
+    const officeNote = awaitingRecord ? '天台还在等唱片，<br>回去问问小猫吧！'
+      : record.found ? (record.count === 1 ? '这是谁的唱片？<br>回所里拼拼看吧！' : '只差最后一片，<br>回所里听听线索！')
+      : nextLv?.treasures?.length ? '小猫捎来了口信，<br>回去听听再出发？'
+      : hiddenTotal ? '曲子还没接上，<br>回去问问小猫吧。' : '天台丢了张唱片，<br>回所里听听线索！';
+    const reminder = remind
+      ? '<span class="rs-record"><strong><i aria-hidden="true"></i>唱片碎片 ' + record.count + '/3</strong><span>' + officeNote + '</span></span>'
+      : '';
     const btns =
       '<button class="res-btn again" id="rsAgain"><span class="b1"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff1bc" stroke="#844116" stroke-width="2" stroke-linejoin="round" d="M8 6L4 2v13h13l-5-5a8 8 0 1 1-3 10l-6 1a14 14 0 1 0 5-15Z"/></svg>再来一次</span></button>' +
-      (nextTxt ? '<button class="res-btn next" id="rsNext" title="' + nextTxt + '"><span class="b1"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#805019" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="6" width="28" height="20" rx="3" fill="#ffe3a3"/><path fill="#fff4d1" d="M3 8l13 11L29 8Z"/><circle cx="16" cy="18" r="4" fill="#ea6842"/></g></svg>下一单</span></button>' : '') +
-      '<button class="res-btn home" id="rsHome"><span class="b1"><img class="btn-ic" src="assets/art/ui/pass06/home.webp" alt="">回事务所</span></button>';
+      (nextTxt ? '<button class="res-btn next" id="rsNext" title="' + nextTxt + '"><span class="b1"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#805019" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="6" width="28" height="20" rx="3" fill="#ffe3a3"/><path fill="#fff4d1" d="M3 8l13 11L29 8Z"/><circle cx="16" cy="18" r="4" fill="#ea6842"/></g></svg>' + nextCaption + '</span></button>' : '') +
+      '<button class="res-btn home" id="rsHome">' + reminder + '<span class="b1"><img class="btn-ic" src="assets/art/ui/pass06/home.webp" alt="">回事务所</span></button>';
 
     const html =
       '<section class="result2"' + bgAttr + '>' +
@@ -290,7 +316,7 @@
               '<div class="res-body">' +
                 '<div class="res-left">' +
                   '<div class="res-state" data-client-id="' + customer + '" data-outcome="' + outcome + '"><img src="' + stateImg + '" alt="客户反馈"></div>' +
-                  '<div class="res-comment">“' + (timedOut ? '时间到了，还有蚊子没清完。' : pick(n, isRiver, isLiving, isMusic)) + '”</div>' +
+                  '<div class="res-comment">“' + (timedOut ? '时间到了，还有蚊子没清完。' : recordLine || pick(n, isRiver, isLiving, isMusic)) + '”</div>' +
                 '</div>' +
                 '<div class="res-rightcol">' +
                   '<div class="res-stars">' + starsHtml + '</div>' +
@@ -373,9 +399,22 @@
     const nextBtn = panel.querySelector('#rsNext');
     if (nextBtn) nextBtn.onclick = () => {
       cleanup();
+      if (briefTarget) {
+        window.__showHome();
+        window.__openBrief(briefTarget);
+        return;
+      }
       if (window.__startLevel) window.__startLevel(nextLv.no); else if (window.__showHome) window.__showHome();
     };
-    panel.querySelector('.res-house').onclick = panel.querySelector('#rsHome').onclick = () => { cleanup(); if (window.__showHome) window.__showHome(); };
+    function backToOffice() {
+      cleanup();
+      window.__showHome();
+    }
+    panel.querySelector('.res-house').onclick = backToOffice;
+    panel.querySelector('#rsHome').onclick = () => {
+      backToOffice();
+      if (remind) window.__showRecordStory();
+    };
   };
 
   const style = document.createElement('style');
@@ -484,6 +523,20 @@
   .res-btn.home{--top:#477697;--low:#26435e;--rim:#dca968;--depth:#7f562b;color:#fff1c6}
   .res-btn.home .b1{text-shadow:0 2px #122538}
   .res-btn.home:before{border-color:#efce8999}
+  .res-btn.home:has(.rs-record){padding:5px 5px 12px;gap:12px;margin-top:4px}
+  .res-btn.home:has(.rs-record):before{inset:auto 4px 4px;height:36px;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+  .rs-record{justify-self:stretch;position:relative;display:grid;gap:6px;padding:9px 3px 10px;
+    border-radius:12px 7px 10px 5px;background:radial-gradient(ellipse at 35% 18%,#fff9de,#f5dfb3 90%);
+    color:#573618;box-shadow:0 2px 2px #0c1d2899;font:14px/1.45 NightRound,GameCN,sans-serif;text-align:center;text-shadow:none}
+  .rs-record strong{display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:.02em;
+    padding:0 0 6px;margin:0 4px;border-bottom:1px dashed #9e673f88;font:16px/1.15 NightBold,GameCN,sans-serif;color:#9c471e}
+  .rs-record i{width:22px;height:22px;border-radius:50%;box-shadow:0 1px 2px #613a18a6;
+    background:radial-gradient(circle,#fff2b2 0 5%,#cb542a 7% 26%,#ebbf63 28%,transparent 32%),
+      repeating-radial-gradient(transparent 0 1px,#b0cfec24 1px 2px),repeating-conic-gradient(#101525 0deg 55deg,#6b8491 91deg,#121628 125deg 180deg)}
+  @media (prefers-reduced-motion:no-preference){
+    .rs-record i{animation:rs-vinyl 3s linear 2}
+    @keyframes rs-vinyl{to{transform:rotate(360deg)}}
+  }
   .res-btn:hover{filter:brightness(1.07)}
   .res-btn:active{transform:translateY(3px);box-shadow:0 2px var(--depth)}
 
