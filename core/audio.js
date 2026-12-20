@@ -341,7 +341,12 @@ update = function (dt) {
     window.resyncRemoteLoops?.();
     if (window.__bgmResume) { try { window.__bgmResume(); } catch (e) {} }
   }
-  if (!running) return;
+  if (!running) {
+    // 离开关卡（回到事务所）：running 变 false 后 updateBiteLoop 不再执行，需在此停下残留的吸血/嗡嗡长音
+    if (biteLoop) { biteLoop.stop(); biteLoop = null; }
+    if (buzzTrack) { buzzTrack.stop(); buzzTrack = null; }
+    return;
+  }
   updateBiteLoop();
   updateBuzz();
   // 本波清空 → 清场音
