@@ -25,11 +25,12 @@
   attack = function () {
     const before = wrong;
     _attack();
-    if (wrong > before) {
-      // 巴掌印就显示在拍下去的那个位置（手的位置）
+    if (wrong > before && !window.__beatMode) {
+      // 巴掌印落在真正拍到皮肤的位置（手形椭圆内最贴近手心的皮肤点），没命中皮肤再退回手的位置
+      const p = (typeof window.__handContact === 'function') ? window.__handContact() : null;
       marks.push({
-        x: hand.x,
-        y: hand.y,
+        x: p ? p.x : hand.x,
+        y: p ? p.y : hand.y,
         life: LIFE,
         max: LIFE,
       });
@@ -59,7 +60,8 @@
       x.save();
       x.globalAlpha = Math.max(0, Math.min(fadeIn, fadeOut)) * 0.88;
       x.translate(m.x, m.y);
-      x.rotate(-0.22);
+      x.scale(-1, 1);                              // 水平镜像（朝手工具方向）
+      x.rotate(0.35);                              // 镜像后 +0.35 才呈现向左倾斜（与手工具一致）
       if (!drawArt('hitMark', -s / 2, -s / 2, s, s)) {
         x.fillStyle = 'rgba(222,74,62,.55)';
         x.beginPath(); x.arc(0, 0, s / 3, 0, 7); x.fill();

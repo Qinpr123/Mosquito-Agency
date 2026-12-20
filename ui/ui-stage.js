@@ -51,9 +51,9 @@
   main.playing #sleeprow .lbl{font-size:15px!important}
   main.playing #killcnt{font-size:15px!important}
   main.playing #coinhud em{font-size:var(--fs-md)!important}
-  main.playing #serviceGoals>b{font-size:var(--fs-md)!important}
-  main.playing #serviceGoals .goal-lines{font-size:var(--fs-cap)!important;line-height:1.55}
-  main.playing #serviceGoals .goal-stars img{width:18px!important}
+  main.playing #serviceGoals>b{font-size:11px!important}
+  main.playing #serviceGoals .goal-lines{font-size:9.5px!important;line-height:1.35}
+  main.playing #serviceGoals .goal-stars img{width:11px!important}
   main.playing #slots .slotbtn{font-size:var(--fs-cap)!important}
   main.playing #slots .slotbtn em{font-size:12px!important}
   main.playing #msg{font-size:var(--fs-sm)!important}
@@ -146,8 +146,10 @@
     height:auto!important;min-height:0!important;padding:5px 14px 6px!important;
     background:none!important;border-bottom:0!important
   }
-  main.playing header > b{grid-area:lg;width:calc(44px * 2.857)!important;height:44px!important;background-size:contain!important;
-    cursor:pointer;transition:transform .08s ease-out,filter .12s ease-out}
+  main.playing header > b[role=button]{grid-area:lg;width:46px!important;height:44px!important;
+    background:transparent url(assets/art/ui/pass06/home.webp) center/contain no-repeat!important;
+    font-size:0!important;cursor:pointer;filter:drop-shadow(0 2px 2px #14182488);transition:transform .08s ease-out,filter .12s ease-out}
+  main.playing header > b:focus-visible{outline:2px solid #ffda86;border-radius:6px}
   main.playing header > b:active{transform:scale(.94);filter:brightness(1.1)}
   main.playing .wavedots{grid-area:wv;display:flex!important;flex-direction:column-reverse!important;align-items:center!important;justify-content:center!important;
     gap:3px!important;height:42px!important;padding:2px 11px!important;box-sizing:border-box!important;border-radius:13px!important;
@@ -157,7 +159,7 @@
     border-color:rgba(202,169,107,.6)!important;background:rgba(255,255,255,.2)!important}
   main.playing .wavebar i.fill{background:linear-gradient(180deg,#ffe6ab,#e7b555)!important;border-color:rgba(255,230,171,.85)!important}
   main.playing .wavelabel{font-size:12px!important;margin:0!important;color:#ffe6ab!important;line-height:1!important}
-  main.playing #sleeprow{grid-area:sl;position:relative!important;transform:none!important;
+  main.playing #sleeprow{grid-area:sl;position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;
     display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;
     height:42px!important;box-sizing:border-box!important;padding:0 12px 0 26px!important;
     border-radius:999px!important;background:rgba(7,14,26,.72)!important;border:1px solid rgba(202,169,107,.45)!important}
@@ -191,6 +193,27 @@
   main.playing.lefty #stick{left:48px!important;right:auto!important;bottom:48px!important}
   main.playing:not(.lefty) #stick{right:48px!important;left:auto!important;bottom:48px!important}
   main.playing #knob{width:calc(54px * var(--stick-scale,1))!important;height:calc(54px * var(--stick-scale,1))!important}
+  /* 拍/钩键与摇杆同一水平线（中心对齐：摇杆 bottom 48 + 116/2 = 106；按键 bottom 54 + 104/2 = 106） */
+  main.playing #hit{width:104px!important;height:104px!important;bottom:54px!important;top:auto!important;font-size:34px!important}
+  main.playing.lefty #hit{left:auto!important;right:48px!important}
+  main.playing:not(.lefty) #hit{right:auto!important;left:48px!important}
+
+  /* 夜视蚊枪「瞄」小按钮：贴在射键右上方、右边界与射键对齐，仅枪战关卡显示；点击切换开镜/闭镜 */
+  #gunAimBtn{position:absolute;z-index:40;display:none;place-items:center;
+    width:54px;height:54px;border-radius:50%;box-sizing:border-box;padding:0;
+    border:2.5px solid rgba(126,226,232,.85);
+    background:radial-gradient(circle at 50% 38%,rgba(42,74,88,.94),rgba(10,20,30,.9));
+    color:#c9f8f4;font:700 21px/1 system-ui;letter-spacing:0;
+    box-shadow:0 3px 0 rgba(6,10,18,.55),0 0 14px rgba(90,200,214,.28);
+    -webkit-tap-highlight-color:transparent;touch-action:none;cursor:pointer}
+  #gunAimBtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(6,10,18,.55),0 0 18px rgba(140,240,244,.5);
+    background:radial-gradient(circle at 50% 38%,rgba(74,126,140,.96),rgba(16,30,40,.92));color:#eafffd}
+  main.playing.gun-mode #gunAimBtn{display:grid}
+  /* 暂停时收起瞄按钮，避免它压在暂停蒙版之上 */
+  main.is-paused #gunAimBtn{visibility:hidden!important}
+  /* 射键 playing 态：宽104、bottom54；瞄按钮放在射键正上方、右边缘与射键右边界对齐，互不重叠 */
+  main.playing.gun-mode:not(.lefty) #gunAimBtn{left:calc(48px + 50px);bottom:calc(54px + 104px + 10px);right:auto}
+  main.playing.gun-mode.lefty #gunAimBtn{right:48px;bottom:calc(54px + 104px + 10px);left:auto}
 
   /* 道具槽：固定方块，图标在上、名称/特性在下，长字截断不重叠；空槽虚线占位 */
   main.playing #slots{flex-direction:row!important;align-items:flex-end!important;gap:8px!important;width:auto!important;min-width:0!important;pointer-events:auto!important}
@@ -219,7 +242,7 @@
 
   /* 结算顶栏 */
   .result2 .res-topbar{height:54px!important;gap:var(--hud-gap)!important;padding:0 6px!important}
-  .result2 .res-logo{height:var(--hud-logo-h)!important;width:auto!important}
+
   .result2 .res-chapter{font-size:17px!important;margin-right:auto!important}
   .result2 .res-res{position:relative!important;height:var(--hud-pill-h)!important;box-sizing:border-box!important;margin-left:0!important;
     padding:0 12px 0 24px!important;gap:6px!important}
@@ -234,13 +257,13 @@
     padding:0!important;box-shadow:none!important;font-size:0!important}
   .result2 .res-gear img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 
-  /* 结算主区：面板略下移、右侧按钮列的中线压在面板右边线上 */
-  .result2 .res-main{padding:14px 0 2px!important;align-items:center!important;gap:0!important}
+  /* 结算主区：按钮单独成列，与纸面留出间距。 */
+  .result2 .res-main{padding:5px 0 2px!important;align-items:center!important;gap:14px!important}
   .result2 .res-panel{width:690px!important;flex:0 0 auto!important}
-  .result2 .res-inner{inset:14.5% 12% 5.5% 5.5%!important;gap:9px!important}
+  .result2 .res-inner{inset:14.5% 6% 5.5% 6%!important;gap:9px!important}
   .result2 .res-stars{transform:none!important}
   .result2 .res-reward{padding-top:8px!important;padding-bottom:5px!important;margin-top:2px!important;gap:22px!important;justify-content:center!important}
-  .result2 .rr-items{flex:0 0 auto!important;padding-right:0!important;gap:56px!important}
+  .result2 .rr-items{flex:0 0 auto!important;padding-right:0!important;gap:28px!important}
   .result2 .res-left{flex:0 0 42%!important;height:234px!important;align-self:flex-start!important;padding:0!important;overflow:hidden!important;background:#e8eef4!important}
   .result2 .res-state{position:absolute!important;inset:0!important;border-radius:8px!important}
   .result2 .res-state img{object-fit:cover!important;object-position:50% 42%!important}
@@ -252,22 +275,25 @@
   .result2 .res-stat.wide{height:44px!important}
   .result2 .rs-ic{position:static!important;width:28px!important;height:28px!important;transform:none!important}
   .result2 .rs-max{font-size:10px!important}
-  .result2 .res-side{flex:0 0 128px!important;margin-left:-64px!important;gap:12px!important;position:relative!important;z-index:2!important}
+  .result2 .res-side{flex:0 0 141px!important;margin-left:0!important;gap:12px!important;position:relative!important;z-index:2!important}
   .result2 .res-btn{min-height:54px!important}
   .result2 .res-btn .b1{display:inline-flex!important;align-items:center!important;gap:6px!important}
   .result2 .res-btn .btn-ic{width:19px!important;height:19px!important;object-fit:contain!important;flex:0 0 auto!important}
   .result2 .res-btn.home .btn-ic{width:21px!important;height:21px!important}
   .result2 .rs-lb{font-size:11.5px!important}
-  .result2 .rs-v{font-size:19px!important}
+  .result2 .res-rightcol{grid-template-columns:repeat(2,minmax(0,1fr))}
   .result2 .rs-v{font-size:20px!important}
   .result2 .rs-max{font-size:11px!important}
 
-  /* 战斗服务目标：宽度随文字自适应，内容不越出底框 */
-  main.playing #serviceGoals{top:84px!important;left:14px!important;width:max-content!important;max-width:260px!important;
-    box-sizing:border-box!important;padding:10px 12px!important;white-space:nowrap!important;overflow:hidden!important}
-  main.playing #serviceGoals>b{display:block!important;font-size:15px!important;margin-bottom:4px!important}
-  main.playing #serviceGoals .goal-lines{font-size:12.5px!important;line-height:1.5!important;
-    white-space:pre!important;overflow-wrap:normal!important}
+  /* 战斗服务目标：小号半透明紧凑面板，不挡画面 */
+  main.playing #serviceGoals{top:78px!important;left:10px!important;width:max-content!important;max-width:190px!important;
+    box-sizing:border-box!important;padding:5px 7px!important;border-radius:8px!important;background:rgba(10,18,30,.42)!important;
+    white-space:nowrap!important;overflow:hidden!important}
+  main.playing #serviceGoals>b{display:block!important;font-size:11px!important;line-height:1.2!important;margin-bottom:2px!important;opacity:.92}
+  main.playing #serviceGoals .goal-stars{display:flex!important;gap:0!important;margin:1px 0 2px!important}
+  main.playing #serviceGoals .goal-stars img{width:11px!important;height:11px!important}
+  main.playing #serviceGoals .goal-lines{font-size:9.5px!important;line-height:1.35!important;
+    white-space:pre!important;overflow-wrap:normal!important;opacity:.92}
 
   /* 夜色暂停蒙版：盖住战斗画面，但顶栏与服务目标保持可见 */
   main.playing header{z-index:36!important}
@@ -331,32 +357,35 @@
   (function syncPauseVeil() {
     const on = typeof running !== 'undefined' && running && paused === true;
     pauseVeil.classList.toggle('on', on);
+    main.classList.toggle('is-paused', on);
     requestAnimationFrame(syncPauseVeil);
   })();
 
   // ---------- 首屏遮罩：字体与首屏关键图就绪后再揭开，避免旧结构闪一下 ----------
   const boot = document.getElementById('bootVeil');
   if (boot) {
-    const A = (typeof ART !== 'undefined') ? ART : 'assets/art';
     const BOOT_ART = [
-      A + '/ui/logo/logo.webp',
-      A + '/scenes/01-bedroom/background_light.webp',
-      A + '/scenes/01-bedroom/background_final.webp',
-      A + '/ui/home/office_skyline.webp',
-      A + '/ui/home/icon_fund.webp',
-      A + '/ui/home/icon_rep.webp',
-      A + '/ui/home/btn_gear.webp',
-      A + '/ui/home/btn_sign.webp',
-      A + '/ui/home/btn_go.webp',
-      A + '/ui/home/mech_skin.webp',
-      A + '/ui/home/fn_tool.webp',
-      A + '/ui/home/fn_shop.webp',
-      A + '/ui/home/fn_moss.webp',
-      A + '/ui/home/fn_file.webp',
-      A + '/ui/star/star_on.webp',
-      A + '/ui/star/star_off.webp',
-      A + '/props/coin/coin.webp',
-      A + '/ui/combat/ic_kill.webp',
+      'assets/art/ui/logo/logo.webp',
+      'assets/art/scenes/01-bedroom/background_final.webp',
+      'assets/art/scenes/01-bedroom/background_after_turnover.webp',
+      'assets/art/scenes/01-bedroom/skin_mask_leg.webp',
+      'assets/art/scenes/scene5_river/background_final.webp',
+      'assets/art/ui/home/office_skyline.webp',
+      'assets/art/ui/star/star_on.webp',
+      'assets/art/ui/star/star_off.webp',
+      'assets/art/props/coin/coin.webp',
+      'assets/art/ui/combat/ic_kill.webp',
+      'assets/art/ui/combat/ic_sleep.webp',
+      'assets/art/ui/combat/ic_wrong.webp',
+      'assets/art/ui/combat/ic_combo.webp',
+      'assets/art/ui/combat/hand.webp',
+      'assets/art/ui/result/win_c.webp',
+      'assets/art/ui/result/lose_c.webp',
+      'assets/art/ui/result/ic_home.webp',
+      'assets/art/ui/card/card_panel_wide.webp',
+      'assets/art/scenes/01-bedroom/skin_mask_init.webp',
+      'local-assets/music-scene.webp',
+      'local-assets/music-customer.webp',
     ];
     let loaded = 0;
     const count = () => {
